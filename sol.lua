@@ -44,18 +44,6 @@ end
 shared.LoadTries = 0
 
 
-do
-	task.spawn(function()
-		pcall(function()
-			if not isfile("Local_VW_Update_Log.json") then
-				shared.UpdateLogBypass = true
-			end
-
-			loadstring(game:HttpGet("https://files.vapevoidware.xyz/VapeVoidware/VWExtra/main/VWUpdateLog.lua", true))()
-			shared.UpdateLogBypass = nil
-		end)
-	end)
-end
 
 local u15 = false
 local t2 = {
@@ -68,12 +56,12 @@ pcall(function()
 	u15 = tostring(shared.ZECWARE_SCRIPT_TYPE):lower():find("7z")
 end)
 
-local s1 = "This function requires VW Private - to buy go to store.vapevoidware.xyz"
+local s1 = "This function requires ZECware Premium"
 
 if u15 then
 	t2 = { "Wind" }
 	shared.ZECwareCSInit = true
-	s1 = "This function requires Pedrin Hub Premium - to buy go the discord server"
+	s1 = "This function requires ZECware Premium - join the Discord server"
 end
 
 getLibrary = function()
@@ -267,6 +255,74 @@ end
 
 shared.ZECware_NightsInTheForest_Library = lib
 assert(lib ~= nil and type(lib) == "table" and lib.CreateWindow ~= nil and type(lib.CreateWindow) == "function", "Main Failure with loading Library!")
+
+-- The remote Wind adapter titles every notification "Voidware"; route them ourselves as "ZECware".
+if changedFrom == "Wind" or changedFrom == "WindUI" then
+	pcall(function()
+		local adapterMt = getmetatable(lib)
+		local WindUIRef = adapterMt and adapterMt.__index
+
+		if type(WindUIRef) == "table" and type(WindUIRef.Notify) == "function" then
+			local recentNotify = { byText = {}, times = {}, pruned = 0 }
+
+			lib.Notify = function(_, title, msg, dur, check)
+				local finalTitle, finalMsg, finalDur
+
+				if check then
+					finalTitle = "ZECware | " .. tostring(title)
+					finalMsg = msg
+					finalDur = dur
+				else
+					finalTitle = "ZECware"
+					finalMsg = title
+					finalDur = msg
+				end
+
+				if type(finalMsg) == "string" then
+					finalMsg = finalMsg:gsub("Voidware", "ZECware"):gsub("voidware", "ZECware"):gsub("Pedrin Hub", "ZECware")
+				end
+
+				local now = os.clock()
+
+				if now - recentNotify.pruned > 30 then
+					recentNotify.byText, recentNotify.pruned = {}, now
+				end
+
+				local key = tostring(finalTitle) .. "\0" .. tostring(finalMsg)
+
+				if recentNotify.byText[key] and now - recentNotify.byText[key] < 2 then
+					return nil
+				end
+
+				local kept = {}
+
+				for _, t in ipairs(recentNotify.times) do
+					if now - t < 2 then
+						kept[#kept + 1] = t
+					end
+				end
+
+				if #kept >= 6 then
+					recentNotify.times = kept
+
+					return nil
+				end
+
+				kept[#kept + 1] = now
+				recentNotify.times = kept
+				recentNotify.byText[key] = now
+
+				return WindUIRef:Notify({
+					Title = finalTitle,
+					Content = finalMsg,
+					Icon = "bell",
+					Duration = finalDur or 5,
+				})
+			end
+		end
+	end)
+end
+
 
 local t6
 
@@ -2483,8 +2539,8 @@ ZECwareInternal.Functions.JoinDiscordServer = function()
 		setclipboard("discord.gg/voidware")
 	end)
 	game:GetService("StarterGui"):SetCore("SendNotification", {
-		Title = "ZECware Discord - discord.gg/voidware",
-		Text = "Copied to clipboard (discord.gg/voidware)",
+		Title = "ZECware Discord",
+		Text = "Copied to clipboard!",
 		Duration = 10
 	})
 end
