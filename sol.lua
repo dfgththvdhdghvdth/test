@@ -61,7 +61,7 @@ local s1 = "This function requires ZEC Premium"
 if u15 then
 	t2 = { "Wind" }
 	shared.ZECCSInit = true
-	s1 = "This function requires ZEC Premium - join the Discord server"
+	s1 = "This function requires ZEC Premium"
 end
 
 getLibrary = function()
@@ -490,7 +490,6 @@ local t8
 do
 	local t9 = {
 		Title = "ZEC",
-		Footer = "discord.gg/ZEC",
 		Center = true,
 		AutoShow = true,
 		Resizable = true,
@@ -2489,60 +2488,6 @@ ZECInternal.Functions.GetHumanoid = function()
 	if LocalPlayer.Character then
 		return (LocalPlayer.Character:WaitForChild("Humanoid", 10))
 	end
-end
-ZECInternal.Functions.JoinDiscordServer = function()
-	getInviteCode = function(p181)
-		for i = #p181, 1, -1 do
-			if p181:sub(i, i) == "/" then
-				return p181:sub(i + 1, #p181)
-			end
-		end
-
-		return p181
-	end
-	getInviteData = function(p182)
-		local ok, failedToGetInviteData = pcall(function()
-			return HttpService:JSONDecode(request({
-				Url = "https://ptb.discord.com/api/invites/" .. getInviteCode(p182),
-				Method = "GET"
-			}).Body)
-		end)
-
-		if ok then
-			return ok, failedToGetInviteData
-		end
-
-		warn("Failed to get invite data:\n" .. failedToGetInviteData)
-	end
-
-	local ZEC, v317 = getInviteData("https://discord.com/invite/voidware")
-
-	if ZEC and v317 then
-		request({
-			Url = "http://127.0.0.1:6463/rpc?v=1",
-			Method = "POST",
-			Headers = {
-				["Content-Type"] = "application/json",
-				Origin = "https://discord.com"
-			},
-			Body = HttpService:JSONEncode({
-				cmd = "INVITE_BROWSER",
-				args = {
-					code = v317.code
-				},
-				nonce = HttpService:GenerateGUID(false)
-			})
-		})
-	end
-
-	pcall(function()
-		setclipboard("discord.gg/voidware")
-	end)
-	game:GetService("StarterGui"):SetCore("SendNotification", {
-		Title = "ZEC Discord",
-		Text = "Copied to clipboard!",
-		Duration = 10
-	})
 end
 ZECInternal.Functions.DistanceFromCharacter = function(p183)
 	if typeof(p183) == "Instance" then
@@ -11444,7 +11389,6 @@ do
 			NoUI = false,
 			Text = "Menu keybind"
 		})
-		Menu:AddButton("Join Discord Server", ZECInternal.Functions.JoinDiscordServer)
 		Menu:AddButton("Unload", function()
 			lib:Unload()
 		end)
