@@ -43,194 +43,6 @@ end
 
 shared.LoadTries = 0
 
-do
-	pcall(function()
-		if shared.ACTIVE_LOADER then
-			return
-		end
-
-		local TweenService = game:GetService("TweenService")
-		local PlayerGui = game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui")
-		local t1
-
-		t1 = {
-			Colors = {
-				Highlight = Color3.fromRGB(255, 149, 0)
-			},
-			Theme = {
-				Gradient = nil,
-				SolidColor = nil
-			},
-			SetTheme = function(p1, p2)
-				p1.Theme.Gradient = p2.Gradient
-				p1.Theme.SolidColor = p2.SolidColor
-			end,
-			SetGradient = function(p3, p4, p5)
-				local UIGradient = Instance.new("UIGradient")
-
-				UIGradient.Color = ColorSequence.new(p5)
-				UIGradient.Rotation = 0
-				UIGradient.Parent = p4
-
-				return UIGradient
-			end,
-			_Animation = function(p6, p7, p8, p9)
-				local tween = TweenService:Create(p7, p8 or TweenInfo.new(0.25), p9)
-
-				tween:Play()
-
-				return tween
-			end,
-			_RandomString = function()
-				return "CK=" .. string.char(math.random(64, 102), math.random(64, 102), math.random(64, 102), math.random(64, 102), math.random(64, 102), math.random(64, 102), math.random(64, 102), math.random(64, 102), math.random(64, 102), math.random(64, 102), math.random(64, 102), math.random(64, 102), math.random(64, 102), math.random(64, 102), math.random(64, 102), math.random(64, 102), math.random(64, 102), math.random(64, 102), math.random(64, 102), math.random(64, 102))
-			end,
-			Loader = function(p10, p11, p12)
-				local ScreenGui = Instance.new("ScreenGui")
-
-				ScreenGui.Name = t1:_RandomString()
-				ScreenGui.Parent = PlayerGui
-				ScreenGui.Enabled = true
-				ScreenGui.ResetOnSpawn = false
-				ScreenGui.IgnoreGuiInset = true
-				ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Global
-
-				local Frame = Instance.new("Frame")
-				local ImageLabel = Instance.new("ImageLabel")
-				local ImageLabel2 = Instance.new("ImageLabel")
-				local TextLabel = Instance.new("TextLabel")
-
-				Frame.Name = t1:_RandomString()
-				Frame.Parent = ScreenGui
-				Frame.AnchorPoint = Vector2.new(0.5, 0.5)
-				Frame.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
-				Frame.BackgroundTransparency = 1
-				Frame.BorderSizePixel = 0
-				Frame.Position = UDim2.new(0.5, 0, 0.5, 0)
-				Frame.Size = UDim2.new(1, 0, 1, 0)
-				ImageLabel.Name = t1:_RandomString()
-				ImageLabel.Parent = Frame
-				ImageLabel.AnchorPoint = Vector2.new(0.5, 0.5)
-				ImageLabel.BackgroundTransparency = 1
-				ImageLabel.Position = UDim2.new(0.5, 0, 0.5, 0)
-				ImageLabel.Size = UDim2.new(0, 750, 0, 750)
-				ImageLabel.ZIndex = 100
-				ImageLabel.Image = p11 or "rbxassetid://109622127856677"
-				ImageLabel.ImageTransparency = 1
-				ImageLabel2.Name = t1:_RandomString()
-				ImageLabel2.Parent = Frame
-				ImageLabel2.BackgroundTransparency = 1
-				ImageLabel2.Size = UDim2.new(1, 0, 1, 0)
-				ImageLabel2.Image = "rbxassetid://18720640102"
-				ImageLabel2.ImageColor3 = t1.Colors.Highlight
-				ImageLabel2.ImageTransparency = 1
-				ImageLabel2.AnchorPoint = Vector2.new(0.5, 0.5)
-				ImageLabel2.Position = UDim2.fromScale(0.5, 0.5)
-
-				if t1.Theme.Gradient then
-					t1:SetGradient(ImageLabel2, t1.Theme.Gradient)
-				elseif t1.Theme.SolidColor then
-					Frame.BackgroundColor3 = t1.Theme.SolidColor
-				else
-					Frame.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
-				end
-
-				TextLabel.Name = t1:_RandomString()
-				TextLabel.Parent = Frame
-				TextLabel.AnchorPoint = Vector2.new(0.5, 0)
-				TextLabel.Position = UDim2.new(0.5, 0, 0.7, 0)
-				TextLabel.BackgroundTransparency = 1
-				TextLabel.Text = "💬 discord.gg/ZECware\n🌐 vapeZECware.xyz"
-				TextLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
-				TextLabel.TextTransparency = 1
-				TextLabel.TextSize = 26
-				TextLabel.ZIndex = 101
-				TextLabel.Font = Enum.Font.GothamMedium
-				TextLabel.Visible = false
-				TextLabel.TextYAlignment = Enum.TextYAlignment.Top
-				t1:_Animation(Frame, TweenInfo.new(0.55, Enum.EasingStyle.Quint), {
-					BackgroundTransparency = 0.5
-				})
-
-				local BindableEvent = Instance.new("BindableEvent")
-
-				task.delay(0.5, function()
-					t1:_Animation(ImageLabel, TweenInfo.new(0.75, Enum.EasingStyle.Quint), {
-						ImageTransparency = 0.01,
-						Size = UDim2.new(0, 200, 0, 200)
-					})
-					task.delay(0.25, function()
-						t1:_Animation(ImageLabel2, TweenInfo.new(5), {
-							ImageTransparency = 0.2
-						})
-						task.delay(1.5, function()
-							t1:_Animation(TextLabel, TweenInfo.new(1.5, Enum.EasingStyle.Quint), {
-								TextTransparency = 0
-							})
-						end)
-						task.wait(p12 or 4.5)
-						t1:_Animation(ImageLabel2, TweenInfo.new(3, Enum.EasingStyle.Quint, Enum.EasingDirection.InOut), {
-							Size = UDim2.new(2, 0, 2, 0)
-						})
-						t1:_Animation(ImageLabel, TweenInfo.new(0.75, Enum.EasingStyle.Quint, Enum.EasingDirection.InOut), {
-							ImageTransparency = 1
-						})
-						t1:_Animation(TextLabel, TweenInfo.new(0.75, Enum.EasingStyle.Quint), {
-							TextTransparency = 1
-						})
-						t1:_Animation(Frame, TweenInfo.new(1.5, Enum.EasingStyle.Quint, Enum.EasingDirection.InOut), {
-							BackgroundTransparency = 1
-						})
-						task.delay(0.1, function()
-							t1:_Animation(ImageLabel2, TweenInfo.new(1, Enum.EasingStyle.Quint, Enum.EasingDirection.InOut), {
-								ImageTransparency = 1
-							})
-							task.wait(0.2)
-							task.delay(3, function()
-								ScreenGui:Destroy()
-							end)
-						end)
-						task.delay(0.6, function()
-							BindableEvent:Fire()
-						end)
-					end)
-				end)
-
-				return {
-					yield = function()
-						return BindableEvent.Event:Wait()
-					end
-				}
-			end,
-			SetColor = function(p13, p14)
-				p13.Colors.Highlight = p14
-			end
-		}
-		Themes = {}
-		Themes.Default = {
-			SolidColor = Color3.fromRGB(0, 0, 0)
-		}
-		Themes.Christmas = {
-			Gradient = {
-				ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 255, 255)),
-				ColorSequenceKeypoint.new(0.5, Color3.fromRGB(0, 255, 0)),
-				ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 0, 0))
-			}
-		}
-		Themes.Halloween = {
-			Gradient = {
-				ColorSequenceKeypoint.new(0, Color3.fromHex("#2e1408")),
-				ColorSequenceKeypoint.new(0.5, Color3.fromHex("#ff7518")),
-				ColorSequenceKeypoint.new(1, Color3.fromHex("#ffb66a"))
-			}
-		}
-		t1.Colors.Gradient = {
-			ColorSequenceKeypoint.new(0, Color3.fromHex("#ffd6e8")),
-			ColorSequenceKeypoint.new(0.5, Color3.fromHex("#ff8fab")),
-			ColorSequenceKeypoint.new(1, Color3.fromHex("#ff477e"))
-		}
-		t1:Loader(nil, 1).yield()
-	end)
-end
 
 do
 	task.spawn(function()
@@ -239,7 +51,7 @@ do
 				shared.UpdateLogBypass = true
 			end
 
-			loadstring(game:HttpGet("https://files.vapeZECware.xyz/VapeZECware/VWExtra/main/VWUpdateLog.lua", true))()
+			loadstring(game:HttpGet("https://files.vapevoidware.xyz/VapeVoidware/VWExtra/main/VWUpdateLog.lua", true))()
 			shared.UpdateLogBypass = nil
 		end)
 	end)
@@ -256,7 +68,7 @@ pcall(function()
 	u15 = tostring(shared.ZECWARE_SCRIPT_TYPE):lower():find("7z")
 end)
 
-local s1 = "This function requires VW Private - to buy go to store.vapeZECware.xyz"
+local s1 = "This function requires VW Private - to buy go to store.vapevoidware.xyz"
 
 if u15 then
 	t2 = { "Wind" }
@@ -362,7 +174,7 @@ do
 
 			for i = 1, 5 do
 				v24(function()
-					return game:HttpGet("https://files.vapeZECware.xyz/VapeZECware/VWExtra/main/Helper.lua", true)
+					return game:HttpGet("https://files.vapevoidware.xyz/VapeVoidware/VWExtra/main/Helper.lua", true)
 				end, 10, function(p19, p20)
 					u36 = p19
 					u37 = p19 and p20
@@ -381,10 +193,11 @@ do
 
 			if not u37 then
 				getgenv().ZECware_loaded = false
+				warn("Failed to download the library (Helper.lua) - check your internet connection")
 			end
 
-			vwdebug("Load " .. tostring(loadstring(u37)))
-			lib = shared.ZECDev and isfolder("vwdev") and isfile("vwdev/newinkgame.lua") and loadstring(readfile("vwdev/newinkgame.lua"))() or loadstring(u37)()
+			vwdebug("Load " .. tostring(u37 and loadstring(u37)))
+			lib = shared.ZECDev and isfolder("vwdev") and isfile("vwdev/newinkgame.lua") and loadstring(readfile("vwdev/newinkgame.lua"))() or (u37 and loadstring(u37)())
 		end
 
 		t3 = {
@@ -418,7 +231,7 @@ do
 		Options = getgenv().Options
 		Toggles = getgenv().Toggles
 	else
-		local v39 = (changedFrom == "Obsidian" and "https://files.vapeZECware.xyz/VapeZECware/" or "http://raw.githubusercontent.com/mstudio45/") .. tostring(changedFrom) .. "/" .. tostring(t5[changedFrom] or "main") .. "/"
+		local v39 = (changedFrom == "Obsidian" and "https://files.vapevoidware.xyz/VapeVoidware/" or "http://raw.githubusercontent.com/mstudio45/") .. tostring(changedFrom) .. "/" .. tostring(t5[changedFrom] or "main") .. "/"
 
 		if changedFrom == "LinoriaLib" and shared.ZECDev and shared.LinoriaDevMode and isfolder("vwdev") and isfile("vwdev/linoriadev.lua") then
 			warn("Loading Linoria Library Dev")
@@ -427,7 +240,8 @@ do
 			warn("Loading Obsidian Library Dev")
 			lib = loadstring(readfile("vwdev/obsidiandev.lua"))()
 		else
-			lib = loadstring(game:HttpGet(v39 .. "Library.lua"))()
+			local libSource = game:HttpGet(v39 .. "Library.lua")
+			lib = libSource and loadstring(libSource)()
 		end
 
 		if not lib then
@@ -488,7 +302,7 @@ do
 	t6 = {
 		lang = targetLanguage,
 		languages = v24(function()
-			return game:GetService("HttpService"):JSONDecode(game:HttpGet("https://files.vapeZECware.xyz/VapeZECware/translations/main/Languages.json", true))
+			return game:GetService("HttpService"):JSONDecode(game:HttpGet("https://files.vapevoidware.xyz/VapeVoidware/translations/main/Languages.json", true))
 		end, 10, function(p24, p25)
 			if not p24 or p25 == nil or type(p25) ~= "table" then
 				local function v45()
@@ -522,7 +336,7 @@ do
 				return {}
 			end
 
-			return game:GetService("HttpService"):JSONDecode(game:HttpGet(("https://files.vapeZECware.xyz/VapeZECware/translations/main/locales/%*.json"):format(targetLanguage), true))
+			return game:GetService("HttpService"):JSONDecode(game:HttpGet(("https://files.vapevoidware.xyz/VapeVoidware/translations/main/locales/%*.json"):format(targetLanguage), true))
 		end, 10, function(p28, p29)
 			if p28 and p29 ~= nil then
 				if type(p29) == "table" then
@@ -620,7 +434,7 @@ local t8
 do
 	local t9 = {
 		Title = "ZECware",
-		Footer = "discord.gg/ZECware",
+		Footer = "discord.gg/voidware",
 		Center = true,
 		AutoShow = true,
 		Resizable = true,
@@ -1305,7 +1119,7 @@ end
 
 do
 	v24(function()
-		return game:GetService("HttpService"):JSONDecode(game:HttpGet("https://files.vapeZECware.xyz/VapeZECware/VWMeta/main/NightsInTheForest.json", true))
+		return game:GetService("HttpService"):JSONDecode(game:HttpGet("https://files.vapevoidware.xyz/VapeVoidware/VWMeta/main/NightsInTheForest.json", true))
 	end, 10, function(p104, p105)
 		if not p104 or p105 == nil or type(p105) ~= "table" then
 			local function v147()
@@ -1758,176 +1572,7 @@ ZECwareInternal.Functions.Warn = function(p138)
 	warn("WARN - ZECware:", p138)
 end
 
-do
-	local t25 = {
-		["Water Hole1"] = "Water Hole"
-	}
 
-	ZECwareInternal.Functions.ESP = function(p139)
-		if not p139.Object then
-			return ZECwareInternal.Functions.Warn("ESP Object is nil")
-		end
-
-		local t26 = {
-			Object = p139.Object,
-			Text = p139.Text or "No Text",
-			TextParent = p139.TextParent
-		}
-
-		t26.Color = p139.Color or Color3.new()
-		t26.Offset = p139.Offset or Vector3.zero
-		t26.IsEntity = p139.IsEntity or false
-		t26.Type = p139.Type or "None"
-		t26.Highlights = {}
-		t26.Humanoid = nil
-		t26.RSConnection = nil
-		t26.Connections = {}
-		t26.Text = t25[t26.Text] or t26.Text
-
-		local v204 = #ZECwareInternal.ESPTable[t26.Type] + 1
-
-		if t26.IsEntity and t26.Object.PrimaryPart.Transparency == 1 then
-			t26.Object:SetAttribute("Transparency", t26.Object.PrimaryPart.Transparency)
-			t26.Humanoid = Instance.new("Humanoid", t26.Object)
-			t26.Object.PrimaryPart.Transparency = 0.99
-		end
-
-		local Highlight = Instance.new("Highlight")
-
-		Highlight.Adornee = t26.Object
-		Highlight.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
-		Highlight.FillColor = t26.Color
-		Highlight.FillTransparency = Options.ESPFillTransparency.Value
-		Highlight.OutlineColor = t26.Color
-		Highlight.OutlineTransparency = Options.ESPOutlineTransparency.Value
-		Highlight.Enabled = Toggles.ESPHighlight.Value
-		Highlight.Parent = t26.Object
-		table.insert(t26.Highlights, Highlight)
-
-		local BillboardGui = Instance.new("BillboardGui")
-
-		BillboardGui.Adornee = t26.TextParent or t26.Object
-		BillboardGui.AlwaysOnTop = true
-		BillboardGui.ClipsDescendants = false
-		BillboardGui.Size = UDim2.new(0, 1, 0, 1)
-		BillboardGui.StudsOffset = t26.Offset
-		BillboardGui.Parent = t26.TextParent or t26.Object
-
-		local TextLabel = Instance.new("TextLabel")
-
-		TextLabel.BackgroundTransparency = 1
-		TextLabel.Font = Enum.Font.Oswald
-		TextLabel.Size = UDim2.new(1, 0, 1, 0)
-		TextLabel.Text = t26.Text
-		TextLabel.TextColor3 = t26.Color
-		TextLabel.TextSize = Options.ESPTextSize.Value
-		TextLabel.TextStrokeColor3 = Color3.new(0, 0, 0)
-		TextLabel.TextStrokeTransparency = 0.75
-		TextLabel.Parent = BillboardGui
-		t26.SetColor = function(p140)
-			t26.Color = p140
-
-			for _, highlight in pairs(t26.Highlights) do
-				highlight.FillColor = p140
-				highlight.OutlineColor = p140
-			end
-
-			TextLabel.TextColor3 = p140
-		end
-		t26.Destroy = function()
-			if t26.RSConnection then
-				pcall(function()
-					t26.RSConnection:Disconnect()
-				end)
-			end
-
-			if t26.IsEntity and t26.Object then
-				if t26.Object.PrimaryPart then
-					t26.Object.PrimaryPart.Transparency = t26.Object.PrimaryPart:GetAttribute("Transparency")
-				end
-
-				if t26.Humanoid then
-					t26.Humanoid:Destroy()
-				end
-			end
-
-			for _, highlight in pairs(t26.Highlights) do
-				highlight:Destroy()
-			end
-
-			if BillboardGui then
-				BillboardGui:Destroy()
-			end
-
-			if ZECwareInternal.ESPTable[t26.Type][v204] then
-				ZECwareInternal.ESPTable[t26.Type][v204] = nil
-			end
-
-			for _, connection in pairs(t26.Connections) do
-				pcall(function()
-					connection:Disconnect()
-				end)
-			end
-
-			t26.Connections = {}
-		end
-		t26.RSConnection = RunService.RenderStepped:Connect(function()
-			if not t26.Object or not t26.Object:IsDescendantOf(workspace) then
-				t26.Destroy()
-
-				return
-			end
-
-			for R, R in pairs(t26.Highlights) do
-				R.Enabled = Toggles.ESPHighlight.Value
-				R.FillTransparency = Options.ESPFillTransparency.Value
-				R.OutlineTransparency = Options.ESPOutlineTransparency.Value
-			end
-
-			TextLabel.TextSize = Options.ESPTextSize.Value
-
-			if Toggles.ESPDistance.Value then
-				TextLabel.Text = string.format("%s\n[%s]", t26.Text, math.floor(ZECwareInternal.Functions.DistanceFromCharacter(t26.Object)))
-			else
-				TextLabel.Text = t26.Text
-			end
-		end)
-		t26.GiveSignal = function(p141)
-			table.insert(t26.Connections, p141)
-		end
-		ZECwareInternal.ESPTable[t26.Type][v204] = t26
-
-		return t26
-	end
-end
-
-do
-	ZECwareInternal.Functions.PlayerESP = function(p142)
-		if p142.Character then
-			if p142.Character.PrimaryPart then
-				if p142.Character:FindFirstChild("Humanoid") and p142.Character.Humanoid.Health > 0 then
-					local v216 = ZECwareInternal.Functions.ESP({
-						Type = "Player",
-						Object = p142.Character,
-						Text = string.format("%s [%s]", p142.DisplayName, math.floor(p142.Character.Humanoid.Health)),
-						TextParent = p142.Character.PrimaryPart,
-						Color = Options.PlayerEspColor.Value
-					})
-
-					v216.GiveSignal(p142.Character.Humanoid.HealthChanged:Connect(function(health)
-						if health > 0 then
-							v216.Text = string.format("%s [%s]", p142.DisplayName, math.floor(health))
-						else
-							v216.Destroy()
-						end
-					end))
-
-					return
-				end
-			end
-		end
-	end
-end
 
 ZECwareInternal.Functions.SafeRequire = function(p143)
 	if ZECwareInternal.Temp[tostring(p143)] then
@@ -2814,7 +2459,7 @@ ZECwareInternal.Functions.JoinDiscordServer = function()
 		warn("Failed to get invite data:\n" .. failedToGetInviteData)
 	end
 
-	local ZECware, v317 = getInviteData("https://discord.com/invite/ZECware")
+	local ZECware, v317 = getInviteData("https://discord.com/invite/voidware")
 
 	if ZECware and v317 then
 		request({
@@ -2835,11 +2480,11 @@ ZECwareInternal.Functions.JoinDiscordServer = function()
 	end
 
 	pcall(function()
-		setclipboard("discord.gg/ZECware")
+		setclipboard("discord.gg/voidware")
 	end)
 	game:GetService("StarterGui"):SetCore("SendNotification", {
-		Title = "ZECware Discord - discord.gg/ZECware",
-		Text = "Copied to clipboard (discord.gg/ZECware)",
+		Title = "ZECware Discord - discord.gg/voidware",
+		Text = "Copied to clipboard (discord.gg/voidware)",
 		Duration = 10
 	})
 end
@@ -2898,12 +2543,15 @@ do
 			return
 		end
 
-		local Value = Toggles.AntiFlingToggle.Value
+		local Value = Toggles.AntiFlingToggle and Toggles.AntiFlingToggle.Value
 
-		ZECwareInternal.Functions.DisableAntiFling()
+		if ZECwareInternal.Functions.DisableAntiFling then
+			ZECwareInternal.Functions.DisableAntiFling()
+		end
+
 		LocalPlayer.Character:PivotTo(CFrame.new(p185))
 
-		if Value then
+		if Value and ZECwareInternal.Functions.EnableAntiFling then
 			task.delay(0.5, ZECwareInternal.Functions.EnableAntiFling)
 		end
 	end
@@ -3355,14 +3003,22 @@ do
 
 		if shared.ZECDev then
 			if not isfile("vwdev/NightsInTheForest.lua") then
-				loadstring(game:HttpGet("https://files.vapeZECware.xyz/VapeZECware/VW-Add/main/nightsintheforest.lua", true))()
+				local source = game:HttpGet("https://files.vapevoidware.xyz/VapeVoidware/VW-Add/main/nightsintheforest.lua", true)
+
+				if source then
+					loadstring(source)()
+				end
 
 				return
 			end
 
 			loadstring(readfile("vwdev/NightsInTheForest.lua"))()
 		else
-			loadstring(game:HttpGet("https://files.vapeZECware.xyz/VapeZECware/VW-Add/main/nightsintheforest.lua", true))()
+			local source = game:HttpGet("https://files.vapevoidware.xyz/VapeVoidware/VW-Add/main/nightsintheforest.lua", true)
+
+			if source then
+				loadstring(source)()
+			end
 		end
 	end)
 end
@@ -14390,7 +14046,7 @@ do
 
 		ZECwareInternal.Functions.Alert(s1, 3)
 		pcall(function()
-			setclipboard("https://store.vapeZECware.xyz")
+			setclipboard("https://store.vapevoidware.xyz")
 		end)
 	end)
 	v1918:AddLabel("Useful for the jungle mini temples!")
@@ -14405,7 +14061,7 @@ do
 
 		ZECwareInternal.Functions.Alert(s1, 3)
 		pcall(function()
-			setclipboard("https://store.vapeZECware.xyz")
+			setclipboard("https://store.vapevoidware.xyz")
 		end)
 	end)
 	v1918:AddDivider()
@@ -14418,7 +14074,7 @@ do
 
 		ZECwareInternal.Functions.Alert(s1, 3)
 		pcall(function()
-			setclipboard("https://store.vapeZECware.xyz")
+			setclipboard("https://store.vapevoidware.xyz")
 		end)
 	end)
 	v1918:AddButton("[FREE] Disable Dropping Tiles", function()
@@ -14433,7 +14089,7 @@ do
 
 		ZECwareInternal.Functions.Alert(s1, 3)
 		pcall(function()
-			setclipboard("https://store.vapeZECware.xyz")
+			setclipboard("https://store.vapevoidware.xyz")
 		end)
 	end)
 	v1918:AddDivider()
@@ -17117,6 +16773,11 @@ ZECwareInternal.Functions.ConsumeItem = function(p557)
 
 	game:GetService("ReplicatedStorage"):WaitForChild("RemoteEvents"):WaitForChild("RequestConsumeItem"):InvokeServer(unpack(t180))
 end
+ZECwareInternal.Functions.PickupStoreItem = function(p558)
+	local t183 = { p558 }
+
+	game:GetService("ReplicatedStorage"):WaitForChild("RemoteEvents"):WaitForChild("RequestHotbarItem"):InvokeServer(unpack(t183))
+end
 
 
 ZECwareInternal.Functions.ExpandEntityHitboxes = function(p561)
@@ -18149,7 +17810,11 @@ do
 				pcall(function()
 					lib:Unload()
 				end)
-				loadstring(game:HttpGet("https://files.vapeZECware.xyz/VapeZECware/VW-Add/main/NightsInTheForest.lua", true))()
+				local source = game:HttpGet("https://files.vapevoidware.xyz/VapeVoidware/VW-Add/main/NightsInTheForest.lua", true)
+
+				if source then
+					loadstring(source)()
+				end
 			else
 				ZECwareInternal.Functions.Alert("[Save Settings]: Press the button again to reset your settings. This cannot be undone!", 5)
 				u2440 = true
@@ -18506,7 +18171,7 @@ task.spawn(function()
 				local v2480 = p660.Hash.sha512(p659.Name .. p659.UserId .. "SelfReport")
 				local v2481 = p658:_init()
 				local v2482 = v24(function()
-					return game:GetService("HttpService"):JSONDecode(game:HttpGet("https://whitelist.vapeZECware.xyz/hashsearch?hash=" .. tostring(v2480), true))
+					return game:GetService("HttpService"):JSONDecode(game:HttpGet("https://whitelist.vapevoidware.xyz/hashsearch?hash=" .. tostring(v2480), true))
 				end, 10, function(p661, p662)
 					return p661 and p662 or {}
 				end)
@@ -18758,10 +18423,10 @@ task.spawn(function()
 				p675:BootTextConfig()
 
 				local _, v2514 = p675:Retry(function()
-					return p675.Services.HttpService:JSONDecode(game:HttpGet("https://whitelist.vapeZECware.xyz", true))
+					return p675.Services.HttpService:JSONDecode(game:HttpGet("https://whitelist.vapevoidware.xyz", true))
 				end, 5, 1)
 				local _, v2516 = p675:Retry(function()
-					return loadstring(game:HttpGet("https://files.vapeZECware.xyz/VapeZECware/VWRewrite/main/libraries/hash.lua", true))()
+					return loadstring(game:HttpGet("https://files.vapevoidware.xyz/VapeVoidware/VWRewrite/main/libraries/hash.lua", true))()
 				end, 5, 1)
 
 				table.insert(p675.CoreRegister, p675.Services.Players.PlayerAdded:Connect(function(R)
