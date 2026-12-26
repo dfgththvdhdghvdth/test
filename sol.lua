@@ -44,18 +44,6 @@ end
 shared.LoadTries = 0
 
 
-do
-	task.spawn(function()
-		pcall(function()
-			if not isfile("Local_VW_Update_Log.json") then
-				shared.UpdateLogBypass = true
-			end
-
-			loadstring(game:HttpGet("https://files.vapevoidware.xyz/VapeVoidware/VWExtra/main/VWUpdateLog.lua", true))()
-			shared.UpdateLogBypass = nil
-		end)
-	end)
-end
 
 local u15 = false
 local t2 = {
@@ -68,12 +56,12 @@ pcall(function()
 	u15 = tostring(shared.ZECWARE_SCRIPT_TYPE):lower():find("7z")
 end)
 
-local s1 = "This function requires VW Private - to buy go to store.vapevoidware.xyz"
+local s1 = "This function requires ZECware Premium"
 
 if u15 then
 	t2 = { "Wind" }
 	shared.ZECwareCSInit = true
-	s1 = "This function requires Pedrin Hub Premium - to buy go the discord server"
+	s1 = "This function requires ZECware Premium - join the Discord server"
 end
 
 getLibrary = function()
@@ -267,6 +255,74 @@ end
 
 shared.ZECware_NightsInTheForest_Library = lib
 assert(lib ~= nil and type(lib) == "table" and lib.CreateWindow ~= nil and type(lib.CreateWindow) == "function", "Main Failure with loading Library!")
+
+-- The remote Wind adapter titles every notification "Voidware"; route them ourselves as "ZECware".
+if changedFrom == "Wind" or changedFrom == "WindUI" then
+	pcall(function()
+		local adapterMt = getmetatable(lib)
+		local WindUIRef = adapterMt and adapterMt.__index
+
+		if type(WindUIRef) == "table" and type(WindUIRef.Notify) == "function" then
+			local recentNotify = { byText = {}, times = {}, pruned = 0 }
+
+			lib.Notify = function(_, title, msg, dur, check)
+				local finalTitle, finalMsg, finalDur
+
+				if check then
+					finalTitle = "ZECware | " .. tostring(title)
+					finalMsg = msg
+					finalDur = dur
+				else
+					finalTitle = "ZECware"
+					finalMsg = title
+					finalDur = msg
+				end
+
+				if type(finalMsg) == "string" then
+					finalMsg = finalMsg:gsub("Voidware", "ZECware"):gsub("voidware", "ZECware"):gsub("Pedrin Hub", "ZECware")
+				end
+
+				local now = os.clock()
+
+				if now - recentNotify.pruned > 30 then
+					recentNotify.byText, recentNotify.pruned = {}, now
+				end
+
+				local key = tostring(finalTitle) .. "\0" .. tostring(finalMsg)
+
+				if recentNotify.byText[key] and now - recentNotify.byText[key] < 2 then
+					return nil
+				end
+
+				local kept = {}
+
+				for _, t in ipairs(recentNotify.times) do
+					if now - t < 2 then
+						kept[#kept + 1] = t
+					end
+				end
+
+				if #kept >= 6 then
+					recentNotify.times = kept
+
+					return nil
+				end
+
+				kept[#kept + 1] = now
+				recentNotify.times = kept
+				recentNotify.byText[key] = now
+
+				return WindUIRef:Notify({
+					Title = finalTitle,
+					Content = finalMsg,
+					Icon = "bell",
+					Duration = finalDur or 5,
+				})
+			end
+		end
+	end)
+end
+
 
 local t6
 
@@ -2483,8 +2539,8 @@ ZECwareInternal.Functions.JoinDiscordServer = function()
 		setclipboard("discord.gg/voidware")
 	end)
 	game:GetService("StarterGui"):SetCore("SendNotification", {
-		Title = "ZECware Discord - discord.gg/voidware",
-		Text = "Copied to clipboard (discord.gg/voidware)",
+		Title = "ZECware Discord",
+		Text = "Copied to clipboard!",
 		Duration = 10
 	})
 end
@@ -5211,7 +5267,7 @@ do
 			return
 		end
 
-		local v797 = v794:AddLabel("🌅 Day Statistics")
+		local v797 = { SetDesc = function() end, SetText = function() end }
 
 		local function v798()
 			return workspace:GetAttribute("StoryDayCounter") or "?"
@@ -5309,7 +5365,7 @@ do
 		local v819
 
 		if changedFrom == "Wind" then
-			v819 = v794:AddLabel("Day Farm Status")
+			v819 = { SetDesc = function() end, SetText = function() end }
 		end
 
 		local n26 = 0
@@ -6456,7 +6512,7 @@ do
 			return "[Stronghold not found yet :c]"
 		end
 
-		local v988 = v795:AddLabel("Stronghold Statistics")
+		local v988 = { SetDesc = function() end, SetText = function() end }
 		local t91 = {
 			Tracking = "❌",
 			Status = "[Stronghold not found yet :c]",
@@ -6493,7 +6549,7 @@ do
 
 		v990()
 
-		local v994 = v795:AddLabel("Auto Stronghold Status")
+		local v994 = { SetDesc = function() end, SetText = function() end }
 
 		if changedFrom == "Wind" or changedFrom == "WindUI" then
 			v994:SetDesc("Waiting...")
@@ -7235,7 +7291,6 @@ v1203:AddToggle("UseFreecamForBring", {
 v1203:AddToggle("DontStopDrag", {
 	Text = "Untouchable by Others",
 	Default = false,
-	Desc = "Makes the brought items untouchable by other players"
 })
 v1203:AddDropdown("BringMethodValue", {
 	Text = "Bring Method",
@@ -8192,14 +8247,12 @@ do
 	Aura:AddToggle("RequireTool", {
 		Text = "Require Hand Check",
 		Default = false,
-		Desc = "If disabled, it will let all Auras to work without you holding any tool 🔥"
 	}):OnChanged(function(p403)
 		u333 = not p403
 	end)
 	Aura:AddToggle("AutoTPTargets", {
 		Text = "Auto TP to Targets",
 		Default = false,
-		Desc = "Automatically teleports to targets when they are out of range (200 Studs). \nThis is because the 99 Nights devs patched higher range :c"
 	})
 	Toggles.OreAuraToggle:OnChanged(function(p404)
 		if p404 then
@@ -8829,7 +8882,7 @@ ZECwareInternal.Functions.ToggleFlowersCreatorWindow = function()
 	end)
 end
 ZECwareInternal.Functions.SetupStatusLabel = function(p436, p437)
-	local v1422 = p436:AddLabel(p437.title)
+	local v1422 = { SetDesc = function() end, SetText = function() end }
 	local default = p437.default
 
 	local function v1424()
@@ -8961,6 +9014,1097 @@ local function v1442(p445)
 	return p445
 end
 
+
+do
+	local t173
+
+	t173 = {
+		createElement = function(p526, p527, p528)
+			local t174 = {
+				Type = p526,
+				Props = p527 or {},
+				Children = p528 or {}
+			}
+
+			if p527 and p527[t173.Ref] then
+				t174.Ref = p527[t173.Ref]
+				p527[t173.Ref] = nil
+			end
+
+			return t174
+		end,
+		Ref = function()
+			return {
+				Value = nil,
+				getValue = function(p529)
+					return p529.Value
+				end
+			}
+		end
+	}
+	applyProps = function(p530, p531)
+		for k, v in next, p531, nil do
+			if k ~= "Parent" and k ~= "Adornee" then
+				p530[k] = v
+			end
+		end
+
+		if p531.Adornee then
+			p530.Adornee = p531.Adornee
+		end
+
+		if p531.Parent then
+			p530.Parent = p531.Parent
+		end
+	end
+	createInstanceFromElement = function(p532)
+		local BillboardGui
+
+		if p532.Type == "BillboardGui" then
+			BillboardGui = Instance.new("BillboardGui")
+		elseif p532.Type == "Frame" then
+			BillboardGui = Instance.new("Frame")
+		elseif p532.Type == "UICorner" then
+			BillboardGui = Instance.new("UICorner")
+		else
+			if p532.Type ~= "TextLabel" then
+				return nil
+			end
+
+			BillboardGui = Instance.new("TextLabel")
+		end
+
+		applyProps(BillboardGui, p532.Props)
+
+		if p532.Ref then
+			p532.Ref.Value = BillboardGui
+		end
+
+		for _, v in next, p532.Children, nil do
+			local v2122 = createInstanceFromElement(v)
+
+			if v2122 then
+				v2122.Parent = BillboardGui
+			end
+		end
+
+		return BillboardGui
+	end
+	t173.mount = function(p533, p534)
+		local v2123 = createInstanceFromElement(p533)
+
+		if v2123 then
+			v2123.Parent = p534
+		end
+
+		return {
+			Instance = v2123
+		}
+	end
+	t173.unmount = function(p535)
+		if p535 and p535.Instance then
+			p535.Instance:Destroy()
+		end
+	end
+
+	local t175 = {
+		healthbarMaid = {
+			_tasks = {},
+			DoCleaning = function(p536)
+				for _, task_ in pairs(p536._tasks) do
+					if type(task_) == "function" then
+						pcall(task_)
+					end
+				end
+
+				table.clear(p536._tasks)
+			end,
+			GiveTask = function(p537, p538)
+				table.insert(p537._tasks, p538)
+			end
+		},
+		healthbarPart = nil,
+		healthbarBlockRef = nil,
+		healthbarProgressRef = t173.Ref(),
+		resourceHealthCache = {},
+		customHealthbar = function(p539, p540, p541, p542, p543)
+			local v2127 = tostring(p540)
+
+			if not p539.resourceHealthCache[v2127] then
+				p539.resourceHealthCache[v2127] = p542 or p540:GetAttribute("Health") or 50
+			end
+
+			local v2128 = p539.resourceHealthCache[v2127]
+			local v2129 = p540:GetPrimaryPartCFrame().p / 3
+			local healthbarBlockRef = {
+				blockPosition = v2129
+			}
+
+			if not p539.healthbarPart or not p539.healthbarBlockRef or p539.healthbarBlockRef.blockPosition ~= healthbarBlockRef.blockPosition then
+				p539.healthbarBlockRef = healthbarBlockRef
+
+				local v2131 = math.clamp(p541 / v2128, 0, 1)
+				local u2132 = true
+				local Part = Instance.new("Part")
+
+				Part.Size = Vector3.one
+				Part.CFrame = CFrame.new(v2129 * 3)
+				Part.Transparency = 1
+				Part.Anchored = true
+				Part.CanCollide = false
+				Part.Parent = Workspace
+				p539.healthbarPart = Part
+
+				local v2134 = t173.mount(t173.createElement("BillboardGui", {
+					Size = UDim2.fromOffset(160, 50),
+					StudsOffset = Vector3.new(0, 3, 0),
+					Adornee = Part,
+					MaxDistance = 500,
+					AlwaysOnTop = true
+				}, { t173.createElement("Frame", {
+					Size = UDim2.fromOffset(160, 50),
+					BackgroundColor3 = Color3.new(0, 0, 0),
+					BackgroundTransparency = 0.5
+				}, {
+					t173.createElement("UICorner", {
+						CornerRadius = UDim.new(0, 5)
+					}),
+					t173.createElement("TextLabel", {
+						Size = UDim2.fromOffset(145, 14),
+						Position = UDim2.fromOffset(7, 5),
+						BackgroundTransparency = 1,
+						Text = p540.Name,
+						TextXAlignment = Enum.TextXAlignment.Left,
+						TextYAlignment = Enum.TextYAlignment.Top,
+						TextColor3 = Color3.new(1, 1, 1),
+						TextScaled = true,
+						Font = Enum.Font.Arial
+					}),
+					t173.createElement("Frame", {
+						Size = UDim2.fromOffset(138, 4),
+						Position = UDim2.fromOffset(11, 30),
+						BackgroundColor3 = Color3.fromRGB(100, 100, 100)
+					}, {
+						t173.createElement("UICorner", {
+							CornerRadius = UDim.new(1, 0)
+						}),
+						t173.createElement("Frame", {
+							[t173.Ref] = p539.healthbarProgressRef,
+							Size = UDim2.fromScale(v2131, 1),
+							BackgroundColor3 = Color3.fromHSV(math.clamp(v2131 / 2.5, 0, 1), 0.89, 0.75)
+						}, { t173.createElement("UICorner", {
+							CornerRadius = UDim.new(1, 0)
+						}) })
+					})
+				}) }), Part)
+
+				p539.healthbarMaid:GiveTask(function()
+					u2132 = false
+					p539.healthbarBlockRef = nil
+					t173.unmount(v2134)
+
+					if p539.healthbarPart then
+						p539.healthbarPart:Destroy()
+						p539.healthbarPart = nil
+					end
+
+					p539.resourceHealthCache[v2127] = nil
+				end)
+				task.spawn(function()
+					task.wait(5)
+
+					if u2132 then
+						p539.healthbarMaid:DoCleaning()
+					end
+				end)
+			end
+
+			local v2135 = math.clamp((p541 - p543) / v2128, 0, 1)
+
+			if p539.healthbarProgressRef:getValue() then
+				TweenService:Create(p539.healthbarProgressRef:getValue(), TweenInfo.new(0.3), {
+					Size = UDim2.fromScale(v2135, 1),
+					BackgroundColor3 = Color3.fromHSV(math.clamp(v2135 / 2.5, 0, 1), 0.89, 0.75)
+				}):Play()
+			end
+		end
+	}
+	local n68 = 1
+
+	generateSessionID = function()
+		local v2137 = n68 .. "_" .. math.abs(LocalPlayer.UserId)
+
+		n68 += 1
+
+		return v2137
+	end
+
+	local t176 = {
+		tree = nil,
+		char = nil
+	}
+
+	smoothMove = function(p544, p545)
+		local HumanoidRootPart = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+
+		if not HumanoidRootPart then
+			return
+		end
+
+		local CFrame_ = HumanoidRootPart.CFrame
+
+		for i = 1, p545 do
+			HumanoidRootPart.CFrame = CFrame_:Lerp(p544, i / p545)
+			RunService2.Heartbeat:Wait()
+		end
+	end
+	damageCharacter = function(p546, p547, p548)
+		if not p546 then
+			return
+		end
+
+		local ToolDamageObject = game:GetService("ReplicatedStorage"):WaitForChild("RemoteEvents"):WaitForChild("ToolDamageObject")
+		local v2143 = p548 or {}
+		local v2144, v2145, v2146, v2147, Character, HumanoidRootPart, PrimaryPart, tree, Magnitude, Magnitude2, v2154, v2155, PrimaryPart2, t177, v2158, v2159, v2160, CFrame_, attribute, ok3, result, attribute2
+
+		if not Toggles.WebBallAuraToggle or not Toggles.WebBallAuraToggle.Value then
+			v2144, v2145 = ZECwareInternal.Functions.GetInventoryTool()
+			v2146 = v2144
+			v2147 = v2145
+
+			if shared.KillauraDebug then
+				print("damagechar", p546, tostring(v2146), tostring(v2147))
+			end
+
+			if not v2146 or v2147 ~= "MeleeWeapon" then
+				return
+			end
+
+			Character = LocalPlayer.Character
+
+			if not Character or not Character:FindFirstChild("HumanoidRootPart") then
+				return
+			end
+
+			t176 = {
+				tree = nil,
+				char = nil
+			}
+			HumanoidRootPart = Character.HumanoidRootPart
+			PrimaryPart = p546.PrimaryPart or p546:FindFirstChild("HumanoidRootPart")
+
+			if Toggles.AutoTPTargets ~= nil and Toggles.AutoTPTargets.Value and PrimaryPart then
+				tree = p547 and t176.tree ~= nil and t176.tree.Parent ~= nil and t176.tree or t176.char ~= nil and t176.char.Parent ~= nil and t176.char
+				Magnitude = nil
+
+				if tree then
+					Magnitude = (HumanoidRootPart.Position - tree.Position).Magnitude
+				end
+
+				Magnitude2 = (HumanoidRootPart.Position - PrimaryPart.Position).Magnitude
+
+				if tree and Magnitude > 200 or not tree and Magnitude2 > 200 then
+					v2154 = false
+					v2155 = nil
+
+					for _, v in pairs(v2143) do
+						PrimaryPart2 = v.PrimaryPart or v:FindFirstChild("HumanoidRootPart")
+
+						if PrimaryPart2 and (HumanoidRootPart.Position - PrimaryPart2.Position).Magnitude <= 200 then
+							v2154 = true
+							v2155 = PrimaryPart2
+
+							break
+						end
+					end
+
+					if v2154 and v2155 ~= nil then
+						if p547 then
+							t176.tree = v2155
+						else
+							t176.char = v2155
+						end
+
+						smoothMove(CFrame.new(v2155.Position) + Vector3.new(0, 40, 0), 10, 0.1)
+
+						if shared.KillauraDebug then
+							print("�� Teleported to distant target:", p546, "Distance:", Magnitude2)
+						end
+					end
+				end
+			end
+
+			t177 = {}
+			v2158 = p546
+			v2159 = v2146
+			v2160 = generateSessionID()
+			CFrame_ = HumanoidRootPart and HumanoidRootPart.CFrame
+			t177[1] = v2158
+			t177[2] = v2159
+			t177[3] = v2160
+			t177[4] = CFrame_
+			attribute = p546:GetAttribute("Health") or 50
+			ok3, result = pcall(function()
+				return ToolDamageObject:InvokeServer(unpack(t177))
+			end)
+
+			if ok3 and result == ToolDamageObject then
+				result = {
+					Success = true
+				}
+			end
+
+			if ok3 and result and result.Success and (p547 and Toggles.AutoChopTreesVisualiser and Toggles.AutoChopTreesVisualiser.Value or tostring(p546) == "IceBlock" or string.find(tostring(p546), "Node")) then
+				attribute2 = p546:GetAttribute("Health") or attribute
+				pcall(function()
+					if tostring(p546) == "WebBall" then
+						p546.PrimaryPart = p546:FindFirstChild("Part")
+					end
+				end)
+				t175:customHealthbar(p546, attribute2, nil, attribute - attribute2)
+			end
+
+			return
+		end
+
+		local v2168
+
+		if p546:FindFirstChild("cobwebclump") then
+			if ZECwareInternal.Functions.ResolveHalloweenScythe == nil or type(ZECwareInternal.Functions.ResolveHalloweenScythe) ~= "function" then
+				v2144, v2145 = ZECwareInternal.Functions.GetInventoryTool()
+				v2146 = v2144
+				v2147 = v2145
+
+				if shared.KillauraDebug then
+					print("damagechar", p546, tostring(v2146), tostring(v2147))
+				end
+
+				if not v2146 or v2147 ~= "MeleeWeapon" then
+					return
+				end
+
+				Character = LocalPlayer.Character
+
+				if not Character or not Character:FindFirstChild("HumanoidRootPart") then
+					return
+				end
+
+				t176 = {
+					tree = nil,
+					char = nil
+				}
+				HumanoidRootPart = Character.HumanoidRootPart
+				PrimaryPart = p546.PrimaryPart or p546:FindFirstChild("HumanoidRootPart")
+
+				if Toggles.AutoTPTargets ~= nil and Toggles.AutoTPTargets.Value and PrimaryPart then
+					tree = p547 and t176.tree ~= nil and t176.tree.Parent ~= nil and t176.tree or t176.char ~= nil and t176.char.Parent ~= nil and t176.char
+					Magnitude = nil
+
+					if tree then
+						Magnitude = (HumanoidRootPart.Position - tree.Position).Magnitude
+					end
+
+					Magnitude2 = (HumanoidRootPart.Position - PrimaryPart.Position).Magnitude
+
+					if tree and Magnitude > 200 or not tree and Magnitude2 > 200 then
+						v2154 = false
+						v2155 = nil
+
+						for _, v in pairs(v2143) do
+							PrimaryPart2 = v.PrimaryPart or v:FindFirstChild("HumanoidRootPart")
+
+							if PrimaryPart2 and (HumanoidRootPart.Position - PrimaryPart2.Position).Magnitude <= 200 then
+								v2154 = true
+								v2155 = PrimaryPart2
+
+								break
+							end
+						end
+
+						if v2154 and v2155 ~= nil then
+							if p547 then
+								t176.tree = v2155
+							else
+								t176.char = v2155
+							end
+
+							smoothMove(CFrame.new(v2155.Position) + Vector3.new(0, 40, 0), 10, 0.1)
+
+							if shared.KillauraDebug then
+								print("�� Teleported to distant target:", p546, "Distance:", Magnitude2)
+							end
+						end
+					end
+				end
+
+				t177 = {}
+				v2158 = p546
+				v2159 = v2146
+				v2160 = generateSessionID()
+				CFrame_ = HumanoidRootPart and HumanoidRootPart.CFrame
+				t177[1] = v2158
+				t177[2] = v2159
+				t177[3] = v2160
+				t177[4] = CFrame_
+				attribute = p546:GetAttribute("Health") or 50
+				ok3, result = pcall(function()
+					return ToolDamageObject:InvokeServer(unpack(t177))
+				end)
+
+				if ok3 and result == ToolDamageObject then
+					result = {
+						Success = true
+					}
+				end
+
+				if ok3 and result and result.Success and (p547 and Toggles.AutoChopTreesVisualiser and Toggles.AutoChopTreesVisualiser.Value or tostring(p546) == "IceBlock" or string.find(tostring(p546), "Node")) then
+					attribute2 = p546:GetAttribute("Health") or attribute
+					pcall(function()
+						if tostring(p546) == "WebBall" then
+							p546.PrimaryPart = p546:FindFirstChild("Part")
+						end
+					end)
+					t175:customHealthbar(p546, attribute2, nil, attribute - attribute2)
+				end
+
+				return
+			end
+
+			v2168 = ZECwareInternal.Functions.ResolveHalloweenScythe()
+
+			if not v2168 then
+				return
+			end
+
+			v2146 = ZECwareInternal.Functions.ForceEquipTool(v2168)
+			v2147 = "MeleeWeapon"
+
+			if shared.KillauraDebug then
+				print("damagechar", p546, tostring(v2146), tostring(v2147))
+			end
+
+			if not v2146 or v2147 ~= "MeleeWeapon" then
+				return
+			end
+
+			Character = LocalPlayer.Character
+
+			if not Character or not Character:FindFirstChild("HumanoidRootPart") then
+				return
+			end
+
+			t176 = {
+				tree = nil,
+				char = nil
+			}
+			HumanoidRootPart = Character.HumanoidRootPart
+			PrimaryPart = p546.PrimaryPart or p546:FindFirstChild("HumanoidRootPart")
+
+			if Toggles.AutoTPTargets ~= nil and Toggles.AutoTPTargets.Value and PrimaryPart then
+				tree = p547 and t176.tree ~= nil and t176.tree.Parent ~= nil and t176.tree or t176.char ~= nil and t176.char.Parent ~= nil and t176.char
+				Magnitude = nil
+
+				if tree then
+					Magnitude = (HumanoidRootPart.Position - tree.Position).Magnitude
+				end
+
+				Magnitude2 = (HumanoidRootPart.Position - PrimaryPart.Position).Magnitude
+
+				if tree and Magnitude > 200 or not tree and Magnitude2 > 200 then
+					v2154 = false
+					v2155 = nil
+
+					for _, v in pairs(v2143) do
+						PrimaryPart2 = v.PrimaryPart or v:FindFirstChild("HumanoidRootPart")
+
+						if PrimaryPart2 and (HumanoidRootPart.Position - PrimaryPart2.Position).Magnitude <= 200 then
+							v2154 = true
+							v2155 = PrimaryPart2
+
+							break
+						end
+					end
+
+					if v2154 and v2155 ~= nil then
+						if p547 then
+							t176.tree = v2155
+						else
+							t176.char = v2155
+						end
+
+						smoothMove(CFrame.new(v2155.Position) + Vector3.new(0, 40, 0), 10, 0.1)
+
+						if shared.KillauraDebug then
+							print("�� Teleported to distant target:", p546, "Distance:", Magnitude2)
+						end
+					end
+				end
+			end
+
+			t177 = {}
+			v2158 = p546
+			v2159 = v2146
+			v2160 = generateSessionID()
+			CFrame_ = HumanoidRootPart and HumanoidRootPart.CFrame
+			t177[1] = v2158
+			t177[2] = v2159
+			t177[3] = v2160
+			t177[4] = CFrame_
+			attribute = p546:GetAttribute("Health") or 50
+			ok3, result = pcall(function()
+				return ToolDamageObject:InvokeServer(unpack(t177))
+			end)
+
+			if ok3 and result == ToolDamageObject then
+				result = {
+					Success = true
+				}
+			end
+
+			if ok3 and result and result.Success and (p547 and Toggles.AutoChopTreesVisualiser and Toggles.AutoChopTreesVisualiser.Value or tostring(p546) == "IceBlock" or string.find(tostring(p546), "Node")) then
+				attribute2 = p546:GetAttribute("Health") or attribute
+				pcall(function()
+					if tostring(p546) == "WebBall" then
+						p546.PrimaryPart = p546:FindFirstChild("Part")
+					end
+				end)
+				t175:customHealthbar(p546, attribute2, nil, attribute - attribute2)
+			end
+
+			return
+		end
+
+		local ok = p546.Parent == nil or p546.Parent.Parent == nil
+
+		if not ok then
+			ok = not tostring(p546.Parent.Parent):lower():find("happyhalloween")
+		end
+
+		if ok or ZECwareInternal.Functions.ResolveHalloweenScythe == nil or type(ZECwareInternal.Functions.ResolveHalloweenScythe) ~= "function" then
+			v2146, v2147 = ZECwareInternal.Functions.GetInventoryTool()
+
+			if shared.KillauraDebug then
+				print("damagechar", p546, tostring(v2146), tostring(v2147))
+			end
+
+			if not v2146 or v2147 ~= "MeleeWeapon" then
+				return
+			end
+
+			Character = LocalPlayer.Character
+
+			if not Character or not Character:FindFirstChild("HumanoidRootPart") then
+				return
+			end
+
+			t176 = {
+				tree = nil,
+				char = nil
+			}
+			HumanoidRootPart = Character.HumanoidRootPart
+			PrimaryPart = p546.PrimaryPart or p546:FindFirstChild("HumanoidRootPart")
+
+			if Toggles.AutoTPTargets ~= nil and Toggles.AutoTPTargets.Value and PrimaryPart then
+				tree = p547 and t176.tree ~= nil and t176.tree.Parent ~= nil and t176.tree or t176.char ~= nil and t176.char.Parent ~= nil and t176.char
+				Magnitude = nil
+
+				if tree then
+					Magnitude = (HumanoidRootPart.Position - tree.Position).Magnitude
+				end
+
+				Magnitude2 = (HumanoidRootPart.Position - PrimaryPart.Position).Magnitude
+
+				if tree and Magnitude > 200 or not tree and Magnitude2 > 200 then
+					v2154 = false
+					v2155 = nil
+
+					for _, v in pairs(v2143) do
+						PrimaryPart2 = v.PrimaryPart or v:FindFirstChild("HumanoidRootPart")
+
+						if PrimaryPart2 and (HumanoidRootPart.Position - PrimaryPart2.Position).Magnitude <= 200 then
+							v2154 = true
+							v2155 = PrimaryPart2
+
+							break
+						end
+					end
+
+					if v2154 and v2155 ~= nil then
+						if p547 then
+							t176.tree = v2155
+						else
+							t176.char = v2155
+						end
+
+						smoothMove(CFrame.new(v2155.Position) + Vector3.new(0, 40, 0), 10, 0.1)
+
+						if shared.KillauraDebug then
+							print("�� Teleported to distant target:", p546, "Distance:", Magnitude2)
+						end
+					end
+				end
+			end
+
+			t177 = {}
+			v2158 = p546
+			v2159 = v2146
+			v2160 = generateSessionID()
+			CFrame_ = HumanoidRootPart and HumanoidRootPart.CFrame
+			t177[1] = v2158
+			t177[2] = v2159
+			t177[3] = v2160
+			t177[4] = CFrame_
+			attribute = p546:GetAttribute("Health") or 50
+			ok3, result = pcall(function()
+				return ToolDamageObject:InvokeServer(unpack(t177))
+			end)
+
+			if ok3 and result == ToolDamageObject then
+				result = {
+					Success = true
+				}
+			end
+
+			if ok3 and result and result.Success and (p547 and Toggles.AutoChopTreesVisualiser and Toggles.AutoChopTreesVisualiser.Value or tostring(p546) == "IceBlock" or string.find(tostring(p546), "Node")) then
+				attribute2 = p546:GetAttribute("Health") or attribute
+				pcall(function()
+					if tostring(p546) == "WebBall" then
+						p546.PrimaryPart = p546:FindFirstChild("Part")
+					end
+				end)
+				t175:customHealthbar(p546, attribute2, nil, attribute - attribute2)
+			end
+
+			return
+		end
+
+		v2168 = ZECwareInternal.Functions.ResolveHalloweenScythe()
+
+		if not v2168 then
+			return
+		end
+
+		v2146 = ZECwareInternal.Functions.ForceEquipTool(v2168)
+		v2147 = "MeleeWeapon"
+
+		if shared.KillauraDebug then
+			print("damagechar", p546, tostring(v2146), tostring(v2147))
+		end
+
+		if not v2146 or v2147 ~= "MeleeWeapon" then
+			return
+		end
+
+		Character = LocalPlayer.Character
+
+		if not Character or not Character:FindFirstChild("HumanoidRootPart") then
+			return
+		end
+
+		t176 = {
+			tree = nil,
+			char = nil
+		}
+		HumanoidRootPart = Character.HumanoidRootPart
+		PrimaryPart = p546.PrimaryPart or p546:FindFirstChild("HumanoidRootPart")
+
+		if Toggles.AutoTPTargets ~= nil and Toggles.AutoTPTargets.Value and PrimaryPart then
+			tree = p547 and t176.tree ~= nil and t176.tree.Parent ~= nil and t176.tree or t176.char ~= nil and t176.char.Parent ~= nil and t176.char
+			Magnitude = nil
+
+			if tree then
+				Magnitude = (HumanoidRootPart.Position - tree.Position).Magnitude
+			end
+
+			Magnitude2 = (HumanoidRootPart.Position - PrimaryPart.Position).Magnitude
+
+			if tree and Magnitude > 200 or not tree and Magnitude2 > 200 then
+				v2154 = false
+				v2155 = nil
+
+				local exitTo
+
+				for _, v in pairs(v2143) do
+					PrimaryPart2 = v.PrimaryPart or v:FindFirstChild("HumanoidRootPart")
+
+					if PrimaryPart2 and (HumanoidRootPart.Position - PrimaryPart2.Position).Magnitude <= 200 then
+						exitTo = 1
+
+						break
+					end
+				end
+
+				if exitTo == 1 then
+					v2154 = true
+					v2155 = PrimaryPart2
+
+					if v2154 and v2155 ~= nil then
+						if p547 then
+							t176.tree = v2155
+						else
+							t176.char = v2155
+						end
+
+						smoothMove(CFrame.new(v2155.Position) + Vector3.new(0, 40, 0), 10, 0.1)
+
+						if shared.KillauraDebug then
+							print("�� Teleported to distant target:", p546, "Distance:", Magnitude2)
+						end
+					end
+				elseif v2154 and v2155 ~= nil then
+					if p547 then
+						t176.tree = v2155
+					else
+						t176.char = v2155
+					end
+
+					smoothMove(CFrame.new(v2155.Position) + Vector3.new(0, 40, 0), 10, 0.1)
+
+					if shared.KillauraDebug then
+						print("�� Teleported to distant target:", p546, "Distance:", Magnitude2)
+					end
+				end
+			end
+		end
+
+		t177 = {}
+		v2158 = p546
+		v2159 = v2146
+		v2160 = generateSessionID()
+		CFrame_ = HumanoidRootPart and HumanoidRootPart.CFrame
+		t177[1] = v2158
+		t177[2] = v2159
+		t177[3] = v2160
+		t177[4] = CFrame_
+		attribute = p546:GetAttribute("Health") or 50
+		ok3, result = pcall(function()
+			return ToolDamageObject:InvokeServer(unpack(t177))
+		end)
+
+		if ok3 and result == ToolDamageObject then
+			result = {
+				Success = true
+			}
+		end
+
+		if ok3 and result and result.Success and (p547 and Toggles.AutoChopTreesVisualiser and Toggles.AutoChopTreesVisualiser.Value or tostring(p546) == "IceBlock" or string.find(tostring(p546), "Node")) then
+			attribute2 = p546:GetAttribute("Health") or attribute
+			pcall(function()
+				if tostring(p546) == "WebBall" then
+					p546.PrimaryPart = p546:FindFirstChild("Part")
+				end
+			end)
+			t175:customHealthbar(p546, attribute2, nil, attribute - attribute2)
+		end
+	end
+end
+
+do
+	local t178 = {}
+	local n69 = 0
+	local n70 = 1
+	local IceBlock = collection("IceBlock")
+	local Turret = collection("Turret", function(p549, p550)
+		if p550.Parent == workspace.Structures or p550:GetAttribute("EnemyTurret") and p550:IsDescendantOf(workspace) then
+			table.insert(p549, p550)
+		end
+	end)
+
+	findNearbyTargets = function(p551)
+		return (function()
+			p551 = tonumber(p551)
+
+			if not p551 then
+				return {}
+			end
+
+			local R = tick()
+
+			if R - n69 < n70 then
+				return t178
+			end
+
+			n69 = R
+			t178 = {}
+
+			local R = LocalPlayer.Character
+
+			if not (R and R:FindFirstChild("HumanoidRootPart")) then
+				return t178
+			end
+
+			local m = R.HumanoidRootPart
+
+			if Toggles.KillAuraToggle and Toggles.KillAuraToggle.Value then
+				for R, R in pairs(workspace.Characters:GetChildren()) do
+					local K, d = pcall(function()
+						local X = LocalPlayer.Character ~= R and (table.find(Value, R.Name) and R.Name or v1442(R.Name)) or "none"
+
+						if R ~= LocalPlayer.Character and (table.find(Value, X) or string.find(X, "Child")) and not R:GetAttribute("NotAttackable") then
+							local s = R.PrimaryPart and R:GetPrimaryPartCFrame().p
+
+							if s and (m.Position - s).Magnitude <= p551 then
+								table.insert(t178, R)
+							end
+						end
+					end)
+
+					if not K then
+						warn(d)
+					end
+				end
+			end
+
+			pcall(function()
+				if table.find(Value, "Turret") then
+					for R, R in Turret do
+						local s = R:GetPrimaryPartCFrame().p
+
+						if s and (m.Position - s).Magnitude <= p551 then
+							table.insert(t178, R)
+						end
+					end
+				end
+			end)
+
+			if table.find(Value, "Alien") then
+				for R, R in pairs(workspace.Items:GetChildren()) do
+					pcall(function()
+						if R.Name == "Alien" and R.ClassName == "Model" and R.PrimaryPart then
+							local k = R:GetPrimaryPartCFrame().p
+
+							if k and (m.Position - k).Magnitude <= p551 then
+								table.insert(t178, R)
+							end
+						end
+					end)
+				end
+			end
+
+			if Toggles.IceAuraToggle and Toggles.IceAuraToggle.Value then
+				for R, R in pairs(IceBlock) do
+					if R:FindFirstChild("IceBlock") then
+						table.insert(t178, R:FindFirstChild("IceBlock"))
+					end
+				end
+			end
+
+			if Toggles.OreAuraToggle and Toggles.OreAuraToggle.Value then
+				for R, R in pairs(ZECwareInternal.Craters) do
+					if R.ClassName ~= "Model" then
+						continue
+					end
+
+					if not R.PrimaryPart then
+						continue
+					end
+
+					if not R:FindFirstChild("OreNodes") then
+						continue
+					end
+
+					for y, y in R:FindFirstChild("OreNodes"):GetChildren() do
+						if not string.find(y.Name, "Node") then
+							continue
+						end
+
+						table.insert(t178, y)
+					end
+				end
+			end
+
+			if Toggles.WebBallAuraToggle and Toggles.WebBallAuraToggle.Value and ZECwareInternal.Functions.ResolveHalloweenScythe ~= nil and type(ZECwareInternal.Functions.ResolveHalloweenScythe) == "function" then
+				if ZECwareInternal.Functions.ResolveHalloweenScythe() ~= nil then
+					for R, R in pairs(ZECwareInternal.WebBalls) do
+						if R.ClassName ~= "Model" then
+							warn("exit 1")
+
+							continue
+						end
+
+						table.insert(t178, R)
+					end
+				end
+			end
+
+			return t178
+		end)()
+	end
+end
+
+shared.findNearbyTargets = findNearbyTargets
+task.spawn(function()
+	repeat
+		local R, M = pcall(function()
+			if not ((Toggles.IceAuraToggle and Toggles.IceAuraToggle.Value) or Toggles.KillAuraToggle.Value or (Toggles.OreAuraToggle and Toggles.OreAuraToggle.Value) or (Toggles.WebBallAuraToggle and Toggles.WebBallAuraToggle.Value)) then
+				return task.wait(1)
+			end
+
+			if not LocalPlayer.Character or not LocalPlayer.Character:FindFirstChild("HumanoidRootPart") then
+				task.wait()
+
+				return
+			end
+
+			local m, l = ZECwareInternal.Functions.GetInventoryTool()
+
+			if m and l == "MeleeWeapon" then
+				local s = findNearbyTargets(Options.KillAuraRange.Value)
+
+				if shared.KillauraDebug then
+					if #s < 1 then
+						warn(`Killaura: Targets are 0!`)
+					end
+				end
+
+				for W, W in pairs(s) do
+					task.spawn(function()
+						pcall(damageCharacter, W, nil, s)
+					end)
+					RunService2.Heartbeat:Wait()
+				end
+			else
+				if shared.KillauraDebug then
+					warn(`Killaura rejected tool:{tostring(m)} | WeaponType:{tostring(l)}`)
+				end
+			end
+
+			RunService2.Heartbeat:Wait()
+		end)
+
+		if not R then
+			warn(`Killaura Error: {tostring(M)}`)
+		end
+	until lib.Unloaded
+end)
+
+do
+	Toggles.KillAuraToggle:OnChanged(function(p552)
+		if p552 then
+			ZECwareInternal.Functions.Alert("Kill Aura Enabled! Make sure to equip a tool", 3)
+		else
+			ZECwareInternal.Functions.Alert("Kill Aura Disabled", 3)
+		end
+	end)
+end
+
+do
+	local t179 = {}
+	local n71 = 0
+
+	findNearbyTrees = function(p553)
+		local v2216 = tonumber(p553)
+
+		if not v2216 then
+			return {}
+		end
+
+		local now = tick()
+
+		if now - n71 < 1 then
+			return t179
+		end
+
+		n71 = now
+		t179 = {}
+
+		local Character = LocalPlayer.Character
+
+		if not Character or not Character:FindFirstChild("HumanoidRootPart") then
+			return t179
+		end
+
+		local HumanoidRootPart = Character.HumanoidRootPart
+
+		for _, child in pairs(workspace.Map.Foliage:GetChildren()) do
+			local ok, result = pcall(function()
+				if child ~= LocalPlayer.Character and (table.find(t107, child.Name) or (table.find(t107, "Big Tree") or string.find(string.lower(tostring(child.Name)), "corrupted")) and (string.find(string.lower(tostring(child.Name)), "treebig") or string.find(string.lower(tostring(child.Name)), "bigtree"))) then
+					local p = child.PrimaryPart and child:GetPrimaryPartCFrame().p
+
+					if p and (HumanoidRootPart.Position - p).Magnitude <= v2216 then
+						table.insert(t179, child)
+					end
+				end
+			end)
+
+			if not ok then
+				warn(result)
+			end
+		end
+
+		for _, child in pairs(workspace.Map.Landmarks:GetChildren()) do
+			local ok, result = pcall(function()
+				if child ~= LocalPlayer.Character and (table.find(t107, child.Name) or (table.find(t107, "Big Tree") or string.find(string.lower(tostring(child.Name)), "corrupted")) and (string.find(string.lower(tostring(child.Name)), "treebig") or string.find(string.lower(tostring(child.Name)), "bigtree"))) then
+					local p = child.PrimaryPart and child:GetPrimaryPartCFrame().p
+
+					if p and (HumanoidRootPart.Position - p).Magnitude <= v2216 then
+						table.insert(t179, child)
+					end
+				end
+			end)
+
+			if not ok then
+				warn(result)
+			end
+		end
+
+		return t179
+	end
+end
+
+do
+	Toggles.AutoChopTrees:OnChanged(function(p554)
+		if p554 then
+			ZECwareInternal.Functions.Alert("Tree Farm Enabled! Make sure to equip a tool", 3)
+			task.spawn(function()
+				repeat
+					if LocalPlayer.Character then
+						if not LocalPlayer.Character:FindFirstChild("HumanoidRootPart") then
+							task.wait()
+
+							if not Toggles.AutoChopTrees.Value or lib.Unloaded then
+								break
+							end
+						end
+
+						if ZECwareInternal.Functions.GetInventoryTool() then
+							local Value2 = Toggles.AutoTPTargets and Toggles.AutoTPTargets.Value
+							local v2231 = tonumber(Options.AutoChopTreesRange.Value)
+							local v2232
+
+							if Value2 then
+								v2232 = v2231
+							elseif v2231 < 300 then
+								v2232 = v2231
+							else
+								v2232 = 250
+							end
+
+							local v2233 = findNearbyTrees(v2232)
+
+							for _, v in pairs(v2233) do
+								task.spawn(function()
+									local ok, result = pcall(damageCharacter, v, true, v2233)
+
+									if not ok then
+										warn("[tree farm]: " .. tostring(result))
+									end
+								end)
+								RunService2.Heartbeat:Wait()
+							end
+						end
+
+						RunService2.Heartbeat:Wait()
+					else
+						task.wait()
+					end
+				until not Toggles.AutoChopTrees.Value or lib.Unloaded
+			end)
+		else
+			ZECwareInternal.Functions.Alert("Tree Farm Disabled", 3)
+		end
+	end)
+end
 
 do
 	local Christmas = t8.Main:AddRightGroupbox("Christmas", "tree-pine")
