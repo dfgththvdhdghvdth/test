@@ -29,16 +29,16 @@ if not getgenv().shared then
 	getgenv().shared = {}
 end
 
-if getgenv().voidware_loaded then
+if getgenv().ZECware_loaded then
 	shared.LoadTries = shared.LoadTries or 0
 	shared.LoadTries += 1
 	task.spawn(function()
 		pcall(function()
-			shared.Voidware_NightsInTheForest_Library:Unload()
+			shared.ZECware_NightsInTheForest_Library:Unload()
 		end)
 	end)
 else
-	getgenv().voidware_loaded = true
+	getgenv().ZECware_loaded = true
 end
 
 shared.LoadTries = 0
@@ -139,7 +139,7 @@ do
 				TextLabel.AnchorPoint = Vector2.new(0.5, 0)
 				TextLabel.Position = UDim2.new(0.5, 0, 0.7, 0)
 				TextLabel.BackgroundTransparency = 1
-				TextLabel.Text = "💬 discord.gg/SOL\n🌐 SOL.xyz"
+				TextLabel.Text = "💬 discord.gg/ZECware\n🌐 vapeZECware.xyz"
 				TextLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
 				TextLabel.TextTransparency = 1
 				TextLabel.TextSize = 26
@@ -239,7 +239,7 @@ do
 				shared.UpdateLogBypass = true
 			end
 
-			loadstring(game:HttpGet("https://files.vapevoidware.xyz/VapeVoidware/VWExtra/main/VWUpdateLog.lua", true))()
+			loadstring(game:HttpGet("https://files.vapeZECware.xyz/VapeZECware/VWExtra/main/VWUpdateLog.lua", true))()
 			shared.UpdateLogBypass = nil
 		end)
 	end)
@@ -253,37 +253,37 @@ local t2 = {
 }
 
 pcall(function()
-	u15 = tostring(shared.VOIDWARE_SCRIPT_TYPE):lower():find("7z")
+	u15 = tostring(shared.ZECWARE_SCRIPT_TYPE):lower():find("7z")
 end)
 
-local s1 = "This function requires VW Private - to buy go to store.SOL.xyz"
+local s1 = "This function requires VW Private - to buy go to store.vapeZECware.xyz"
 
 if u15 then
 	t2 = { "Wind" }
-	shared.VoidwareCSInit = true
+	shared.ZECwareCSInit = true
 	s1 = "This function requires Pedrin Hub Premium - to buy go the discord server"
 end
 
 getLibrary = function()
 	local s2 = "Wind"
 
-	if isfile("SOL_NightsInTheForest_Library_Choice.txt") then
+	if isfile("ZECware_NightsInTheForest_Library_Choice.txt") then
 		local ok, result = pcall(function()
-			return readfile("SOL_NightsInTheForest_Library_Choice.txt")
+			return readfile("ZECware_NightsInTheForest_Library_Choice.txt")
 		end)
 
 		if ok then
 			s2 = tostring(result)
 		end
 	else
-		writefile("SOL_NightsInTheForest_Library_Choice.txt", s2)
+		writefile("ZECware_NightsInTheForest_Library_Choice.txt", s2)
 	end
 
 	if not table.find(t2, s2) then
 		s2 = defaut
 	end
 
-	writefile("SOL_NightsInTheForest_Library_Choice.txt", s2)
+	writefile("ZECware_NightsInTheForest_Library_Choice.txt", s2)
 
 	return s2
 end
@@ -345,11 +345,11 @@ do
 		return p17(u30, u31)
 	end
 	vwdebug = function(p18)
-		if not shared.VOIDWARE_LOADING_DEBUG then
+		if not shared.ZECWARE_LOADING_DEBUG then
 			return
 		end
 
-		warn("[SOL DEBUG]: " .. tostring(p18))
+		warn("[ZECWARE DEBUG]: " .. tostring(p18))
 	end
 	vwdebug("Library: " .. tostring(changedFrom))
 
@@ -362,7 +362,7 @@ do
 
 			for i = 1, 5 do
 				v24(function()
-					return game:HttpGet("https://files.vapevoidware.xyz/VapeVoidware/VWExtra/main/Helper.lua", true)
+					return game:HttpGet("https://files.vapeZECware.xyz/VapeZECware/VWExtra/main/Helper.lua", true)
 				end, 10, function(p19, p20)
 					u36 = p19
 					u37 = p19 and p20
@@ -380,11 +380,11 @@ do
 			vwdebug("Checking loading: " .. tostring(u36))
 
 			if not u37 then
-				getgenv().voidware_loaded = false
+				getgenv().ZECware_loaded = false
 			end
 
 			vwdebug("Load " .. tostring(loadstring(u37)))
-			lib = shared.VoidDev and isfolder("vwdev") and isfile("vwdev/newinkgame.lua") and loadstring(readfile("vwdev/newinkgame.lua"))() or loadstring(u37)()
+			lib = shared.ZECDev and isfolder("vwdev") and isfile("vwdev/newinkgame.lua") and loadstring(readfile("vwdev/newinkgame.lua"))() or loadstring(u37)()
 		end
 
 		t3 = {
@@ -418,28 +418,16 @@ do
 		Options = getgenv().Options
 		Toggles = getgenv().Toggles
 	else
-		local v39 = (changedFrom == "Obsidian" and "https://files.vapevoidware.xyz/VapeVoidware/" or "http://raw.githubusercontent.com/mstudio45/") .. tostring(changedFrom) .. "/" .. tostring(t5[changedFrom] or "main") .. "/"
+		local v39 = (changedFrom == "Obsidian" and "https://files.vapeZECware.xyz/VapeZECware/" or "http://raw.githubusercontent.com/mstudio45/") .. tostring(changedFrom) .. "/" .. tostring(t5[changedFrom] or "main") .. "/"
 
-		if changedFrom == "LinoriaLib" and shared.VoidDev and shared.LinoriaDevMode and isfolder("vwdev") and isfile("vwdev/linoriadev.lua") then
+		if changedFrom == "LinoriaLib" and shared.ZECDev and shared.LinoriaDevMode and isfolder("vwdev") and isfile("vwdev/linoriadev.lua") then
 			warn("Loading Linoria Library Dev")
 			lib = loadstring(readfile("vwdev/linoriadev.lua"))()
-		elseif changedFrom == "Obsidian" and shared.VoidDev and shared.ObsidianDevMode and isfolder("vwdev") and isfile("vwdev/obsidiandev.lua") then
+		elseif changedFrom == "Obsidian" and shared.ZECDev and shared.ObsidianDevMode and isfolder("vwdev") and isfile("vwdev/obsidiandev.lua") then
 			warn("Loading Obsidian Library Dev")
 			lib = loadstring(readfile("vwdev/obsidiandev.lua"))()
 		else
 			lib = loadstring(game:HttpGet(v39 .. "Library.lua"))()
-
-if type(lib.GetTranslation) == "function" then
-	local origGetTranslation = lib.GetTranslation
-	lib.GetTranslation = function(self, str)
-		local res = origGetTranslation(self, str)
-		if type(res) == "string" then
-			res = res:gsub("[Vv]oid[Ww]are", "SOL"):gsub("VOIDWARE", "SOL"):gsub("vapeSOL", "SOL")
-		end
-		return res
-	end
-end
-
 		end
 
 		if not lib then
@@ -450,6 +438,8 @@ end
 			return
 		end
 
+		t3 = loadstring(game:HttpGet(v39 .. "addons/ThemeManager.lua"))()
+		t4 = loadstring(game:HttpGet(v39 .. "addons/SaveManager.lua"))()
 
 		if changedFrom == "Obsidian" then
 			Options = getgenv().Library.Options
@@ -461,22 +451,22 @@ end
 	end
 end
 
-shared.Voidware_NightsInTheForest_Library = lib
+shared.ZECware_NightsInTheForest_Library = lib
 assert(lib ~= nil and type(lib) == "table" and lib.CreateWindow ~= nil and type(lib.CreateWindow) == "function", "Main Failure with loading Library!")
 
 local t6
 
 do
 	local targetLanguage = shared.TargetLanguage and tostring(shared.TargetLanguage) or v24(function()
-		return readfile("SOL_translations/lang.txt")
+		return readfile("ZECware_translations/lang.txt")
 	end, 10, function(p21, p22)
 		if not p21 then
 			pcall(function()
-				if not isfolder("SOL_translations") then
-					makefolder("SOL_translations")
+				if not isfolder("ZECware_translations") then
+					makefolder("ZECware_translations")
 				end
 
-				writefile("SOL_translations/lang.txt", "en")
+				writefile("ZECware_translations/lang.txt", "en")
 			end)
 
 			return "en"
@@ -498,11 +488,11 @@ do
 	t6 = {
 		lang = targetLanguage,
 		languages = v24(function()
-			return game:GetService("HttpService"):JSONDecode(game:HttpGet("https://files.vapevoidware.xyz/VapeVoidware/translations/main/Languages.json", true))
+			return game:GetService("HttpService"):JSONDecode(game:HttpGet("https://files.vapeZECware.xyz/VapeZECware/translations/main/Languages.json", true))
 		end, 10, function(p24, p25)
 			if not p24 or p25 == nil or type(p25) ~= "table" then
 				local function v45()
-					return game:GetService("HttpService"):JSONDecode(readfile("SOL_translations/Languages.json"))
+					return game:GetService("HttpService"):JSONDecode(readfile("ZECware_translations/Languages.json"))
 				end
 				local function v46(p26, p27)
 					if p26 and p27 ~= nil then
@@ -518,11 +508,11 @@ do
 			end
 
 			v24(function()
-				if not isfolder("SOL_translations") then
-					makefolder("SOL_translations")
+				if not isfolder("ZECware_translations") then
+					makefolder("ZECware_translations")
 				end
 
-				writefile("SOL_translations/Languages.json", game:GetService("HttpService"):JSONEncode(p25))
+				writefile("ZECware_translations/Languages.json", game:GetService("HttpService"):JSONEncode(p25))
 			end, 5)
 
 			return populateLanguages(p25)
@@ -532,16 +522,16 @@ do
 				return {}
 			end
 
-			return game:GetService("HttpService"):JSONDecode(game:HttpGet(("https://files.vapevoidware.xyz/VapeVoidware/translations/main/locales/%*.json"):format(targetLanguage), true))
+			return game:GetService("HttpService"):JSONDecode(game:HttpGet(("https://files.vapeZECware.xyz/VapeZECware/translations/main/locales/%*.json"):format(targetLanguage), true))
 		end, 10, function(p28, p29)
 			if p28 and p29 ~= nil then
 				if type(p29) == "table" then
 					v24(function()
-						if not isfolder("SOL_translations") then
-							makefolder("SOL_translations")
+						if not isfolder("ZECware_translations") then
+							makefolder("ZECware_translations")
 						end
 
-						writefile(("SOL_translations/%*.json"):format(targetLanguage), game:GetService("HttpService"):JSONEncode(p29))
+						writefile(("ZECware_translations/%*.json"):format(targetLanguage), game:GetService("HttpService"):JSONEncode(p29))
 					end, 5)
 
 					return p29
@@ -552,7 +542,7 @@ do
 				local HttpService = game:GetService("HttpService")
 				local v49 = HttpService
 				local JSONDecode = HttpService.JSONDecode
-				local v51 = ("SOL_translations/%*.json"):format(targetLanguage)
+				local v51 = ("ZECware_translations/%*.json"):format(targetLanguage)
 
 				return JSONDecode(v49, readfile(v51))
 			end
@@ -629,8 +619,8 @@ local t8
 
 do
 	local t9 = {
-		Title = "SOL",
-		Footer = "discord.gg/SOL",
+		Title = "ZECware",
+		Footer = "discord.gg/ZECware",
 		Center = true,
 		AutoShow = true,
 		Resizable = true,
@@ -663,6 +653,9 @@ do
 	t8 = {
 		Main = v64:AddTab("Main", "gamepad-2"),
 		Other = v64:AddTab("Other", "settings"),
+		Misc = v64:AddTab("Misc", "wrench"),
+		Visuals = v64:AddTab("Visuals", "eye"),
+		["UI Settings"] = v64:AddTab("UI Settings", "sliders-horizontal")
 	}
 end
 
@@ -977,7 +970,7 @@ collection = function(p80, p81, p82)
 	return t12, v115
 end
 
-local voidwareInternal = {
+local ZECwareInternal = {
 	GameStateChanged = Instance.new("BindableEvent"),
 	GameState = "unknown",
 	Services = obj,
@@ -990,8 +983,8 @@ local voidwareInternal = {
 	Temp = {}
 }
 
-if shared.VoidDev then
-	shared.VOIDWARE_INTERNAL = voidwareInternal
+if shared.ZECDev then
+	shared.ZECWARE_INTERNAL = ZECwareInternal
 end
 
 local v119
@@ -1314,11 +1307,11 @@ end
 
 do
 	v24(function()
-		return game:GetService("HttpService"):JSONDecode(game:HttpGet("https://files.vapevoidware.xyz/VapeVoidware/VWMeta/main/NightsInTheForest.json", true))
+		return game:GetService("HttpService"):JSONDecode(game:HttpGet("https://files.vapeZECware.xyz/VapeZECware/VWMeta/main/NightsInTheForest.json", true))
 	end, 10, function(p104, p105)
 		if not p104 or p105 == nil or type(p105) ~= "table" then
 			local function v147()
-				return game:GetService("HttpService"):JSONDecode(readfile("SOL_meta/NightsInTheForest.json"))
+				return game:GetService("HttpService"):JSONDecode(readfile("ZECware_meta/NightsInTheForest.json"))
 			end
 			local function v148(p106, p107)
 				if p106 and p107 ~= nil then
@@ -1332,43 +1325,43 @@ do
 		end
 
 		v24(function()
-			if not isfolder("SOL_meta") then
-				makefolder("SOL_meta")
+			if not isfolder("ZECware_meta") then
+				makefolder("ZECware_meta")
 			end
 
-			writefile("SOL_meta/NightsInTheForest.json", game:GetService("HttpService"):JSONEncode(p105))
+			writefile("ZECware_meta/NightsInTheForest.json", game:GetService("HttpService"):JSONEncode(p105))
 		end, 5)
 		updateMeta(p105)
 	end)
 end
 
 do
-	voidwareInternal.Children = collection("ChildNPC")
-	voidwareInternal.CoinStacks = collection("Coins")
-	voidwareInternal.Flowers = collection("Flower")
-	voidwareInternal.Chests = collection("Chest", function(p108, p109)
+	ZECwareInternal.Children = collection("ChildNPC")
+	ZECwareInternal.CoinStacks = collection("Coins")
+	ZECwareInternal.Flowers = collection("Flower")
+	ZECwareInternal.Chests = collection("Chest", function(p108, p109)
 		if p109:IsDescendantOf(workspace) and p109:IsA("Model") then
 			table.insert(p108, p109)
 		end
 	end, true)
-	voidwareInternal.Monsters = {}
+	ZECwareInternal.Monsters = {}
 
 	for _, v in t22, nil, nil do
-		voidwareInternal.Monsters[tostring(v)] = {}
-		voidwareInternal[tostring(v) .. "_MonsterCollection"] = collection(v, function(p110, p111)
-			if not table.find(voidwareInternal.Monsters[tostring(v)], p111) then
-				table.insert(voidwareInternal.Monsters[tostring(v)], p111)
+		ZECwareInternal.Monsters[tostring(v)] = {}
+		ZECwareInternal[tostring(v) .. "_MonsterCollection"] = collection(v, function(p110, p111)
+			if not table.find(ZECwareInternal.Monsters[tostring(v)], p111) then
+				table.insert(ZECwareInternal.Monsters[tostring(v)], p111)
 			end
 		end, function(p112, p113)
-			local v151 = table.find(voidwareInternal.Monsters[tostring(v)], p113)
+			local v151 = table.find(ZECwareInternal.Monsters[tostring(v)], p113)
 
 			if v151 then
-				table.remove(voidwareInternal.Monsters[tostring(v)], v151)
+				table.remove(ZECwareInternal.Monsters[tostring(v)], v151)
 			end
 		end)
 	end
 
-	voidwareInternal.WebBalls = collection("WebBall", function(p114, p115)
+	ZECwareInternal.WebBalls = collection("WebBall", function(p114, p115)
 		if tostring(p115) ~= "WebBall" and tostring(p115) ~= "CobwebDoor" then
 			return
 		end
@@ -1381,17 +1374,17 @@ do
 	end, true)
 end
 
-voidwareInternal.Functions.FetchMonsterMetaObjects = function(p116)
-	return voidwareInternal.Monsters[tostring(p116)]
+ZECwareInternal.Functions.FetchMonsterMetaObjects = function(p116)
+	return ZECwareInternal.Monsters[tostring(p116)]
 end
-voidwareInternal.Functions.FetchSearchedMonsters = function()
+ZECwareInternal.Functions.FetchSearchedMonsters = function()
 	return (function()
 		local R = Options.AutoStunChoiceDropdown and Options.AutoStunChoiceDropdown.Value or {}
 		local y = {}
 		local k = 0
 
 		for l, l in R do
-			local R = voidwareInternal.Monsters[l]
+			local R = ZECwareInternal.Monsters[l]
 
 			if not R then
 				continue
@@ -1406,7 +1399,7 @@ voidwareInternal.Functions.FetchSearchedMonsters = function()
 		return y
 	end)()
 end
-voidwareInternal.Functions.StunEntity = function(p117)
+ZECwareInternal.Functions.StunEntity = function(p117)
 	local MonsterHitByTorch = game:GetService("ReplicatedStorage"):WaitForChild("RemoteEvents"):FindFirstChild("MonsterHitByTorch")
 
 	if not MonsterHitByTorch then
@@ -1418,10 +1411,10 @@ voidwareInternal.Functions.StunEntity = function(p117)
 	end)
 
 	if ok then
-		voidwareInternal.Functions.Alert2("Auto Stun", "Stunned " .. tostring(p117) .. "!")
+		ZECwareInternal.Functions.Alert2("Auto Stun", "Stunned " .. tostring(p117) .. "!")
 	end
 end
-voidwareInternal.Functions.StunFunction = function()
+ZECwareInternal.Functions.StunFunction = function()
 	return (function()
 		if not LocalPlayer.Character then
 			return
@@ -1437,7 +1430,7 @@ voidwareInternal.Functions.StunFunction = function()
 
 		y = tonumber(y)
 
-		local m = voidwareInternal.Functions.FetchSearchedMonsters()
+		local m = ZECwareInternal.Functions.FetchSearchedMonsters()
 
 		for l, l in pairs(m) do
 			if not l.PrimaryPart then
@@ -1447,7 +1440,7 @@ voidwareInternal.Functions.StunFunction = function()
 			local m = l.PrimaryPart and l:GetPrimaryPartCFrame().p
 
 			if m and (R.Position - m).Magnitude <= y then
-				voidwareInternal.Functions.StunEntity(l)
+				ZECwareInternal.Functions.StunEntity(l)
 			end
 		end
 	end)()
@@ -1460,7 +1453,7 @@ createChildrenMonitor = function(p118, p119, p120)
 		for m, s in pairs(R) do
 			game:GetService("RunService").Heartbeat:Wait()
 
-			if shared.VoidwareLoadingDebug then
+			if shared.ZECwareLoadingDebug then
 				print(tostring(m) .. "/" .. tostring(#R) .. " | " .. tostring(s))
 			end
 
@@ -1477,8 +1470,8 @@ createChildrenMonitor = function(p118, p119, p120)
 				pcall(p120, s)
 			end
 
-			if voidwareInternal[tostring(s)] and not table.find(voidwareInternal[tostring(s)], s) and s.ClassName == "Model" then
-				table.insert(voidwareInternal[tostring(s)], s)
+			if ZECwareInternal[tostring(s)] and not table.find(ZECwareInternal[tostring(s)], s) and s.ClassName == "Model" then
+				table.insert(ZECwareInternal[tostring(s)], s)
 			end
 
 			p119[#p119 + 1] = s
@@ -1497,12 +1490,12 @@ createChildrenMonitor = function(p118, p119, p120)
 			end)
 		end
 
-		if voidwareInternal[tostring(R)] and not table.find(voidwareInternal[tostring(R)], R) and R.ClassName == "Model" then
-			table.insert(voidwareInternal[tostring(R)], R)
+		if ZECwareInternal[tostring(R)] and not table.find(ZECwareInternal[tostring(R)], R) and R.ClassName == "Model" then
+			table.insert(ZECwareInternal[tostring(R)], R)
 		end
 	end)
 
-	table.insert(voidwareInternal.Connections, connection)
+	table.insert(ZECwareInternal.Connections, connection)
 
 	local connection2 = p118.ChildRemoved:Connect(function(R)
 		local k = table.find(p119, R)
@@ -1516,7 +1509,7 @@ createChildrenMonitor = function(p118, p119, p120)
 		end
 	end)
 
-	table.insert(voidwareInternal.Connections, connection2)
+	table.insert(ZECwareInternal.Connections, connection2)
 
 	return {
 		added = connection,
@@ -1529,8 +1522,8 @@ do
 		AUTOMATICALLY_BRING_LOGS_TO_FIRE = false
 	}
 
-	voidwareInternal.Landmarks = v119("Landmarks")
-	voidwareInternal.Items = v119("Items")
+	ZECwareInternal.Landmarks = v119("Landmarks")
+	ZECwareInternal.Items = v119("Items")
 
 	for _, v in pairs({
 		t14,
@@ -1542,21 +1535,21 @@ do
 		t21
 	}) do
 		for _, v3 in pairs(v) do
-			if not voidwareInternal[v3] then
-				voidwareInternal[v3] = {}
+			if not ZECwareInternal[v3] then
+				ZECwareInternal[v3] = {}
 			end
 		end
 	end
 
-	voidwareInternal.Sapling = {}
-	voidwareInternal.Craters = {}
+	ZECwareInternal.Sapling = {}
+	ZECwareInternal.Craters = {}
 	task.spawn(function()
-		task.spawn(createChildrenMonitor, workspace:WaitForChild("Map"):WaitForChild("Landmarks"), voidwareInternal.Landmarks, function(R)
+		task.spawn(createChildrenMonitor, workspace:WaitForChild("Map"):WaitForChild("Landmarks"), ZECwareInternal.Landmarks, function(R)
 			if R.ClassName ~= "Model" then
 				return
 			end
 
-			local k = voidwareInternal[tostring(R)]
+			local k = ZECwareInternal[tostring(R)]
 
 			if k and not table.find(k, R) then
 				table.insert(k, R)
@@ -1570,7 +1563,7 @@ do
 					local y = R
 
 					if y and y.Parent and y:IsDescendantOf(workspace) and y.PrimaryPart then
-						local k = voidwareInternal.Functions.RequestDrag(y)
+						local k = ZECwareInternal.Functions.RequestDrag(y)
 
 						if not k then
 							return
@@ -1583,23 +1576,23 @@ do
 								y.PrimaryPart.Anchored = false
 							end
 						end)
-						voidwareInternal.Functions.StopDrag(y)
+						ZECwareInternal.Functions.StopDrag(y)
 					end
 				end
 			else
 				if string.find(string.lower(tostring(R)), "crater") then
-					if R.ClassName == "Model" and R.PrimaryPart ~= nil and R:FindFirstChild("OreNodes") and not table.find(voidwareInternal.Craters, R) then
-						table.insert(voidwareInternal.Craters, R)
+					if R.ClassName == "Model" and R.PrimaryPart ~= nil and R:FindFirstChild("OreNodes") and not table.find(ZECwareInternal.Craters, R) then
+						table.insert(ZECwareInternal.Craters, R)
 					end
 				end
 			end
 		end)
-		task.spawn(createChildrenMonitor, workspace:WaitForChild("Items"), voidwareInternal.Items, function(R)
+		task.spawn(createChildrenMonitor, workspace:WaitForChild("Items"), ZECwareInternal.Items, function(R)
 			if R.ClassName ~= "Model" then
 				return
 			end
 
-			local k = voidwareInternal[tostring(R)]
+			local k = ZECwareInternal[tostring(R)]
 
 			if k and not table.find(k, R) then
 				table.insert(k, R)
@@ -1613,7 +1606,7 @@ do
 					local y = R
 
 					if y and y.Parent and y:IsDescendantOf(workspace) and y.PrimaryPart then
-						local R = voidwareInternal.Functions.RequestDrag(y)
+						local R = ZECwareInternal.Functions.RequestDrag(y)
 
 						if not R then
 							return
@@ -1626,29 +1619,29 @@ do
 								y.PrimaryPart.Anchored = false
 							end
 						end)
-						voidwareInternal.Functions.StopDrag(y)
+						ZECwareInternal.Functions.StopDrag(y)
 					end
 				end
 			end
 		end)
-		voidwareInternal.SmallTrees = {}
-		voidwareInternal.SnowyTrees = {}
-		voidwareInternal.LightTrees = {}
-		voidwareInternal.BigTrees = {}
+		ZECwareInternal.SmallTrees = {}
+		ZECwareInternal.SnowyTrees = {}
+		ZECwareInternal.LightTrees = {}
+		ZECwareInternal.BigTrees = {}
 		handleTree = function(p121)
 			if p121.ClassName == "Model" and p121.PrimaryPart ~= nil then
-				if string.find(string.lower(tostring(p121)), "treebig") and not table.find(voidwareInternal.BigTrees, p121) then
-					table.insert(voidwareInternal.BigTrees, p121)
-				elseif p121.Name ~= "Small Tree" or table.find(voidwareInternal.SmallTrees, p121) then
-					if not (p121.Name ~= "Snowy Small Tree" and p121.Name ~= "Northern Pine" or table.find(voidwareInternal.SnowyTrees, p121)) then
-						table.insert(voidwareInternal.SnowyTrees, p121)
+				if string.find(string.lower(tostring(p121)), "treebig") and not table.find(ZECwareInternal.BigTrees, p121) then
+					table.insert(ZECwareInternal.BigTrees, p121)
+				elseif p121.Name ~= "Small Tree" or table.find(ZECwareInternal.SmallTrees, p121) then
+					if not (p121.Name ~= "Snowy Small Tree" and p121.Name ~= "Northern Pine" or table.find(ZECwareInternal.SnowyTrees, p121)) then
+						table.insert(ZECwareInternal.SnowyTrees, p121)
 
 						if p121:GetAttribute("HasLights") then
-							table.insert(voidwareInternal.LightTrees, p121)
+							table.insert(ZECwareInternal.LightTrees, p121)
 						end
 					end
 				else
-					table.insert(voidwareInternal.SmallTrees, p121)
+					table.insert(ZECwareInternal.SmallTrees, p121)
 				end
 			end
 		end
@@ -1663,23 +1656,23 @@ do
 
 		lib:GiveSignal(Foliage.ChildRemoved:Connect(function(child)
 			if child.ClassName == "Model" then
-				if string.find(string.lower(tostring(child)), "treebig") and table.find(voidwareInternal.BigTrees, child) then
-					table.remove(voidwareInternal.BigTrees, table.find(voidwareInternal.BigTrees, child))
-				elseif child.Name == "Small Tree" and table.find(voidwareInternal.SmallTrees, child) then
-					table.remove(voidwareInternal.SmallTrees, table.find(voidwareInternal.SmallTrees, child))
-				elseif child.Name == "Snowy Small Tree" and table.find(voidwareInternal.SnowyTrees, child) then
-					table.remove(voidwareInternal.SnowyTrees, table.find(voidwareInternal.SnowyTrees, child))
+				if string.find(string.lower(tostring(child)), "treebig") and table.find(ZECwareInternal.BigTrees, child) then
+					table.remove(ZECwareInternal.BigTrees, table.find(ZECwareInternal.BigTrees, child))
+				elseif child.Name == "Small Tree" and table.find(ZECwareInternal.SmallTrees, child) then
+					table.remove(ZECwareInternal.SmallTrees, table.find(ZECwareInternal.SmallTrees, child))
+				elseif child.Name == "Snowy Small Tree" and table.find(ZECwareInternal.SnowyTrees, child) then
+					table.remove(ZECwareInternal.SnowyTrees, table.find(ZECwareInternal.SnowyTrees, child))
 				end
 			end
 		end))
 	end)
-	voidwareInternal.Store = {
+	ZECwareInternal.Store = {
 		Wood = 0,
 		Gems = 0,
 		Candy = 0,
 		Scraps = 0
 	}
-	voidwareInternal.StoreChanged = {
+	ZECwareInternal.StoreChanged = {
 		__conns = {},
 		Connect = function(p122, p123, p124)
 			if not p122.__conns[p123] then
@@ -1700,18 +1693,18 @@ do
 		end
 	}
 	hookItemCount = function(p128, p129)
-		voidwareInternal.Store[p129] = voidwareInternal.Store[p129] or 0
-		voidwareInternal.Store[p129] = p128.Text ~= nil and tonumber(p128.Text) ~= nil and tonumber(p128.Text) or 0
+		ZECwareInternal.Store[p129] = ZECwareInternal.Store[p129] or 0
+		ZECwareInternal.Store[p129] = p128.Text ~= nil and tonumber(p128.Text) ~= nil and tonumber(p128.Text) or 0
 		lib:GiveSignal(p128:GetPropertyChangedSignal("Text"):Connect(function()
-			local Store = voidwareInternal.Store
+			local Store = ZECwareInternal.Store
 			local v192 = p129
 			local v193 = p128.Text ~= nil and tonumber(p128.Text) ~= nil
 
 			Store[v192] = v193 and tonumber(p128.Text) or 0
-			voidwareInternal.StoreChanged:Fire(p129, voidwareInternal.Store[p129])
-			print("change", voidwareInternal.Store[p129], p129)
+			ZECwareInternal.StoreChanged:Fire(p129, ZECwareInternal.Store[p129])
+			print("change", ZECwareInternal.Store[p129], p129)
 		end))
-		print(voidwareInternal.Store[p129], p129)
+		print(ZECwareInternal.Store[p129], p129)
 	end
 	handlePcall = function(p130, p131, p132)
 		local v194 = p132 or ""
@@ -1734,7 +1727,7 @@ end
 task.spawn(function()
 	handlePcall(pcall(hookItemCount, LocalPlayer:WaitForChild("PlayerGui"):WaitForChild("Interface"):WaitForChild("CandyCount"):WaitForChild("Count"), "Candy"), "CandyCountHook")
 end)
-voidwareInternal.Functions.Alert = function(p133, p134)
+ZECwareInternal.Functions.Alert = function(p133, p134)
 	local v196 = lib
 	local Notify = lib.Notify
 	local v198 = p133
@@ -1749,9 +1742,9 @@ voidwareInternal.Functions.Alert = function(p133, p134)
 	Sound.PlayOnRemove = true
 	Sound:Destroy()
 end
-voidwareInternal.Functions.Alert2 = function(p135, p136, p137)
+ZECwareInternal.Functions.Alert2 = function(p135, p136, p137)
 	if changedFrom ~= "Wind" and changedFrom ~= "WindUI" then
-		return voidwareInternal.Functions.Alert(p136, p137)
+		return ZECwareInternal.Functions.Alert(p136, p137)
 	end
 
 	lib:Notify(p135, p136, p137 or 5, true)
@@ -1763,8 +1756,8 @@ voidwareInternal.Functions.Alert2 = function(p135, p136, p137)
 	Sound.PlayOnRemove = true
 	Sound:Destroy()
 end
-voidwareInternal.Functions.Warn = function(p138)
-	warn("WARN - SOL:", p138)
+ZECwareInternal.Functions.Warn = function(p138)
+	warn("WARN - ZECware:", p138)
 end
 
 do
@@ -1772,9 +1765,9 @@ do
 		["Water Hole1"] = "Water Hole"
 	}
 
-	voidwareInternal.Functions.ESP = function(p139)
+	ZECwareInternal.Functions.ESP = function(p139)
 		if not p139.Object then
-			return voidwareInternal.Functions.Warn("ESP Object is nil")
+			return ZECwareInternal.Functions.Warn("ESP Object is nil")
 		end
 
 		local t26 = {
@@ -1793,7 +1786,7 @@ do
 		t26.Connections = {}
 		t26.Text = t25[t26.Text] or t26.Text
 
-		local v204 = #voidwareInternal.ESPTable[t26.Type] + 1
+		local v204 = #ZECwareInternal.ESPTable[t26.Type] + 1
 
 		if t26.IsEntity and t26.Object.PrimaryPart.Transparency == 1 then
 			t26.Object:SetAttribute("Transparency", t26.Object.PrimaryPart.Transparency)
@@ -1806,10 +1799,10 @@ do
 		Highlight.Adornee = t26.Object
 		Highlight.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
 		Highlight.FillColor = t26.Color
-		Highlight.FillTransparency = 0.7
+		Highlight.FillTransparency = Options.ESPFillTransparency.Value
 		Highlight.OutlineColor = t26.Color
-		Highlight.OutlineTransparency = 0
-		Highlight.Enabled = false
+		Highlight.OutlineTransparency = Options.ESPOutlineTransparency.Value
+		Highlight.Enabled = Toggles.ESPHighlight.Value
 		Highlight.Parent = t26.Object
 		table.insert(t26.Highlights, Highlight)
 
@@ -1829,7 +1822,7 @@ do
 		TextLabel.Size = UDim2.new(1, 0, 1, 0)
 		TextLabel.Text = t26.Text
 		TextLabel.TextColor3 = t26.Color
-		TextLabel.TextSize = 12
+		TextLabel.TextSize = Options.ESPTextSize.Value
 		TextLabel.TextStrokeColor3 = Color3.new(0, 0, 0)
 		TextLabel.TextStrokeTransparency = 0.75
 		TextLabel.Parent = BillboardGui
@@ -1868,8 +1861,8 @@ do
 				BillboardGui:Destroy()
 			end
 
-			if voidwareInternal.ESPTable[t26.Type][v204] then
-				voidwareInternal.ESPTable[t26.Type][v204] = nil
+			if ZECwareInternal.ESPTable[t26.Type][v204] then
+				ZECwareInternal.ESPTable[t26.Type][v204] = nil
 			end
 
 			for _, connection in pairs(t26.Connections) do
@@ -1888,15 +1881,15 @@ do
 			end
 
 			for R, R in pairs(t26.Highlights) do
-				R.Enabled = false
-				R.FillTransparency = 0.7
-				R.OutlineTransparency = 0
+				R.Enabled = Toggles.ESPHighlight.Value
+				R.FillTransparency = Options.ESPFillTransparency.Value
+				R.OutlineTransparency = Options.ESPOutlineTransparency.Value
 			end
 
-			TextLabel.TextSize = 12
+			TextLabel.TextSize = Options.ESPTextSize.Value
 
-			if false then
-				TextLabel.Text = string.format("%s\n[%s]", t26.Text, math.floor(voidwareInternal.Functions.DistanceFromCharacter(t26.Object)))
+			if Toggles.ESPDistance.Value then
+				TextLabel.Text = string.format("%s\n[%s]", t26.Text, math.floor(ZECwareInternal.Functions.DistanceFromCharacter(t26.Object)))
 			else
 				TextLabel.Text = t26.Text
 			end
@@ -1904,18 +1897,18 @@ do
 		t26.GiveSignal = function(p141)
 			table.insert(t26.Connections, p141)
 		end
-		voidwareInternal.ESPTable[t26.Type][v204] = t26
+		ZECwareInternal.ESPTable[t26.Type][v204] = t26
 
 		return t26
 	end
 end
 
 do
-	voidwareInternal.Functions.PlayerESP = function(p142)
+	ZECwareInternal.Functions.PlayerESP = function(p142)
 		if p142.Character then
 			if p142.Character.PrimaryPart then
 				if p142.Character:FindFirstChild("Humanoid") and p142.Character.Humanoid.Health > 0 then
-					local v216 = voidwareInternal.Functions.ESP({
+					local v216 = ZECwareInternal.Functions.ESP({
 						Type = "Player",
 						Object = p142.Character,
 						Text = string.format("%s [%s]", p142.DisplayName, math.floor(p142.Character.Humanoid.Health)),
@@ -1938,9 +1931,9 @@ do
 	end
 end
 
-voidwareInternal.Functions.SafeRequire = function(p143)
-	if voidwareInternal.Temp[tostring(p143)] then
-		return voidwareInternal.Temp[tostring(p143)]
+ZECwareInternal.Functions.SafeRequire = function(p143)
+	if ZECwareInternal.Temp[tostring(p143)] then
+		return ZECwareInternal.Temp[tostring(p143)]
 	end
 
 	local ok, result = pcall(function()
@@ -1948,7 +1941,7 @@ voidwareInternal.Functions.SafeRequire = function(p143)
 	end)
 
 	if ok then
-		voidwareInternal.Temp[tostring(p143)] = result
+		ZECwareInternal.Temp[tostring(p143)] = result
 	else
 		warn("[SafeRequire]: Failure loading " .. tostring(p143) .. " (" .. tostring(result) .. ")")
 	end
@@ -1958,7 +1951,7 @@ voidwareInternal.Functions.SafeRequire = function(p143)
 	return v219
 end
 
-local v220 = voidwareInternal.Functions.SafeRequire(LocalPlayer:WaitForChild("PlayerScripts", 10) and LocalPlayer:WaitForChild("PlayerScripts", 10):WaitForChild("Client", 10))
+local v220 = ZECwareInternal.Functions.SafeRequire(LocalPlayer:WaitForChild("PlayerScripts", 10) and LocalPlayer:WaitForChild("PlayerScripts", 10):WaitForChild("Client", 10))
 local t27
 
 do
@@ -2518,31 +2511,31 @@ do
 	end
 end
 
-voidwareInternal.HooksData = {}
-voidwareInternal.HooksData.CoreIndexHook = function()
-	return voidwareInternal.hookmetamethod.APPROVED_CONSTANT
+ZECwareInternal.HooksData = {}
+ZECwareInternal.HooksData.CoreIndexHook = function()
+	return ZECwareInternal.hookmetamethod.APPROVED_CONSTANT
 end
-voidwareInternal.HooksData.CoreNewIndexHook = function()
-	return voidwareInternal.hookmetamethod.APPROVED_CONSTANT
+ZECwareInternal.HooksData.CoreNewIndexHook = function()
+	return ZECwareInternal.hookmetamethod.APPROVED_CONSTANT
 end
-voidwareInternal.HooksData.CoreNamecallHook = function()
+ZECwareInternal.HooksData.CoreNamecallHook = function()
 	if not (getnamecallmethod and getnamecallmethod()) then
 	end
 
-	return voidwareInternal.hookmetamethod.APPROVED_CONSTANT
+	return ZECwareInternal.hookmetamethod.APPROVED_CONSTANT
 end
-voidwareInternal.Functions.InitHooks = function()
+ZECwareInternal.Functions.InitHooks = function()
 end
 
 do
-	voidwareInternal.Functions.GetAmountOfItemsInBag = function()
+	ZECwareInternal.Functions.GetAmountOfItemsInBag = function()
 		return LocalPlayer:FindFirstChild("ItemBag") and #LocalPlayer.ItemBag:GetChildren() or 0
 	end
 end
 
 do
 	local function getCurrentSackCapacity()
-		local v280 = voidwareInternal.Functions.GetSack()
+		local v280 = ZECwareInternal.Functions.GetSack()
 
 		if v280 then
 			return v280:GetAttribute("Capacity")
@@ -2551,19 +2544,19 @@ do
 		return 0
 	end
 
-	voidwareInternal.Functions.GetCurrentSackCapacity = getCurrentSackCapacity
+	ZECwareInternal.Functions.GetCurrentSackCapacity = getCurrentSackCapacity
 end
 
-voidwareInternal.Functions.OpenChest = function(p167, p168)
+ZECwareInternal.Functions.OpenChest = function(p167, p168)
 	local t31 = { p167 }
 
 	if p168 then
-		voidwareInternal.Functions.Alert("Opened " .. tostring(p167), 1)
+		ZECwareInternal.Functions.Alert("Opened " .. tostring(p167), 1)
 	end
 
 	game:GetService("ReplicatedStorage"):WaitForChild("RemoteEvents"):WaitForChild("RequestOpenItemChest"):FireServer(unpack(t31))
 end
-voidwareInternal.Functions.IsChestOpened = function(p169)
+ZECwareInternal.Functions.IsChestOpened = function(p169)
 	for k in p169:GetAttributes(), nil, nil do
 		if string.find(tostring(k), "Opened") then
 			return true
@@ -2572,10 +2565,10 @@ voidwareInternal.Functions.IsChestOpened = function(p169)
 
 	return false
 end
-voidwareInternal.Functions.IsSackFull = function()
-	return voidwareInternal.Functions.GetAmountOfItemsInBag() >= voidwareInternal.Functions.GetCurrentSackCapacity()
+ZECwareInternal.Functions.IsSackFull = function()
+	return ZECwareInternal.Functions.GetAmountOfItemsInBag() >= ZECwareInternal.Functions.GetCurrentSackCapacity()
 end
-voidwareInternal.Functions.SearchClosestItem = function(p170, p171, p172, p173)
+ZECwareInternal.Functions.SearchClosestItem = function(p170, p171, p172, p173)
 	local v283 = p173 or 5
 
 	if not p170 or not p170.Position then
@@ -2625,7 +2618,7 @@ voidwareInternal.Functions.SearchClosestItem = function(p170, p171, p172, p173)
 end
 
 do
-	voidwareInternal.Functions.VerifyAsInteraction = function(p174, p175)
+	ZECwareInternal.Functions.VerifyAsInteraction = function(p174, p175)
 		if type(p175) ~= "table" then
 			return tostring(p174:GetAttribute("Interaction")) == p175
 		end
@@ -2638,9 +2631,9 @@ do
 	end
 end
 
-voidwareInternal.Functions.GetDropsFromChest = function(p176)
+ZECwareInternal.Functions.GetDropsFromChest = function(p176)
 	local t33 = {}
-	local v295 = voidwareInternal.Functions.GetCurrentSackCapacity()
+	local v295 = ZECwareInternal.Functions.GetCurrentSackCapacity()
 	local ItemDrop = p176 ~= nil and p176:IsA("Model") and p176:FindFirstChild("ItemDrop")
 
 	if not ItemDrop then
@@ -2648,20 +2641,20 @@ voidwareInternal.Functions.GetDropsFromChest = function(p176)
 	end
 
 	for i = 1, 20 do
-		local v298 = voidwareInternal.Functions.SearchClosestItem(ItemDrop, function(p177)
+		local v298 = ZECwareInternal.Functions.SearchClosestItem(ItemDrop, function(p177)
 			local Parent
 
-			if voidwareInternal.Functions.VerifyAsInteraction(p177, {
+			if ZECwareInternal.Functions.VerifyAsInteraction(p177, {
 				"Item",
 				"Tool"
 			}) then
 				Parent = p177
-			elseif voidwareInternal.Functions.VerifyAsInteraction(p177.Parent, {
+			elseif ZECwareInternal.Functions.VerifyAsInteraction(p177.Parent, {
 					"Item",
 					"Tool"
 				}) then
 				Parent = p177.Parent
-			elseif voidwareInternal.Functions.VerifyAsInteraction(p177.Parent.Parent, {
+			elseif ZECwareInternal.Functions.VerifyAsInteraction(p177.Parent.Parent, {
 					"Item",
 					"Tool"
 				}) then
@@ -2669,7 +2662,7 @@ voidwareInternal.Functions.GetDropsFromChest = function(p176)
 			end
 
 			if Parent ~= nil and tostring(Parent:GetAttribute("Interaction")) == "Tool" then
-				voidwareInternal.Functions.PickupStoreItem(Parent)
+				ZECwareInternal.Functions.PickupStoreItem(Parent)
 				Parent = nil
 			end
 
@@ -2690,8 +2683,8 @@ voidwareInternal.Functions.GetDropsFromChest = function(p176)
 
 	return t33
 end
-voidwareInternal.Functions.DropSackItem = function(p178)
-	local v300 = voidwareInternal.Functions.GetSack()
+ZECwareInternal.Functions.DropSackItem = function(p178)
+	local v300 = ZECwareInternal.Functions.GetSack()
 
 	if not v300 then
 		return
@@ -2707,42 +2700,42 @@ voidwareInternal.Functions.DropSackItem = function(p178)
 	local t34 = {
 		v300,
 		p178,
-		voidwareInternal.Functions.GetAmountOfItemsInBag() <= 1
+		ZECwareInternal.Functions.GetAmountOfItemsInBag() <= 1
 	}
 
 	game:GetService("ReplicatedStorage"):WaitForChild("RemoteEvents"):WaitForChild("RequestBagDropItem"):FireServer(unpack(t34))
 end
-voidwareInternal.Functions.DropAllSackItems = function()
+ZECwareInternal.Functions.DropAllSackItems = function()
 	local ItemBag = LocalPlayer:WaitForChild("ItemBag")
 
 	for _, v in ItemBag:GetChildren() do
-		voidwareInternal.Functions.DropSackItem(v)
+		ZECwareInternal.Functions.DropSackItem(v)
 	end
 end
-voidwareInternal.Functions.LootChest = function(p179, p180)
+ZECwareInternal.Functions.LootChest = function(p179, p180)
 	if p179 ~= nil and p179:IsA("Model") then
 		if p179.PrimaryPart ~= nil then
-			local Sack, v307 = voidwareInternal.Functions.GetEquippedTool("Sack")
+			local Sack, v307 = ZECwareInternal.Functions.GetEquippedTool("Sack")
 
 			if v307 ~= "Sack" then
-				voidwareInternal.Functions.Alert("Please equip your sack before looting this chest")
+				ZECwareInternal.Functions.Alert("Please equip your sack before looting this chest")
 
 				return
 			end
 
-			voidwareInternal.Functions.ToggleNoclip(false)
+			ZECwareInternal.Functions.ToggleNoclip(false)
 			LocalPlayer.Character:PivotTo(p179:GetPrimaryPartCFrame() + Vector3.new(0, 5, 0))
 
-			if not voidwareInternal.Functions.IsChestOpened(p179) then
-				voidwareInternal.Functions.OpenChest(p179)
+			if not ZECwareInternal.Functions.IsChestOpened(p179) then
+				ZECwareInternal.Functions.OpenChest(p179)
 			end
 
-			local v308 = voidwareInternal.Functions.GetDropsFromChest(p179)
+			local v308 = ZECwareInternal.Functions.GetDropsFromChest(p179)
 
 			if #v308 > 0 then
 				for _, v in v308, nil, nil do
-					if not voidwareInternal.Functions.IsSackFull() then
-						voidwareInternal.Functions.SackItem(v, Sack)
+					if not ZECwareInternal.Functions.IsSackFull() then
+						ZECwareInternal.Functions.SackItem(v, Sack)
 
 						continue
 					end
@@ -2751,22 +2744,22 @@ voidwareInternal.Functions.LootChest = function(p179, p180)
 				end
 			end
 
-			voidwareInternal.Functions.ToggleNoclip(false)
+			ZECwareInternal.Functions.ToggleNoclip(false)
 			LocalPlayer.Character:PivotTo(p180)
-			voidwareInternal.Functions.DropAllSackItems()
+			ZECwareInternal.Functions.DropAllSackItems()
 
 			return
 		end
 	end
 end
-shared.LootChestFunction = voidwareInternal.Functions.LootChest
+shared.LootChestFunction = ZECwareInternal.Functions.LootChest
 
 do
-	voidwareInternal.Functions.OnLoad = function()
+	ZECwareInternal.Functions.OnLoad = function()
 		task.spawn(function()
 			pcall(function()
 				getItemBagAmount = function()
-					return voidwareInternal.Functions.GetAmountOfItemsInBag()
+					return ZECwareInternal.Functions.GetAmountOfItemsInBag()
 				end
 				updateBagLabel = function()
 					local ToolHandle = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("ToolHandle")
@@ -2788,17 +2781,17 @@ do
 	end
 end
 
-voidwareInternal.Functions.GetRootPart = function()
+ZECwareInternal.Functions.GetRootPart = function()
 	if LocalPlayer.Character then
 		return (LocalPlayer.Character:WaitForChild("HumanoidRootPart", 10))
 	end
 end
-voidwareInternal.Functions.GetHumanoid = function()
+ZECwareInternal.Functions.GetHumanoid = function()
 	if LocalPlayer.Character then
 		return (LocalPlayer.Character:WaitForChild("Humanoid", 10))
 	end
 end
-voidwareInternal.Functions.JoinDiscordServer = function()
+ZECwareInternal.Functions.JoinDiscordServer = function()
 	getInviteCode = function(p181)
 		for i = #p181, 1, -1 do
 			if p181:sub(i, i) == "/" then
@@ -2823,9 +2816,9 @@ voidwareInternal.Functions.JoinDiscordServer = function()
 		warn("Failed to get invite data:\n" .. failedToGetInviteData)
 	end
 
-	local voidware, v317 = getInviteData("https://discord.com/invite/voidware")
+	local ZECware, v317 = getInviteData("https://discord.com/invite/ZECware")
 
-	if voidware and v317 then
+	if ZECware and v317 then
 		request({
 			Url = "http://127.0.0.1:6463/rpc?v=1",
 			Method = "POST",
@@ -2844,15 +2837,15 @@ voidwareInternal.Functions.JoinDiscordServer = function()
 	end
 
 	pcall(function()
-		setclipboard("discord.gg/SOL")
+		setclipboard("discord.gg/ZECware")
 	end)
 	game:GetService("StarterGui"):SetCore("SendNotification", {
-		Title = "SOL Discord - discord.gg/SOL",
-		Text = "Copied to clipboard (discord.gg/SOL)",
+		Title = "ZECware Discord - discord.gg/ZECware",
+		Text = "Copied to clipboard (discord.gg/ZECware)",
 		Duration = 10
 	})
 end
-voidwareInternal.Functions.DistanceFromCharacter = function(p183)
+ZECwareInternal.Functions.DistanceFromCharacter = function(p183)
 	if typeof(p183) == "Instance" then
 		p183 = p183:GetPivot().Position
 	end
@@ -2865,7 +2858,7 @@ voidwareInternal.Functions.DistanceFromCharacter = function(p183)
 end
 
 do
-	voidwareInternal.Functions.FixCamera = function()
+	ZECwareInternal.Functions.FixCamera = function()
 		local Camera
 
 		if workspace.CurrentCamera then
@@ -2887,33 +2880,33 @@ do
 	end
 end
 
-voidwareInternal.Functions.SetupOtherPlayerConnection = function(p184)
+ZECwareInternal.Functions.SetupOtherPlayerConnection = function(p184)
 	if p184.Character and Toggles.PlayerESP.Value then
-		voidwareInternal.Functions.PlayerESP(p184)
+		ZECwareInternal.Functions.PlayerESP(p184)
 	end
 
 	lib:GiveSignal(p184.CharacterAdded:Connect(function()
 		task.delay(0.1, function()
 			if Toggles.PlayerESP.Value then
-				voidwareInternal.Functions.PlayerESP(p184)
+				ZECwareInternal.Functions.PlayerESP(p184)
 			end
 		end)
 	end))
 end
 
 do
-	voidwareInternal.Functions.FailSafeTP = function(p185)
+	ZECwareInternal.Functions.FailSafeTP = function(p185)
 		if not LocalPlayer.Character then
 			return
 		end
 
 		local Value = Toggles.AntiFlingToggle.Value
 
-		voidwareInternal.Functions.DisableAntiFling()
+		ZECwareInternal.Functions.DisableAntiFling()
 		LocalPlayer.Character:PivotTo(CFrame.new(p185))
 
 		if Value then
-			task.delay(0.5, voidwareInternal.Functions.EnableAntiFling)
+			task.delay(0.5, ZECwareInternal.Functions.EnableAntiFling)
 		end
 	end
 end
@@ -2970,7 +2963,7 @@ do
 	end
 end
 
-voidwareInternal.Functions.RevealMap = function()
+ZECwareInternal.Functions.RevealMap = function()
 	game:GetService("ReplicatedStorage")
 
 	local Client = require(game.Players.LocalPlayer.PlayerScripts.Client)
@@ -2998,16 +2991,16 @@ do
 	end
 
 	u333 = true
-	voidwareInternal.Functions.FetchItemType = function(p186)
+	ZECwareInternal.Functions.FetchItemType = function(p186)
 		return (p186:GetAttribute("WeaponDamage") ~= nil or p186:GetAttribute("WeaponResourceDamage") ~= nil) and "MeleeWeapon" or p186:GetAttribute("Capacity") and "Sack" or "Unknown"
 	end
-	voidwareInternal.Functions.ForceEquipTool = function(p187)
+	ZECwareInternal.Functions.ForceEquipTool = function(p187)
 		game:GetService("ReplicatedStorage"):WaitForChild("RemoteEvents"):WaitForChild("EquipItemHandle"):FireServer("FireAllClients", p187)
 
 		return p187
 	end
-	voidwareInternal.Functions.ForceFindTool = function(p188)
-		if shared.VoidDev and shared.ForceFindDebug then
+	ZECwareInternal.Functions.ForceFindTool = function(p188)
+		if shared.ZECDev and shared.ForceFindDebug then
 			print("forcefind", p188)
 		end
 
@@ -3018,7 +3011,7 @@ do
 		local v339
 
 		for _, v in Inventory:GetChildren() do
-			if voidwareInternal.Functions.FetchItemType(v) == p188 then
+			if ZECwareInternal.Functions.FetchItemType(v) == p188 then
 				if p188 ~= "MeleeWeapon" then
 					v339 = v
 					exitTo = 1
@@ -3042,26 +3035,26 @@ do
 			if v335 ~= nil then
 				game:GetService("ReplicatedStorage"):WaitForChild("RemoteEvents"):WaitForChild("EquipItemHandle"):FireServer("FireAllClients", v335)
 
-				if shared.VoidDev and shared.ForceFindDebug then
+				if shared.ZECDev and shared.ForceFindDebug then
 					print("forcefind FOUND", v335, p188)
 				end
 			end
 		elseif v335 ~= nil then
 			game:GetService("ReplicatedStorage"):WaitForChild("RemoteEvents"):WaitForChild("EquipItemHandle"):FireServer("FireAllClients", v335)
 
-			if shared.VoidDev and shared.ForceFindDebug then
+			if shared.ZECDev and shared.ForceFindDebug then
 				print("forcefind FOUND", v335, p188)
 			end
 		end
 
 		return v335, p188
 	end
-	voidwareInternal.Functions.GetEquippedTool = function(p189)
+	ZECwareInternal.Functions.GetEquippedTool = function(p189)
 		if not LocalPlayer.Character then
 			return
 		end
 
-		if shared.VoidDev and shared.ForceFindDebug then
+		if shared.ZECDev and shared.ForceFindDebug then
 			print("forcefind", u333)
 		end
 
@@ -3108,9 +3101,9 @@ do
 				return
 			end
 
-			Value, v347 = voidwareInternal.Functions.ForceFindTool(p189)
+			Value, v347 = ZECwareInternal.Functions.ForceFindTool(p189)
 
-			if shared.VoidDev and shared.ForceFindDebug then
+			if shared.ZECDev and shared.ForceFindDebug then
 				print("forcefind result", Value, v347)
 			end
 		else
@@ -3120,7 +3113,7 @@ do
 				Value = OriginalItem.Value
 				v347 = v348
 			else
-				Value, v347 = voidwareInternal.Functions.ForceFindTool(p189)
+				Value, v347 = ZECwareInternal.Functions.ForceFindTool(p189)
 			end
 		end
 
@@ -3135,13 +3128,13 @@ do
 		toolType = nil
 	}
 
-	voidwareInternal.Functions.GetInventoryTool = function()
+	ZECwareInternal.Functions.GetInventoryTool = function()
 		local now = tick()
 
 		if now - n6 >= 1 or not t37.tool then
 			n6 = now
 
-			local MeleeWeapon, v353 = voidwareInternal.Functions.GetEquippedTool("MeleeWeapon")
+			local MeleeWeapon, v353 = ZECwareInternal.Functions.GetEquippedTool("MeleeWeapon")
 
 			t37.tool = MeleeWeapon
 			t37.toolType = v353
@@ -3151,7 +3144,7 @@ do
 	end
 end
 
-voidwareInternal.Functions.GetSack = function()
+ZECwareInternal.Functions.GetSack = function()
 	local Inventory = LocalPlayer:WaitForChild("Inventory")
 
 	for _, child in pairs(Inventory:GetChildren()) do
@@ -3160,7 +3153,7 @@ voidwareInternal.Functions.GetSack = function()
 		end
 	end
 end
-voidwareInternal.Functions.FindFromInventory = function(p190, p191)
+ZECwareInternal.Functions.FindFromInventory = function(p190, p191)
 	local v357 = tostring(p190)
 	local Inventory = LocalPlayer:WaitForChild("Inventory")
 
@@ -3174,7 +3167,7 @@ voidwareInternal.Functions.FindFromInventory = function(p190, p191)
 		end
 	end
 end
-voidwareInternal.Functions.SackItem = function(p192, p193)
+ZECwareInternal.Functions.SackItem = function(p192, p193)
 	game:GetService("ReplicatedStorage"):WaitForChild("RemoteEvents"):WaitForChild("RequestBagStoreItem"):InvokeServer(unpack({
 		p193,
 		p192
@@ -3182,13 +3175,202 @@ voidwareInternal.Functions.SackItem = function(p192, p193)
 end
 
 do
-	voidwareInternal.Functions.GetFireStatus = function()
+	ZECwareInternal.Functions.GetFireStatus = function()
 		local MainFire = workspace:WaitForChild("Map"):WaitForChild("Campground"):WaitForChild("MainFire")
 
 		return tonumber(math.floor(MainFire:GetAttribute("FuelRemaining") / MainFire:GetAttribute("FuelTarget") * 100))
 	end
 end
 
+local Information
+
+do
+	local t38 = {
+		en = "🇺🇸",
+		["en-GB"] = "🇬🇧",
+		["en-CA"] = "🇨🇦",
+		fr = "🇫🇷",
+		["fr-CA"] = "🇨🇦",
+		es = "🇪🇸",
+		["es-CA"] = "🇪🇸",
+		ca = "🇪🇸",
+		da = "🇩🇰",
+		["es-MX"] = "🇲🇽",
+		pt = "🇵🇹",
+		["pt-BR"] = "🇧🇷",
+		de = "🇩🇪",
+		it = "🇮🇹",
+		nl = "🇳🇱",
+		ru = "🇷🇺",
+		uk = "🇺🇦",
+		pl = "🇵🇱",
+		cs = "🇨🇿",
+		sk = "🇸🇰",
+		sl = "🇸🇮",
+		hr = "🇭🇷",
+		sr = "🇷🇸",
+		bs = "🇧🇦",
+		mk = "🇲🇰",
+		bg = "🇧🇬",
+		ro = "🇷🇴",
+		hu = "🇭🇺",
+		tr = "🇹🇷",
+		el = "🇬🇷",
+		he = "🇮🇱",
+		ar = "🇸🇦",
+		fa = "🇮🇷",
+		ur = "🇵🇰",
+		hi = "🇮🇳",
+		bn = "🇧🇩",
+		ta = "🇮🇳",
+		te = "🇮🇳",
+		ml = "🇮🇳",
+		kn = "🇮🇳",
+		pa = "🇮🇳",
+		gu = "🇮🇳",
+		ne = "🇳🇵",
+		si = "🇱🇰",
+		th = "🇹🇭",
+		lo = "🇱🇦",
+		km = "🇰🇭",
+		vi = "🇻🇳",
+		id = "🇮🇩",
+		ms = "🇲🇾",
+		fil = "🇵🇭",
+		zh = "🇨🇳",
+		["zh-CN"] = "🇨🇳",
+		["zh-Hans"] = "🇨🇳",
+		["zh-TW"] = "🇹🇼",
+		["zh-HK"] = "🇭🇰",
+		ja = "🇯🇵",
+		ko = "🇰🇷",
+		mn = "🇲🇳",
+		am = "🇪🇹",
+		sw = "🇰🇪",
+		zu = "🇿🇦",
+		xh = "🇿🇦",
+		st = "🇿🇦",
+		af = "🇿🇦",
+		yo = "🇳🇬",
+		ig = "🇳🇬",
+		ha = "🇳🇬",
+		so = "🇸🇴",
+		no = "🇳🇴"
+	}
+
+	Information = t8.Main:AddRightGroupbox("Information", "info")
+
+	if not (changedFrom ~= "Wind" or u15) then
+		Information:AddButton("Join Discord Server", ZECwareInternal.Functions.JoinDiscordServer)
+	end
+
+	if u15 then
+		Information:AddLabel("Welcome to Pedrin Hub!")
+	else
+		Information:AddLabel("Welcome to ZECware!")
+		Information:AddLabel("Make sure to join our discord \n server for updates!")
+	end
+
+	if changedFrom ~= "Wind" then
+		Information:AddLabel("")
+	end
+
+	if changedFrom ~= "Wind" and not u15 then
+		Information:AddButton("Join Discord Server", ZECwareInternal.Functions.JoinDiscordServer)
+	end
+
+	Information:AddButton("Unload", function()
+		lib:Unload()
+	end)
+
+	local t39 = {}
+	local t40 = {}
+
+	pcall(function()
+		for k, language in pairs(t6.languages) do
+			local v368 = tostring(k)
+			local v369 = v368
+			local v370 = t38[v368]
+
+			if v370 then
+				v369 ..= " " .. tostring(v370)
+			end
+
+			if language.EnglishName then
+				v369 ..= " (" .. tostring(language.EnglishName) .. ")"
+			end
+
+			t40[v369] = v368
+			table.insert(t39, v369)
+		end
+	end)
+	Information:AddDivider()
+	Information:AddDropdown("LanguageChoice", {
+		Text = "Language Choice",
+		Values = t39,
+		Default = tostring(t6.lang) .. " " .. tostring(t38[tostring(t6.lang)])
+	})
+	Options.LanguageChoice:OnChanged(function(p194)
+		if t40[p194] then
+			if shared.TargetLanguage ~= t40[p194] then
+				ZECwareInternal.Functions.Alert("Restart the script for the language to change", 3)
+			end
+
+			shared.TargetLanguage = t40[p194]
+			pcall(function()
+				if not isfolder("ZECware_translations") then
+					makefolder("ZECware_translations")
+				end
+
+				writefile("ZECware_translations/lang.txt", tostring(shared.TargetLanguage))
+			end)
+		end
+	end)
+	Information:AddDivider()
+	Information:AddDropdown("LibraryChoice", {
+		Text = "Library Choice",
+		Values = t2,
+		Default = changedFrom
+	})
+
+	local n7 = 0
+
+	Options.LibraryChoice:OnChanged(function(p195)
+		if p195 == changedFrom then
+			return
+		end
+
+		if shared.ChangedFrom == p195 then
+			return
+		end
+
+		if p195 ~= changedFrom and n7 < 1 then
+			n7 += 1
+			ZECwareInternal.Functions.Alert("Tap again to switch to " .. tostring(p195) .. " library")
+
+			return
+		end
+
+		shared.ChangedFrom = changedFrom
+		writefile("ZECware_NightsInTheForest_Library_Choice.txt", p195)
+		lib:Unload()
+
+		if shared.ZECDev then
+			if not isfile("vwdev/NightsInTheForest.lua") then
+				loadstring(game:HttpGet("https://files.vapeZECware.xyz/VapeZECware/VW-Add/main/nightsintheforest.lua", true))()
+
+				return
+			end
+
+			loadstring(readfile("vwdev/NightsInTheForest.lua"))()
+		else
+			loadstring(game:HttpGet("https://files.vapeZECware.xyz/VapeZECware/VW-Add/main/nightsintheforest.lua", true))()
+		end
+	end)
+end
+
+Options.LibraryChoice:SetValue(changedFrom)
+Information:AddDivider()
 
 do
 	createExplorationUI = function()
@@ -3385,7 +3567,7 @@ do
 			u381.Text = "✅ Exploration Complete!"
 			u383.BackgroundColor3 = Color3.fromRGB(0, 255, 100)
 			pcall(function()
-				voidwareInternal.Functions.Alert("Successfully revealed all places on the map ✅")
+				ZECwareInternal.Functions.Alert("Successfully revealed all places on the map ✅")
 			end)
 
 			local function v404()
@@ -3417,9 +3599,9 @@ do
 				Toggles.AutoCampfireToggle:SetValue(false)
 			end
 
-			voidwareInternal.Functions.Alert("Successfully started the reveal map process ✅")
+			ZECwareInternal.Functions.Alert("Successfully started the reveal map process ✅")
 		else
-			voidwareInternal.Functions.Alert("Failed to reveal all places on the map ❌ (most likely executor issue)")
+			ZECwareInternal.Functions.Alert("Failed to reveal all places on the map ❌ (most likely executor issue)")
 		end
 	end, "Loops you in circle around the map to let everything load 🔥 \nMust upgrade the fire constantly or the map won't load!")
 	Fun:AddButton("Teleport All Trees", function()
@@ -3449,7 +3631,7 @@ do
 		end
 	end, nil, nil, true)
 	Fun:AddButton("Teleport All Chests", function()
-		for _, chest in pairs(voidwareInternal.Chests) do
+		for _, chest in pairs(ZECwareInternal.Chests) do
 			if string.find(chest.Name, "Chest") and chest.ClassName == "Model" then
 				chest:PivotTo(LocalPlayer.Character:GetPrimaryPartCFrame() + Vector3.new(0, 1, 0))
 			end
@@ -3458,11 +3640,11 @@ do
 	Fun:AddButton("Teleport All Children [BETA]", function()
 		local children = game.workspace.Characters:GetChildren()
 		local primaryPartCFrame = LocalPlayer.Character:GetPrimaryPartCFrame()
-		local _, v421 = voidwareInternal.Functions.GetEquippedTool("Sack")
-		local v422 = voidwareInternal.Functions.GetSack()
+		local _, v421 = ZECwareInternal.Functions.GetEquippedTool("Sack")
+		local v422 = ZECwareInternal.Functions.GetSack()
 
 		if v421 ~= "Sack" or not v422 then
-			voidwareInternal.Functions.Alert("Please equip your sack before using this!")
+			ZECwareInternal.Functions.Alert("Please equip your sack before using this!")
 
 			return
 		end
@@ -3472,7 +3654,7 @@ do
 				pcall(function()
 					child.PrimaryPart.Anchored = true
 					LocalPlayer.Character:PivotTo(child:GetPrimaryPartCFrame() + Vector3.new(-10, 5, 0))
-					voidwareInternal.Functions.SackItem(child, v422)
+					ZECwareInternal.Functions.SackItem(child, v422)
 					LocalPlayer.Character:PivotTo(primaryPartCFrame)
 				end)
 			end
@@ -3518,7 +3700,7 @@ do
 		end
 
 		for k, v in pairs(t41) do
-			voidwareInternal.Functions.Alert("Brought " .. tostring(v) .. " " .. tostring(k) .. "!")
+			ZECwareInternal.Functions.Alert("Brought " .. tostring(v) .. " " .. tostring(k) .. "!")
 		end
 	end, nil, nil, true)
 	Fun:AddDropdown("FreezeCharacters", {
@@ -3553,7 +3735,7 @@ do
 		end
 
 		for k, v in pairs(t42) do
-			voidwareInternal.Functions.Alert("Freezed " .. tostring(v) .. " " .. tostring(k) .. "!")
+			ZECwareInternal.Functions.Alert("Freezed " .. tostring(v) .. " " .. tostring(k) .. "!")
 		end
 	end)
 	Fun:AddButton("UnFreeze The Thingys", function()
@@ -3583,7 +3765,7 @@ do
 		end
 
 		for k, v in pairs(t43) do
-			voidwareInternal.Functions.Alert("UnFreezed " .. tostring(v) .. " " .. tostring(k) .. "!")
+			ZECwareInternal.Functions.Alert("UnFreezed " .. tostring(v) .. " " .. tostring(k) .. "!")
 		end
 	end)
 end
@@ -3617,7 +3799,7 @@ cleanupLogs = function()
 		end
 	end
 
-	local primaryPartCFrame = voidwareInternal.Functions.GetBringLocation()
+	local primaryPartCFrame = ZECwareInternal.Functions.GetBringLocation()
 
 	if not primaryPartCFrame then
 		return
@@ -3651,11 +3833,11 @@ cleanupLogs = function()
 			if v and v.Parent and v:IsDescendantOf(workspace) and v.PrimaryPart then
 				RunService.Heartbeat:Wait()
 
-				if voidwareInternal.Functions.RequestDrag(v2) then
+				if ZECwareInternal.Functions.RequestDrag(v2) then
 					RunService.Heartbeat:Wait()
 					v:PivotTo(primaryPartCFrame)
 					RunService.Heartbeat:Wait()
-					voidwareInternal.Functions.StopDrag(v)
+					ZECwareInternal.Functions.StopDrag(v)
 					RunService.Heartbeat:Wait()
 
 					if Options.BringSettingsLocation.Value == "Workbench" then
@@ -3687,7 +3869,7 @@ cleanupLogs = function()
 		primaryPartCFrame = workspace:WaitForChild("Map"):WaitForChild("Campground"):WaitForChild("CraftingBench"):GetPrimaryPartCFrame()
 	end
 
-	voidwareInternal.Functions.Alert("Cleaning up " .. tostring(#t46) .. " logs to " .. tostring(Options.BringSettingsLocation.Value) .. "!", 5)
+	ZECwareInternal.Functions.Alert("Cleaning up " .. tostring(#t46) .. " logs to " .. tostring(Options.BringSettingsLocation.Value) .. "!", 5)
 
 	for _, v in ipairs(t49) do
 		coroutine.resume(v)
@@ -3757,18 +3939,18 @@ do
 	}
 end
 
-voidwareInternal.Temp.SaplingCache = {
+ZECwareInternal.Temp.SaplingCache = {
 	Saplings = {},
 	LastUpdate = 0,
 	CacheTimeout = 180,
 	CurrentIndex = 1,
 	CurrentRadius = 0
 }
-voidwareInternal.Functions.PlantSapling = function(p212, p213)
+ZECwareInternal.Functions.PlantSapling = function(p212, p213)
 	local alecCircle = workspace.Map:WaitForChild("Campground"):WaitForChild("alecCircle")
 
 	if not alecCircle then
-		voidwareInternal.Functions.Alert("AlecCircle not found!", 5)
+		ZECwareInternal.Functions.Alert("AlecCircle not found!", 5)
 
 		return
 	end
@@ -3784,12 +3966,12 @@ voidwareInternal.Functions.PlantSapling = function(p212, p213)
 	local v485 = getModelCenter(alecCircle)
 
 	if not v485 then
-		voidwareInternal.Functions.Alert("AlecCircle has no parts to determine center!", 5)
+		ZECwareInternal.Functions.Alert("AlecCircle has no parts to determine center!", 5)
 
 		return
 	end
 
-	local v486 = shared.ISE_ACTIVE and voidwareInternal.Functions.ISEFunction ~= nil
+	local v486 = shared.ISE_ACTIVE and ZECwareInternal.Functions.ISEFunction ~= nil
 
 	if v486 then
 		p212 = {
@@ -3801,7 +3983,7 @@ voidwareInternal.Functions.PlantSapling = function(p212, p213)
 	end
 
 	if not ((v486 or p212) and not (not p212.Parent or not p212.PrimaryPart or p212.Name ~= "Sapling" or p212.ClassName ~= "Model")) then
-		voidwareInternal.Functions.Alert("Invalid sapling provided!", 5)
+		ZECwareInternal.Functions.Alert("Invalid sapling provided!", 5)
 
 		return
 	end
@@ -3819,11 +4001,11 @@ voidwareInternal.Functions.PlantSapling = function(p212, p213)
 		wait = function()
 		end
 	}, t52)
-	local CurrentIndex = voidwareInternal.Temp.SaplingCache.CurrentIndex
-	local CurrentRadius = voidwareInternal.Temp.SaplingCache.CurrentRadius > 0 and voidwareInternal.Temp.SaplingCache.CurrentRadius or v487
+	local CurrentIndex = ZECwareInternal.Temp.SaplingCache.CurrentIndex
+	local CurrentRadius = ZECwareInternal.Temp.SaplingCache.CurrentRadius > 0 and ZECwareInternal.Temp.SaplingCache.CurrentRadius or v487
 
 	if v489 < CurrentRadius then
-		voidwareInternal.Functions.Alert("Reached maximum radius for planting!", 5)
+		ZECwareInternal.Functions.Alert("Reached maximum radius for planting!", 5)
 
 		return
 	end
@@ -3852,7 +4034,7 @@ voidwareInternal.Functions.PlantSapling = function(p212, p213)
 	end
 
 	if v486 then
-		voidwareInternal.Functions.ISEFunction(Position)
+		ZECwareInternal.Functions.ISEFunction(Position)
 	else
 		game:GetService("ReplicatedStorage"):WaitForChild("RemoteEvents"):WaitForChild("RequestPlantItem"):InvokeServer(unpack({
 			p212,
@@ -3884,24 +4066,24 @@ voidwareInternal.Functions.PlantSapling = function(p212, p213)
 	end)
 
 	if not v494 then
-		voidwareInternal.Temp.SaplingCache.CurrentIndex = CurrentIndex + 1
+		ZECwareInternal.Temp.SaplingCache.CurrentIndex = CurrentIndex + 1
 
-		local CurrentIndex2 = voidwareInternal.Temp.SaplingCache.CurrentIndex
+		local CurrentIndex2 = ZECwareInternal.Temp.SaplingCache.CurrentIndex
 
 		if math.floor(6.2831853071795862 / v488) <= CurrentIndex2 then
-			voidwareInternal.Temp.SaplingCache.CurrentIndex = 1
-			voidwareInternal.Temp.SaplingCache.CurrentRadius = CurrentRadius + 10
+			ZECwareInternal.Temp.SaplingCache.CurrentIndex = 1
+			ZECwareInternal.Temp.SaplingCache.CurrentRadius = CurrentRadius + 10
 		end
 	end
 
 	obj2.wait(0.1)
 end
-voidwareInternal.Functions.PlantSaplingsSpiral = function(p214)
+ZECwareInternal.Functions.PlantSaplingsSpiral = function(p214)
 	local TweenService2 = game:GetService("TweenService")
 
 	Options = Options or {}
-	voidwareInternal.Temp = voidwareInternal.Temp or {}
-	voidwareInternal.Temp.SaplingCache = voidwareInternal.Temp.SaplingCache or {
+	ZECwareInternal.Temp = ZECwareInternal.Temp or {}
+	ZECwareInternal.Temp.SaplingCache = ZECwareInternal.Temp.SaplingCache or {
 		Saplings = {},
 		CurrentIndex = 1,
 		CurrentRadius = 0,
@@ -3909,13 +4091,13 @@ voidwareInternal.Functions.PlantSaplingsSpiral = function(p214)
 		CacheTimeout = 6
 	}
 
-	local SaplingCache = voidwareInternal.Temp.SaplingCache
+	local SaplingCache = ZECwareInternal.Temp.SaplingCache
 	local v504 = tonumber(Options.PlantLimit and Options.PlantLimit.Value or 250) or 250
 	local Value = Options.PlantMethod and Options.PlantMethod.Value or "Circle"
 	local alecCircle = workspace:FindFirstChild("Map") and workspace.Map:FindFirstChild("Campground") and workspace.Map.Campground:FindFirstChild("alecCircle")
 
 	if not alecCircle then
-		voidwareInternal.Functions.Alert("AlecCircle not found!", 5)
+		ZECwareInternal.Functions.Alert("AlecCircle not found!", 5)
 
 		return
 	end
@@ -3949,12 +4131,12 @@ voidwareInternal.Functions.PlantSaplingsSpiral = function(p214)
 	local v513 = getModelCenter(alecCircle)
 
 	if not v513 then
-		voidwareInternal.Functions.Alert("AlecCircle has no parts to determine center!", 5)
+		ZECwareInternal.Functions.Alert("AlecCircle has no parts to determine center!", 5)
 
 		return
 	end
 
-	local v514 = shared and shared.ISE_ACTIVE and voidwareInternal.Functions and type(voidwareInternal.Functions.ISEFunction) == "function"
+	local v514 = shared and shared.ISE_ACTIVE and ZECwareInternal.Functions and type(ZECwareInternal.Functions.ISEFunction) == "function"
 	local now = tick()
 
 	if not v514 then
@@ -3972,7 +4154,7 @@ voidwareInternal.Functions.PlantSaplingsSpiral = function(p214)
 					table.insert(SaplingCache.Saplings, child)
 
 					if v504 <= #SaplingCache.Saplings then
-						voidwareInternal.Functions.Alert("Limit reached while gathering saplings; stopping collection.", 5)
+						ZECwareInternal.Functions.Alert("Limit reached while gathering saplings; stopping collection.", 5)
 
 						break
 					end
@@ -3984,7 +4166,7 @@ voidwareInternal.Functions.PlantSaplingsSpiral = function(p214)
 	local Saplings = SaplingCache.Saplings
 
 	if not (v514 or #Saplings ~= 0) then
-		voidwareInternal.Functions.Alert("No saplings found to plant!", 5)
+		ZECwareInternal.Functions.Alert("No saplings found to plant!", 5)
 
 		return
 	end
@@ -3998,10 +4180,10 @@ voidwareInternal.Functions.PlantSaplingsSpiral = function(p214)
 	local v527 = tonumber(Options.DelayBetweenPlants and Options.DelayBetweenPlants.Value or 0.1) or 0.1
 	local v528 = tonumber(Options.LoopDelay and Options.LoopDelay.Value or 0.05) or 0.05
 
-	voidwareInternal.Functions.Alert("Planting " .. tostring(v514 and v504 or #Saplings) .. " saplings in " .. Value .. " pattern...", 5)
+	ZECwareInternal.Functions.Alert("Planting " .. tostring(v514 and v504 or #Saplings) .. " saplings in " .. Value .. " pattern...", 5)
 
 	if v514 and v504 < 300 then
-		voidwareInternal.Functions.Alert("[INF SAPLINGS] Consider increasing PlantLimit for better spread.", 3)
+		ZECwareInternal.Functions.Alert("[INF SAPLINGS] Consider increasing PlantLimit for better spread.", 3)
 	end
 
 	local n15 = 0
@@ -4134,7 +4316,7 @@ voidwareInternal.Functions.PlantSaplingsSpiral = function(p214)
 			elseif state <= 21 then
 				if state == 19 then
 					pcall(function()
-						voidwareInternal.Functions.PlantSapling(nil, vector3)
+						ZECwareInternal.Functions.PlantSapling(nil, vector3)
 					end)
 					n15 += 1
 					state = 22
@@ -4148,7 +4330,7 @@ voidwareInternal.Functions.PlantSaplingsSpiral = function(p214)
 					end
 				elseif state == 21 then
 					pcall(function()
-						voidwareInternal.Functions.PlantSapling(v559, vector3)
+						ZECwareInternal.Functions.PlantSapling(v559, vector3)
 					end)
 					n15 += 1
 					state = 22
@@ -4279,14 +4461,14 @@ voidwareInternal.Functions.PlantSaplingsSpiral = function(p214)
 
 						if v514 then
 							pcall(function()
-								voidwareInternal.Functions.PlantSapling(sapling, p216)
+								ZECwareInternal.Functions.PlantSapling(sapling, p216)
 							end)
 						else
 							local v627 = table.remove(Saplings, 1)
 
 							if v627 and v627.Parent and v627.PrimaryPart then
 								pcall(function()
-									voidwareInternal.Functions.PlantSapling(v627, p216)
+									ZECwareInternal.Functions.PlantSapling(v627, p216)
 								end)
 							end
 						end
@@ -4911,7 +5093,7 @@ voidwareInternal.Functions.PlantSaplingsSpiral = function(p214)
 					end
 				elseif state == 126 then
 					pcall(function()
-						voidwareInternal.Functions.PlantSapling(nil, Character)
+						ZECwareInternal.Functions.PlantSapling(nil, Character)
 					end)
 					state = 129
 				end
@@ -4926,7 +5108,7 @@ voidwareInternal.Functions.PlantSaplingsSpiral = function(p214)
 					end
 				elseif state == 128 then
 					pcall(function()
-						voidwareInternal.Functions.PlantSapling(v620, Character)
+						ZECwareInternal.Functions.PlantSapling(v620, Character)
 					end)
 					state = 129
 				elseif state == 129 then
@@ -4935,7 +5117,7 @@ voidwareInternal.Functions.PlantSaplingsSpiral = function(p214)
 				end
 			elseif state <= 132 then
 				if state == 130 then
-					voidwareInternal.Functions.Alert("Unknown planting method: " .. tostring(Value), 5)
+					ZECwareInternal.Functions.Alert("Unknown planting method: " .. tostring(Value), 5)
 					state = 131
 				elseif state == 131 then
 					if v514 and v504 <= n15 then
@@ -4944,7 +5126,7 @@ voidwareInternal.Functions.PlantSaplingsSpiral = function(p214)
 						state = 134
 					end
 				elseif state == 132 then
-					voidwareInternal.Functions.Alert("[INF Saplings] Planting limit reached (" .. tostring(v504) .. ")", 5)
+					ZECwareInternal.Functions.Alert("[INF Saplings] Planting limit reached (" .. tostring(v504) .. ")", 5)
 					state = 133
 				end
 			elseif not (state <= 135) then
@@ -4953,7 +5135,7 @@ voidwareInternal.Functions.PlantSaplingsSpiral = function(p214)
 				end
 
 				if state == 137 then
-					voidwareInternal.Functions.Alert("Planting finished. Planted: " .. tostring(n15), 4)
+					ZECwareInternal.Functions.Alert("Planting finished. Planted: " .. tostring(n15), 4)
 					state = 138
 				elseif state == 138 then
 					return
@@ -4967,7 +5149,7 @@ voidwareInternal.Functions.PlantSaplingsSpiral = function(p214)
 					state = 135
 				end
 			elseif state == 135 then
-				voidwareInternal.Functions.Alert("No more saplings to plant!", 5)
+				ZECwareInternal.Functions.Alert("No more saplings to plant!", 5)
 				state = 136
 			end
 		end
@@ -4984,7 +5166,7 @@ do
 		print("[Flower Pickup] Starting collection...")
 
 		if not LocalPlayer or not LocalPlayer.Character then
-			voidwareInternal.Functions.Alert("Error: Player not found!", 3)
+			ZECwareInternal.Functions.Alert("Error: Player not found!", 3)
 
 			return
 		end
@@ -5000,7 +5182,7 @@ do
 		local t57 = {}
 		local Position = LocalPlayer.Character.PrimaryPart.Position
 
-		for _, flower in pairs(voidwareInternal.Flowers) do
+		for _, flower in pairs(ZECwareInternal.Flowers) do
 			if flower.PrimaryPart then
 				local Position2 = flower:GetPrimaryPartCFrame().Position
 
@@ -5018,21 +5200,21 @@ do
 		n23 = #t57
 
 		if n23 == 0 then
-			voidwareInternal.Functions.Alert("No flowers found to collect!", 3)
+			ZECwareInternal.Functions.Alert("No flowers found to collect!", 3)
 
 			return
 		end
 
 		print(string.format("[Flower Pickup] Found %d flowers, sorting by distance...", n23))
-		voidwareInternal.Functions.Alert(string.format("Found %d flowers to collect", n23), 2)
-		voidwareInternal.Functions.ToggleNoclip(false)
+		ZECwareInternal.Functions.Alert(string.format("Found %d flowers to collect", n23), 2)
+		ZECwareInternal.Functions.ToggleNoclip(false)
 
-		local v648 = voidwareInternal.Functions.CreateStopButton(function(p221)
+		local v648 = ZECwareInternal.Functions.CreateStopButton(function(p221)
 			u640 = false
 
 			if p221 then
 				print("[Flower Pickup] Stopped by user")
-				voidwareInternal.Functions.Alert("Flower pickup stopped!", 3)
+				ZECwareInternal.Functions.Alert("Flower pickup stopped!", 3)
 
 				if p217 ~= nil and Toggles[p217] ~= nil then
 					p217 = Toggles[p217]
@@ -5048,7 +5230,7 @@ do
 
 			u640 = false
 			v648:Clean()
-			voidwareInternal.Functions.ToggleNoclip(false)
+			ZECwareInternal.Functions.ToggleNoclip(false)
 			LocalPlayer.Character:PivotTo(primaryPartCFrame + Vector3.new(0, 5, 0))
 			u636 = nil
 			n22 = 0
@@ -5074,7 +5256,7 @@ do
 				if i % 10 == 0 or i == n23 then
 					local v653 = math.floor(i / n23 * 100)
 
-					voidwareInternal.Functions.Alert(string.format("Progress: %d/%d flowers (%.1f%%)", i, n23, v653), 2)
+					ZECwareInternal.Functions.Alert(string.format("Progress: %d/%d flowers (%.1f%%)", i, n23, v653), 2)
 				end
 
 				if i % 25 == 0 then
@@ -5088,15 +5270,15 @@ do
 		end
 
 		v648:Clean()
-		voidwareInternal.Functions.ToggleNoclip(false)
+		ZECwareInternal.Functions.ToggleNoclip(false)
 		LocalPlayer.Character:PivotTo(primaryPartCFrame + Vector3.new(0, 5, 0))
 
 		local v654 = math.floor(n24 / n23 * 100)
 
 		if n25 > 0 then
-			voidwareInternal.Functions.Alert(string.format("Pickup finished! Collected: %d/%d flowers (%.1f%% success rate)", n24, n23, v654), 4)
+			ZECwareInternal.Functions.Alert(string.format("Pickup finished! Collected: %d/%d flowers (%.1f%% success rate)", n24, n23, v654), 4)
 		else
-			voidwareInternal.Functions.Alert(string.format("Pickup finished! Successfully collected all %d flowers!", n24), 4)
+			ZECwareInternal.Functions.Alert(string.format("Pickup finished! Successfully collected all %d flowers!", n24), 4)
 		end
 
 		print(string.format("[Flower Pickup] Completed! Collected: %d, Failed: %d, Success Rate: %.1f%%", n24, n25, v654))
@@ -5116,7 +5298,7 @@ do
 			return
 		end
 
-		voidwareInternal.Functions.Alert("Already running! Use stop button to cancel first.", 3)
+		ZECwareInternal.Functions.Alert("Already running! Use stop button to cancel first.", 3)
 	end
 end
 
@@ -5129,9 +5311,9 @@ CollectGoldStacks = function(p223)
 
 	local primaryPartCFrame = LocalPlayer.Character:GetPrimaryPartCFrame()
 
-	voidwareInternal.Functions.ToggleNoclip(false)
+	ZECwareInternal.Functions.ToggleNoclip(false)
 
-	local v657 = voidwareInternal.Functions.CreateStopButton(function(p225)
+	local v657 = ZECwareInternal.Functions.CreateStopButton(function(p225)
 		if p225 and p223 ~= nil and Toggles[p223] ~= nil then
 			p223 = Toggles[p223]
 			p223:SetValue(false)
@@ -5140,12 +5322,12 @@ CollectGoldStacks = function(p223)
 
 	u655 = function()
 		v657:Clean()
-		voidwareInternal.Functions.ToggleNoclip(false)
+		ZECwareInternal.Functions.ToggleNoclip(false)
 		LocalPlayer.Character:PivotTo(primaryPartCFrame + Vector3.new(0, 5, 0))
 		u655 = nil
 	end
 
-	for _, coinStack in pairs(voidwareInternal.CoinStacks) do
+	for _, coinStack in pairs(ZECwareInternal.CoinStacks) do
 		if coinStack.PrimaryPart then
 			LocalPlayer.Character:PivotTo(coinStack:GetPrimaryPartCFrame())
 			pickup(coinStack)
@@ -5153,7 +5335,7 @@ CollectGoldStacks = function(p223)
 	end
 
 	v657:Clean()
-	voidwareInternal.Functions.ToggleNoclip(false)
+	ZECwareInternal.Functions.ToggleNoclip(false)
 	LocalPlayer.Character:PivotTo(primaryPartCFrame + Vector3.new(0, 5, 0))
 	u655 = nil
 end
@@ -5194,7 +5376,7 @@ do
 				local __delay = p230.__delay
 
 				if not p232 and p230.__lastFire ~= nil and tick() - p230.__lastFire < __delay then
-					if shared.VoidDev and shared.VoidwareNetworkingDebug then
+					if shared.ZECDev and shared.ZECwareNetworkingDebug then
 						local warn_ = warn
 						local v664 = ("[Events]: Fire dropped for %*!"):format(tostring(v660))
 
@@ -5206,7 +5388,7 @@ do
 
 				p230.__lastFire = tick()
 
-				if #p230.__conns < 1 and shared.VoidDev then
+				if #p230.__conns < 1 and shared.ZECDev then
 					local warn_ = warn
 					local v666 = ("[Events]: Fired with no conns for %*!"):format(tostring(v660))
 
@@ -5293,7 +5475,7 @@ do
 		InventoryChanged = 0.1
 	}
 
-	voidwareInternal.Events = setmetatable({}, {
+	ZECwareInternal.Events = setmetatable({}, {
 		__index = function(p240, p241, p242)
 			p240[p241] = createCustomSignal(p241, p242 or t58[tostring(p241)])
 
@@ -5303,10 +5485,158 @@ do
 end
 
 do
+	local v680 = t8.Main:AddLeftGroupbox("Infintie Saplings", "sprout")
+	local t59
+	local iseActive = false
+
+	checkSapling = function(p243, p244)
+		if not u678 then
+			return
+		end
+
+		shared.ISE_ACTIVE = iseActive
+
+		if not p244 and iseActive then
+			return
+		end
+
+		if p243.Name == "Sapling" and p243.ClassName == "Model" then
+			if not t59 then
+				ZECwareInternal.Functions.Alert("You can now place as many saplings as you want with the \n Plant Stuff menu!", 3)
+			end
+
+			t59 = { p243 }
+			iseActive = true
+			shared.ISE_ACTIVE = iseActive
+			game:GetService("ReplicatedStorage"):WaitForChild("RemoteEvents"):WaitForChild("RequestPlantItem"):InvokeServer(p243, LocalPlayer.Character.HumanoidRootPart.Position + Vector3.new(0, 100, 0))
+
+			return true
+		end
+	end
+	lib:GiveSignal(workspace.Items.ChildAdded:Connect(checkSapling))
+	v680:AddToggle("INFSaplings", {
+		Text = "Infinite Saplings Exploit!",
+		Default = false
+	}):OnChanged(function(p245)
+		if p245 then
+			if not u678 then
+				ZECwareInternal.Functions.Alert(s1, 3)
+				pcall(function()
+					setclipboard("https://store.vapeZECware.xyz")
+				end)
+				Toggles.InfiniteSaplings:SetValue(false)
+
+				return
+			end
+
+			for _, v in workspace.Items:GetChildren() do
+				if checkSapling(v) then
+					break
+				end
+			end
+
+			if iseActive then
+				ZECwareInternal.Functions.Alert("You can now place as many saplings as you want with the \n Plant Stuff menu!", 3)
+			else
+				ZECwareInternal.Functions.Alert("Break 1 tree for this to work!", 10)
+			end
+
+			ZECwareInternal.Functions.ISEFunction = function(p246)
+				if iseActive then
+					game:GetService("ReplicatedStorage"):WaitForChild("RemoteEvents"):WaitForChild("RequestPlantItem"):InvokeServer(t59[1], p246)
+				end
+			end
+		end
+	end)
+
+	local thread
+
+	v680:AddToggle("StartSpamPlanting", {
+		Text = "Spam Plant",
+		Default = false
+	}):OnChanged(function(p247)
+		if p247 then
+			if not Toggles.INFSaplings or not Toggles.INFSaplings.Value then
+				ZECwareInternal.Functions.Alert("The INF Saplings Exploit needs to be toggled on before this!", 3)
+				Toggles.StartSpamPlanting:SetValue(false)
+
+				return
+			end
+
+			for _, v in workspace.Items:GetChildren() do
+				if checkSapling(v, true) then
+					break
+				end
+			end
+
+			thread = task.spawn(function()
+				repeat
+					task.wait(0.01)
+
+					if LocalPlayer.Character == nil then
+						return
+					end
+
+					if LocalPlayer.Character:FindFirstChild("HumanoidRootPart") == nil then
+						return
+					end
+
+					if LocalPlayer.Character:FindFirstChild("Humanoid") == nil then
+						return
+					end
+
+					if not (LocalPlayer.Character:FindFirstChild("Humanoid").Health > 0) then
+						return
+					end
+
+					ZECwareInternal.Functions.ISEFunction(LocalPlayer.Character.HumanoidRootPart.Position + Vector3.new(0, 1, 0))
+				until lib.Unloaded or not Toggles.INFSaplings.Value or not Toggles.StartSpamPlanting.Value
+			end)
+		else
+			pcall(function()
+				task.cancel(thread)
+			end)
+			thread = nil
+		end
+	end)
+	v680:AddButton("Restart Exploit", function()
+		if Toggles.INFSaplings then
+			if Toggles.INFSaplings.Value then
+				for _, v in workspace.Items:GetChildren() do
+					if checkSapling(v, true) then
+						break
+					end
+				end
+
+				return
+			end
+		end
+
+		ZECwareInternal.Functions.Alert("The INF Saplings Exploit needs to be toggled on before this!", 3)
+	end, "This fixes most bugs in case the inf saplings bugs out :D")
+end
+
+ZECwareInternal.Functions.OpenGameInterfaceUI = function(p248)
+	local v690 = tostring(p248)
+	local ok, result = pcall(function()
+		LocalPlayer.PlayerGui.Interface[v690].Visible = true
+	end)
+
+	if ok then
+		ZECwareInternal.Functions.Alert("Successfully opened UI!")
+	else
+		warn(v690, result)
+	end
+end
+
+do
 	local Auto = t8.Main:AddLeftGroupbox("Auto", "refresh-cw")
 
 	Auto:AddButton("Open Santa's Shop (working!)", function()
-		voidwareInternal.Functions.OpenGameInterfaceUI("SantaSack")
+		ZECwareInternal.Functions.OpenGameInterfaceUI("SantaSack")
+	end)
+	Auto:AddButton("Open Halloween Costume Picker", function()
+		ZECwareInternal.Functions.OpenGameInterfaceUI("HalloweenCostumesFrame")
 	end)
 	Auto:AddDivider()
 	Auto:AddButton("Pickup All Flowers", function()
@@ -5319,8 +5649,8 @@ do
 	end)
 end
 
-voidwareInternal.Functions.ClaimAllGoldStacks = CollectGoldStacks
-voidwareInternal.Functions.CreateCustomDropdown = function(p249, p250, p251, p252)
+ZECwareInternal.Functions.ClaimAllGoldStacks = CollectGoldStacks
+ZECwareInternal.Functions.CreateCustomDropdown = function(p249, p250, p251, p252)
 	if not p251.Multi then
 		return p249:AddDropdown(p250, p251)
 	end
@@ -5400,7 +5730,7 @@ voidwareInternal.Functions.CreateCustomDropdown = function(p249, p250, p251, p25
 
 		if v704 then
 			if not t60 or #t60 < #p254 then
-				voidwareInternal.Functions.Alert("All items successfully selected in " .. tostring(p251.Text) .. " dropdown!", 1.5)
+				ZECwareInternal.Functions.Alert("All items successfully selected in " .. tostring(p251.Text) .. " dropdown!", 1.5)
 			end
 
 			t60 = p254
@@ -5430,6 +5760,138 @@ do
 		end
 	}
 end
+
+do
+	local v708 = t8.Main:AddRightGroupbox("Auto Stun", "flashlight")
+
+	v708:AddSlider("AutoStunRange", {
+		Text = "Range",
+		Default = 50,
+		Min = 1,
+		Max = 300,
+		Rounding = 1
+	})
+	ZECwareInternal.Functions.CreateCustomDropdown(v708, "AutoStunChoiceDropdown", {
+		Text = "Monster Choice",
+		Values = t22,
+		Multi = true,
+		Default = "ALL_OPTIONS"
+	})
+
+	local thread
+
+	v708:AddToggle("AutoStunToggle", {
+		Text = "Enable",
+		Default = false
+	}):OnChanged(function(p255)
+		if thread ~= nil then
+			pcall(function()
+				task.cancel(thread)
+			end)
+			thread = nil
+		end
+
+		if p255 then
+			task.wait()
+			thread = task.spawn(function()
+				repeat
+					task.wait(0.5)
+					ZECwareInternal.Functions.StunFunction()
+				until lib.Unloaded or not Toggles.AutoStunToggle.Value
+			end)
+		end
+	end)
+	v708:AddButton("Bring Flashlights", function()
+		ZECwareInternal.Functions.BringItems("AutoStunBring", {
+			"Old Flashlight",
+			"Strong Flashlight"
+		}, nil, nil, nil, LocalPlayer.Character:GetPrimaryPartCFrame() + Vector3.new(0, 5, 0))
+	end)
+end
+
+do
+	local v710 = t8.Main:AddLeftGroupbox("Auto Crock Pot", "cooking-pot")
+
+	v710:AddDropdown("CrockPotFoodDropdown", {
+		Text = "Food Choice",
+		Values = {
+			"Carrot",
+			"Apple",
+			"Cake",
+			"Mackerel",
+			"Ribs"
+		},
+		Multi = true,
+		Default = {
+			"Carrot",
+			"Apple",
+			"Cake"
+		}
+	})
+
+	local v711 = t10.new()
+	local t62 = {
+		Cooking = false,
+		Done = false,
+		Ingredients = false,
+		Pot = workspace:WaitForChild("Structures"):FindFirstChild("Crock Pot")
+	}
+
+	initAttribute = function(p256, p257, p258, p259)
+		if p256:GetAttribute(p257) ~= nil then
+			t62[p258] = p259 ~= nil and p259(p256:GetAttribute(p257)) or p256:GetAttribute(p257)
+		end
+
+		v711:Add(p256:GetAttributeChangedSignal(p257):Connect(function()
+			t62[p258] = p259 ~= nil and p259(p256:GetAttribute(p257)) or p256:GetAttribute(p257)
+
+			local v713 = t62[p258]
+
+			warn("[STATUS CHANGED | " .. tostring(p258) .. "]: " .. tostring(v713) .. " (type: " .. tostring(type(v713)) .. ")")
+		end))
+	end
+	initStatus = function(p260)
+		v711:Clean()
+		t62.Pot = p260
+		initAttribute(p260, "CanTake", "Done")
+		initAttribute(p260, "Cooking", "Cooking")
+		initAttribute(p260, "Ingredients", "Ingredients", function(p261)
+			return tonumber(p261)
+		end)
+		warn("[STATUS INIT FOR CROCK POT]")
+
+		for k, v in pairs(t62) do
+			warn("[STATUS | " .. tostring(k) .. "]: " .. tostring(v) .. " (type: " .. tostring(type(v)) .. ")")
+		end
+	end
+
+	if t62.Pot then
+		initStatus(t62.Pot)
+	end
+
+	lib:GiveSignal(workspace:WaitForChild("Structures").ChildAdded:Connect(function(R)if R.Name=='\u{043}ro\x63k \80o\116'and R:IsA('\x4D\111del')then initStatus(R);end;end))
+
+	local function crockpotFunction()
+		if shared.ZECDev then
+			print("crockpot func", t62.Pot)
+		end
+
+		if t62.Pot then
+			ZECwareInternal.Functions.BringItems(nil, Options.CrockPotFoodDropdown.Value, nil, nil, nil, CFrame.new(t62.Pot.TouchZone.Position))
+
+			return
+		end
+
+		if not nodebug then
+			ZECwareInternal.Functions.Alert("Crock Pot not found", 3)
+		end
+	end
+
+	t61.CROCKPOT_FUNCTION = crockpotFunction
+	v710:AddButton("Bring Food To Cook Pot", crockpotFunction)
+end
+
+local cleanup_
 
 do
 	local v718 = t8.Main:AddRightGroupbox("Auto Campfire", "fire-extinguisher")
@@ -5470,20 +5932,20 @@ do
 					;(function()
 						local R = {}
 
-						if not voidwareInternal["Log"] then
+						if not ZECwareInternal["Log"] then
 							warn("Not found: " .. tostring("Log"))
 
 							return
 						end
 
-						for k, k in pairs(voidwareInternal["Log"]) do
+						for k, k in pairs(ZECwareInternal["Log"]) do
 							if k and k.Parent and k:IsDescendantOf(workspace) and k.PrimaryPart then
 								table.insert(R, k)
 							end
 						end
 
 						if #R > 0 then
-							voidwareInternal.Functions.BringItems("AutoScrapLogs", { "Log" }, nil, nil, function()
+							ZECwareInternal.Functions.BringItems("AutoScrapLogs", { "Log" }, nil, nil, function()
 							end, handlers.Workbench())
 						end
 					end)()
@@ -5517,13 +5979,13 @@ do
 						local R = {}
 
 						for l, l in t14 do
-							if not voidwareInternal[l] then
+							if not ZECwareInternal[l] then
 								warn("Not found: " .. tostring(l))
 
 								continue
 							end
 
-							for s, s in pairs(voidwareInternal[l]) do
+							for s, s in pairs(ZECwareInternal[l]) do
 								if s and s.Parent and s:IsDescendantOf(workspace) and s.PrimaryPart then
 									table.insert(R, s)
 								end
@@ -5531,7 +5993,7 @@ do
 						end
 
 						if #R > 0 then
-							voidwareInternal.Functions.BringItems("AutoScrapGears", t14, nil, nil, function()
+							ZECwareInternal.Functions.BringItems("AutoScrapGears", t14, nil, nil, function()
 							end, handlers.Workbench())
 						end
 					end)()
@@ -5575,7 +6037,7 @@ do
 					end
 
 					task.spawn(function()
-						local v731 = voidwareInternal.Functions.GetFireStatus()
+						local v731 = ZECwareInternal.Functions.GetFireStatus()
 
 						if cleanup_ and u729 then
 							if (Options.AutoCampfireSlider and Options.AutoCampfireSlider.Value and tonumber(Options.AutoCampfireSlider.Value) or 50) <= v731 then
@@ -5590,7 +6052,7 @@ do
 						end
 
 						if v731 < (Options.AutoCampfireSlider and Options.AutoCampfireSlider.Value and tonumber(Options.AutoCampfireSlider.Value) or 50) then
-							u729 = voidwareInternal.Functions.BringItems("Fuel", Options.BringFuelDropdown2.Value, nil, true, function()
+							u729 = ZECwareInternal.Functions.BringItems("Fuel", Options.BringFuelDropdown2.Value, nil, true, function()
 								u730 = false
 							end)
 						end
@@ -5607,7 +6069,7 @@ do
 	end)
 end
 
-voidwareInternal.Functions.InitiateAutoCollect = function(p265, p266, p267)
+ZECwareInternal.Functions.InitiateAutoCollect = function(p265, p266, p267)
 	pickup = function(p268)
 		return t27.CheckCollectCurrency(p268)
 	end
@@ -5646,7 +6108,7 @@ voidwareInternal.Functions.InitiateAutoCollect = function(p265, p266, p267)
 		end
 
 		if #t63 > 0 then
-			voidwareInternal.Functions.Alert("Collecting " .. #t63 .. " " .. p265 .. tostring(#t63 > 1 and "s" or ""))
+			ZECwareInternal.Functions.Alert("Collecting " .. #t63 .. " " .. p265 .. tostring(#t63 > 1 and "s" or ""))
 
 			local Character = LocalPlayer.Character
 
@@ -5738,7 +6200,7 @@ do
 		if v760 then
 			task.spawn(function()
 				for _, v in ipairs(p270) do
-					if shared.VoidDev then
+					if shared.ZECDev then
 						local warn_ = warn
 						local v764 = ("Bringing Item: %* | Category: %* | Fuel: %*"):format(tostring(v), tostring(p269), tostring(p272))
 
@@ -5891,7 +6353,7 @@ do
 			return
 		end
 
-		if shared.VoidDev then
+		if shared.ZECDev then
 			local print_ = print
 			local v784 = ("Processing Item: %* | Type: %*"):format(p284.Name, isFuel(p284) and "Fuel" or isLog(p284) and "Log" or isScrap(p284) and "Scrap" or "Unknown")
 
@@ -5970,7 +6432,7 @@ do
 	end
 end
 
-voidwareInternal.Functions.TakeDiamond = function(p285)
+ZECwareInternal.Functions.TakeDiamond = function(p285)
 	game:GetService("ReplicatedStorage"):WaitForChild("RemoteEvents"):WaitForChild("RequestTakeDiamonds"):FireServer(unpack({ p285 }))
 end
 
@@ -6007,7 +6469,7 @@ do
 		v795 = obj2
 	end
 
-	voidwareInternal.Events.WhitelistEvent:SetCooldown(0):ArgCheck(false)
+	ZECwareInternal.Events.WhitelistEvent:SetCooldown(0):ArgCheck(false)
 	;(tostring(parts[2]) == "1" and v24 or task.spawn)(function()
 		if tostring(parts[2]) ~= "1" then
 			while true do
@@ -6230,7 +6692,7 @@ do
 				}
 			}
 			local v833 = v824()
-			local v834 = "\n" .. string.format("    ║  %s  ✨ DAY FARM | SOL ✨  %s  ║\n", v833, v833)
+			local v834 = "\n" .. string.format("    ║  %s  ✨ DAY FARM | ZECware ✨  %s  ║\n", v833, v833)
 			local v835 = (p292 - 1) / #t74 * 100
 
 			if p294 and p292 <= #t74 then
@@ -6663,8 +7125,8 @@ do
 
 			for i = 1, 5 do
 				for _, v in p306, nil, nil do
-					if not v.ignore and not v.bought and (v.gem == nil or not (voidwareInternal.Store.Gems < v.gem)) and (v.wood == nil or not (voidwareInternal.Store.Wood < v.wood)) then
-						if v.gear == nil or not (voidwareInternal.Store.Scraps < v.gear) then
+					if not v.ignore and not v.bought and (v.gem == nil or not (ZECwareInternal.Store.Gems < v.gem)) and (v.wood == nil or not (ZECwareInternal.Store.Wood < v.wood)) then
+						if v.gear == nil or not (ZECwareInternal.Store.Scraps < v.gear) then
 							v.bought = true
 							t77[tostring(v.item)] = true
 							RemoteEvents.CraftItem:InvokeServer(v.item)
@@ -6741,7 +7203,7 @@ do
 
 			for i = 1, 5 do
 				for _, v in p310, nil, nil do
-					if not v.ignore and not v.bought and (v.gem == nil or not (voidwareInternal.Store.Gems < v.gem)) and (v.wood == nil or not (voidwareInternal.Store.Wood < v.wood)) and (v.gear == nil or not (voidwareInternal.Store.Scraps < v.gear)) then
+					if not v.ignore and not v.bought and (v.gem == nil or not (ZECwareInternal.Store.Gems < v.gem)) and (v.wood == nil or not (ZECwareInternal.Store.Wood < v.wood)) and (v.gear == nil or not (ZECwareInternal.Store.Scraps < v.gear)) then
 						v.bought = true
 						t77[tostring(v.item)] = true
 						RemoteEvents.CraftItem:InvokeServer(v.item)
@@ -6797,11 +7259,11 @@ do
 		local function v936(p314, p315)
 			local CROCKPOT = t76.CROCKPOT
 
-			if p314.wood ~= nil and voidwareInternal.Store.Wood < p314.wood then
+			if p314.wood ~= nil and ZECwareInternal.Store.Wood < p314.wood then
 				return
 			end
 
-			if p314.gear ~= nil and voidwareInternal.Store.Scraps < p314.gear then
+			if p314.gear ~= nil and ZECwareInternal.Store.Scraps < p314.gear then
 				return
 			end
 
@@ -6845,7 +7307,7 @@ do
 				AUTOFARM_IGNORED_STEPS = {}
 			end
 
-			local v943 = voidwareInternal.Functions.GetFireStatus()
+			local v943 = ZECwareInternal.Functions.GetFireStatus()
 
 			u831(SEARCH, "Checking fire status [" .. tostring(v943) .. "/100]")
 
@@ -6925,28 +7387,28 @@ do
 					end
 				end
 
-				voidwareInternal.Functions.CHECK_FIRE_STOP_FUNCTION = function()
+				ZECwareInternal.Functions.CHECK_FIRE_STOP_FUNCTION = function()
 					u944 = true
 				end
 
 				if not table.find(AUTOFARM_IGNORED_STEPS, SEARCH) or p317 then
 					v951()
 					task.wait(1)
-					voidwareInternal.Functions.CHECK_FIRE_STOP_FUNCTION = nil
+					ZECwareInternal.Functions.CHECK_FIRE_STOP_FUNCTION = nil
 				else
 					u831(SEARCH, "[SKIPPED]", 100)
 				end
 			end
 		end
 
-		voidwareInternal.Functions.CheckFireAutoFarmGroup = checkFireAutoFarmGroup
+		ZECwareInternal.Functions.CheckFireAutoFarmGroup = checkFireAutoFarmGroup
 
 		local thread
 		local u960
 
 		local function v961()
 			LocalPlayer.Character:PivotTo(handlers.Fire() + Vector3.new(0, 10, 0))
-			pcall(voidwareInternal.Functions.BringItems, "Fuel", t15, nil, nil, nil, handlers.Fire() + Vector3.new(0, 10, 0))
+			pcall(ZECwareInternal.Functions.BringItems, "Fuel", t15, nil, nil, nil, handlers.Fire() + Vector3.new(0, 10, 0))
 		end
 
 		u791 = function()
@@ -6967,7 +7429,7 @@ do
 				if u678 then
 					task.spawn(function()
 						pcall(function()
-							voidwareInternal.Functions.Alert2("Entity Godmode", "Entity Godmode enabled by Auto Farm ✅", 3)
+							ZECwareInternal.Functions.Alert2("Entity Godmode", "Entity Godmode enabled by Auto Farm ✅", 3)
 
 							local ClientTriggerNPCAttack = game:GetService("ReplicatedStorage"):WaitForChild("RemoteEvents"):FindFirstChild("ClientTriggerNPCAttack")
 
@@ -7116,12 +7578,12 @@ do
 					u750()
 				end)
 				u831(t76.FINAL, "Mission accomplished! 🎉", 100)
-				voidwareInternal.Functions.Alert("Auto Farm finished :D", 10)
+				ZECwareInternal.Functions.Alert("Auto Farm finished :D", 10)
 				task.spawn(u792)
-				voidwareInternal.Functions.Alert2("Auto Stronghold", "Enabled by Auto Farm ✅", 10)
+				ZECwareInternal.Functions.Alert2("Auto Stronghold", "Enabled by Auto Farm ✅", 10)
 
 				if u678 then
-					voidwareInternal.Functions.Alert2("Entity Godmode", "Entity Godmode enabled by Auto Farm ✅", 3)
+					ZECwareInternal.Functions.Alert2("Entity Godmode", "Entity Godmode enabled by Auto Farm ✅", 3)
 
 					local ClientTriggerNPCAttack = game:GetService("ReplicatedStorage"):WaitForChild("RemoteEvents"):FindFirstChild("ClientTriggerNPCAttack")
 
@@ -7139,7 +7601,7 @@ do
 				pcall(function()
 					if not Toggles.AutoEat.Value then
 						Toggles.AutoEat:SetValue(true)
-						voidwareInternal.Functions.Alert2("Day Farm", "Enabled Auto Eat ✅", 3)
+						ZECwareInternal.Functions.Alert2("Day Farm", "Enabled Auto Eat ✅", 3)
 					end
 				end)
 				thread = nil
@@ -7393,7 +7855,7 @@ do
 			end)
 
 			local v1008 = v999()
-			local v1009 = "\n" .. string.format("    ║  %s  🦌 AUTO STRONGHOLD | SOL - LIVE OPERATIONS 🔥  %s  ║\n", v1008, v1008)
+			local v1009 = "\n" .. string.format("    ║  %s  🦌 AUTO STRONGHOLD | ZECware - LIVE OPERATIONS 🔥  %s  ║\n", v1008, v1008)
 			local v1010 = (p329 - 1) / #t94 * 100
 
 			if p331 and p329 <= #t94 then
@@ -7458,7 +7920,7 @@ do
 		end
 		local function v1022()
 			LocalPlayer.Character:PivotTo(handlers.Fire() + Vector3.new(0, 10, 0))
-			pcall(voidwareInternal.Functions.BringItems, "Fuel", t15, nil, nil, nil, handlers.Fire() + Vector3.new(0, 10, 0))
+			pcall(ZECwareInternal.Functions.BringItems, "Fuel", t15, nil, nil, nil, handlers.Fire() + Vector3.new(0, 10, 0))
 		end
 		local function v1023(p334, p335)
 			if not p334 then
@@ -7511,7 +7973,7 @@ do
 				return
 			end
 
-			voidwareInternal.Functions.TakeDiamond(Diamond)
+			ZECwareInternal.Functions.TakeDiamond(Diamond)
 		end
 		local function v1031()
 			local StrongholdDiamondChest = workspace.Items:FindFirstChild("Stronghold Diamond Chest")
@@ -7529,7 +7991,7 @@ do
 			end
 
 			v1023(nil, true)
-			voidwareInternal.Functions.OpenChest(StrongholdDiamondChest, true)
+			ZECwareInternal.Functions.OpenChest(StrongholdDiamondChest, true)
 			task.delay(0.5, function()
 				for i = 1, 10 do
 					v1029()
@@ -7554,8 +8016,8 @@ do
 					v1017(u790)
 					task.spawn(v1026, true)
 				elseif string.find(Status, "❌") then
-					voidwareInternal.Functions.Alert("Waiting for next Stronghold wave [Level: " .. tostring(t91.Level) .. "]", 15)
-					voidwareInternal.Functions.Alert("Next wave in " .. tostring(t91["Time till open"]), 15)
+					ZECwareInternal.Functions.Alert("Waiting for next Stronghold wave [Level: " .. tostring(t91.Level) .. "]", 15)
+					ZECwareInternal.Functions.Alert("Next wave in " .. tostring(t91["Time till open"]), 15)
 					pcall(v1022)
 				end
 			end)
@@ -7568,8 +8030,8 @@ do
 							v1017(u790)
 							task.spawn(v1026, true)
 						elseif string.find(p337, "❌") then
-							voidwareInternal.Functions.Alert("Waiting for next Stronghold wave [Level: " .. tostring(t91.Level) .. "]", 15)
-							voidwareInternal.Functions.Alert("Next wave in " .. tostring(t91["Time till open"]), 15)
+							ZECwareInternal.Functions.Alert("Waiting for next Stronghold wave [Level: " .. tostring(t91.Level) .. "]", 15)
+							ZECwareInternal.Functions.Alert("Next wave in " .. tostring(t91["Time till open"]), 15)
 							pcall(v1022)
 						end
 					end
@@ -7639,8 +8101,8 @@ do
 				end)
 				v1007(1, "Searching...", 10)
 
-				if not (u790 or voidwareInternal.Functions.CheckFireAutoFarmGroup == nil) then
-					task.spawn(voidwareInternal.Functions.CheckFireAutoFarmGroup, v1007, true)
+				if not (u790 or ZECwareInternal.Functions.CheckFireAutoFarmGroup == nil) then
+					task.spawn(ZECwareInternal.Functions.CheckFireAutoFarmGroup, v1007, true)
 				end
 
 				while true do
@@ -7653,8 +8115,8 @@ do
 					end
 				end
 
-				if voidwareInternal.Functions.CHECK_FIRE_STOP_FUNCTION then
-					pcall(voidwareInternal.Functions.CHECK_FIRE_STOP_FUNCTION)
+				if ZECwareInternal.Functions.CHECK_FIRE_STOP_FUNCTION then
+					pcall(ZECwareInternal.Functions.CHECK_FIRE_STOP_FUNCTION)
 				end
 
 				v1007(1, "Found Stronghold ✅", 100)
@@ -7687,6 +8149,115 @@ do
 			end
 		end)
 	end)
+end
+
+do
+	local v1045 = t8.Main:AddLeftGroupbox("Auto Collect", "baggage-claim")
+
+	v1045:AddToggle("AutoCollectFlowers", {
+		Text = "Auto Pickup Flowers",
+		Default = false
+	}):OnChanged(function(p340)
+		if p340 then
+			task.spawn(function()
+				repeat
+					task.wait(1)
+
+					if not u636 and #ZECwareInternal.Flowers > 3 then
+						PickupFlowers("AutoCollectFlowers")
+					end
+				until lib.Unloaded or not Toggles.AutoCollectFlowers.Value
+			end)
+		elseif u636 then
+			pcall(u636)
+		end
+	end)
+	v1045:AddToggle("AutoCollectGoldStacks", {
+		Text = "Auto Collect Coin Stacks",
+		Default = false
+	}):OnChanged(function(p341)
+		if p341 then
+			task.spawn(function()
+				repeat
+					task.wait(1)
+
+					if not u655 and #ZECwareInternal.CoinStacks > 3 then
+						CollectGoldStacks("AutoCollectGoldStacks")
+					end
+				until lib.Unloaded or not Toggles.AutoCollectGoldStacks.Value
+			end)
+		elseif u655 then
+			pcall(u655)
+		end
+	end)
+end
+
+local v1046 = t8.Main:AddLeftGroupbox("Auto Open Seed Boxes", "boxes")
+
+openbox = function(p342)
+	return v220.InteractionHandler.AttemptPlantSeeds(p342)
+end
+v1046:AddToggle("AutoOpenSeedBox", {
+	Text = "Auto Open Seed Boxes",
+	Default = false
+}):OnChanged(function(p343)
+	if p343 then
+		local t96 = {}
+
+		for _, child in pairs(workspace.Items:GetChildren()) do
+			if child.Name == "Seed Box" and child.ClassName == "Model" and child.PrimaryPart ~= nil then
+				table.insert(t96, child)
+			end
+		end
+
+		if #t96 > 0 then
+			ZECwareInternal.Functions.Alert("Opening " .. tostring(#t96) .. " seed boxes!")
+
+			local primaryPartCFrame = LocalPlayer.Character:GetPrimaryPartCFrame()
+
+			for _, v in pairs(t96) do
+				LocalPlayer.Character:PivotTo(v:GetPrimaryPartCFrame())
+				openbox(v)
+				openbox(v)
+				task.wait(0.1)
+			end
+
+			LocalPlayer.Character:PivotTo(primaryPartCFrame)
+		end
+
+		ZECwareInternal.Connections.AutoPlantBoxes = workspace:WaitForChild("Items").ChildAdded:Connect(function(R)
+			if not Toggles.AutoOpenSeedBox.Value then
+				return
+			end
+
+			if R.Name == "Seed Box" and R.ClassName == "Model" and R.PrimaryPart ~= nil then
+				local m = LocalPlayer.Character:GetPrimaryPartCFrame()
+
+				LocalPlayer.Character:PivotTo(R:GetPrimaryPartCFrame())
+				openbox(R)
+				openbox(R)
+				LocalPlayer.Character:PivotTo(m)
+			end
+		end)
+	elseif ZECwareInternal.Connections.AutoPlantBoxes then
+		pcall(function()
+			ZECwareInternal.Connections.AutoPlantBoxes:Disconnect()
+			ZECwareInternal.Connections.AutoPlantBoxes = nil
+		end)
+	end
+end)
+getMethod = function()
+	local Value = Options.BringMethodValue and Options.BringMethodValue.Value or "New"
+
+	if Value == "Ultra Fast" then
+		return "ULTRA"
+	end
+
+	if Value == "Fast" then
+		return "FAST"
+	end
+
+	return Value
 end
 
 do
@@ -7723,9 +8294,9 @@ do
 		Rounding = 2
 	})
 	v1055:AddButton("Open All Chests (no tp)", function()
-		for _, chest in pairs(voidwareInternal.Chests) do
-			if chest and chest:IsA("Model") and chest.PrimaryPart and not voidwareInternal.Functions.IsChestOpened(chest) then
-				voidwareInternal.Functions.OpenChest(chest, true)
+		for _, chest in pairs(ZECwareInternal.Chests) do
+			if chest and chest:IsA("Model") and chest.PrimaryPart and not ZECwareInternal.Functions.IsChestOpened(chest) then
+				ZECwareInternal.Functions.OpenChest(chest, true)
 				task.wait(0.1)
 			end
 		end
@@ -7753,19 +8324,19 @@ do
 							local Humanoid = Character and Character:FindFirstChild("Humanoid")
 
 							if not Humanoid or Humanoid.Health <= 0 then
-								voidwareInternal.Functions.Alert("Player died, disabling AutoChest", 3)
+								ZECwareInternal.Functions.Alert("Player died, disabling AutoChest", 3)
 								Toggles.AutoChestToggle:SetValue(false)
 
 								break
 							end
 
 							if Options.AutoChestMode.Value == "Simple" then
-								for _, chest in pairs(voidwareInternal.Chests) do
-									if not chest or not chest:IsA("Model") or not chest.PrimaryPart or voidwareInternal.Functions.IsChestOpened(chest) then
+								for _, chest in pairs(ZECwareInternal.Chests) do
+									if not chest or not chest:IsA("Model") or not chest.PrimaryPart or ZECwareInternal.Functions.IsChestOpened(chest) then
 										continue
 									end
 
-									voidwareInternal.Functions.LootChest_Simple(chest, primaryPartCFrame, tonumber(Options.AutoChestRadius.Value))
+									ZECwareInternal.Functions.LootChest_Simple(chest, primaryPartCFrame, tonumber(Options.AutoChestRadius.Value))
 									task.wait(Options.AutoChestDelay.Value)
 
 									if not Toggles.AutoChestToggle.Value then
@@ -7773,18 +8344,18 @@ do
 									end
 								end
 							elseif Options.AutoChestMode.Value == "Safe" then
-								for _, chest in pairs(voidwareInternal.Chests) do
+								for _, chest in pairs(ZECwareInternal.Chests) do
 									if chest and chest:IsA("Model") and chest.PrimaryPart then
-										if not voidwareInternal.Functions.IsChestOpened(chest) then
-											voidwareInternal.Functions.Alert("[Auto Chest]: Looting " .. tostring(chest), 1)
-											voidwareInternal.Functions.OpenChest(chest)
+										if not ZECwareInternal.Functions.IsChestOpened(chest) then
+											ZECwareInternal.Functions.Alert("[Auto Chest]: Looting " .. tostring(chest), 1)
+											ZECwareInternal.Functions.OpenChest(chest)
 											task.wait(0.1)
 										end
 									end
 								end
 
 								task.wait(1)
-								voidwareInternal.Functions.CollectItems(primaryPartCFrame, tonumber(Options.AutoChestRadius.Value))
+								ZECwareInternal.Functions.CollectItems(primaryPartCFrame, tonumber(Options.AutoChestRadius.Value))
 							end
 
 							task.wait(1)
@@ -7795,7 +8366,7 @@ do
 				end
 			end
 
-			voidwareInternal.Functions.Alert("Player not alive, cannot start AutoChest!", 3)
+			ZECwareInternal.Functions.Alert("Player not alive, cannot start AutoChest!", 3)
 			Toggles.AutoChestToggle:SetValue(false)
 
 			return
@@ -7815,7 +8386,7 @@ do
 			end
 		end
 	end)
-	voidwareInternal.Functions.SafePivot = function(p345, p346)
+	ZECwareInternal.Functions.SafePivot = function(p345, p346)
 		pcall(function()
 			if p345:IsA("Model") then
 				p345:PivotTo(p346)
@@ -7824,7 +8395,7 @@ do
 			end
 		end)
 	end
-	voidwareInternal.Functions.GetPosition = function(p347)
+	ZECwareInternal.Functions.GetPosition = function(p347)
 		if p347:IsA("Model") then
 			local ok, result = pcall(function()
 				return p347:GetPivot()
@@ -7845,7 +8416,7 @@ do
 
 		return nil
 	end
-	voidwareInternal.Functions.GetCFrame = function(p348)
+	ZECwareInternal.Functions.GetCFrame = function(p348)
 		if p348:IsA("Model") then
 			local ok, result = pcall(function()
 				return p348:GetPivot()
@@ -7866,8 +8437,8 @@ do
 
 		return nil
 	end
-	voidwareInternal.Functions.LootChest_Simple = function(p349, p350, p351)
-		voidwareInternal.Functions.Alert("[Auto Chest]: Looting " .. tostring(p349), 1)
+	ZECwareInternal.Functions.LootChest_Simple = function(p349, p350, p351)
+		ZECwareInternal.Functions.Alert("[Auto Chest]: Looting " .. tostring(p349), 1)
 
 		local LocalPlayer2 = game:GetService("Players").LocalPlayer
 		local HumanoidRootPart = LocalPlayer2.Character and LocalPlayer2.Character:FindFirstChild("HumanoidRootPart")
@@ -7882,7 +8453,7 @@ do
 
 		if p349.PrimaryPart then
 			HumanoidRootPart.CFrame = p349.PrimaryPart.CFrame + Vector3.new(0, 20, 0)
-			voidwareInternal.Functions.OpenChest(p349)
+			ZECwareInternal.Functions.OpenChest(p349)
 			task.wait(0.1)
 		end
 
@@ -7891,16 +8462,16 @@ do
 		if ItemDrop and ItemDrop:IsA("BasePart") then
 			for _, child in ipairs(workspace.Items:GetChildren()) do
 				if not child.Name:lower():find("chest") then
-					local v1078 = voidwareInternal.Functions.GetPosition(child)
+					local v1078 = ZECwareInternal.Functions.GetPosition(child)
 
 					if v1078 and (v1078 - ItemDrop.Position).Magnitude <= p351 then
 						pcall(function()
 							game:GetService("ReplicatedStorage").RemoteEvents.RequestStartDraggingItem:FireServer(child)
 						end)
 						task.wait(0.1)
-						voidwareInternal.Functions.SafePivot(child, p350)
+						ZECwareInternal.Functions.SafePivot(child, p350)
 						HumanoidRootPart.CFrame = CFrame_
-						voidwareInternal.Functions.StopDrag(child)
+						ZECwareInternal.Functions.StopDrag(child)
 					end
 				end
 			end
@@ -7908,7 +8479,7 @@ do
 
 		HumanoidRootPart.CFrame = CFrame_
 	end
-	voidwareInternal.Functions.CollectItems = function(p352, p353)
+	ZECwareInternal.Functions.CollectItems = function(p352, p353)
 		local LocalPlayer2 = game:GetService("Players").LocalPlayer
 		local HumanoidRootPart = LocalPlayer2.Character and LocalPlayer2.Character:FindFirstChild("HumanoidRootPart")
 
@@ -7923,7 +8494,7 @@ do
 
 		for _, child in ipairs(workspace.Items:GetChildren()) do
 			if not child.Name:lower():find("chest") and (child:IsA("Model") or child:IsA("BasePart")) then
-				local v1085 = voidwareInternal.Functions.GetPosition(child)
+				local v1085 = ZECwareInternal.Functions.GetPosition(child)
 
 				if v1085 then
 					local v1086
@@ -7947,7 +8518,7 @@ do
 					end
 
 					if v1086 and huge <= p353 then
-						local v1092 = voidwareInternal.Functions.GetCFrame(child)
+						local v1092 = ZECwareInternal.Functions.GetCFrame(child)
 
 						if v1092 then
 							HumanoidRootPart.CFrame = v1092 * CFrame.new(0, 3, 0)
@@ -7958,8 +8529,8 @@ do
 							task.wait(0.2)
 							HumanoidRootPart.CFrame = CFrame_ * CFrame.new(0, 3, 0)
 							task.spawn(function()
-								voidwareInternal.Functions.SafePivot(child, p352)
-								voidwareInternal.Functions.StopDrag(child)
+								ZECwareInternal.Functions.SafePivot(child, p352)
+								ZECwareInternal.Functions.StopDrag(child)
 							end)
 							task.wait(0.1)
 						end
@@ -7971,7 +8542,7 @@ do
 end
 
 do
-	voidwareInternal.Functions.CreateSliderInputMiddleware = function(p354, p355)
+	ZECwareInternal.Functions.CreateSliderInputMiddleware = function(p354, p355)
 		local metaName = p355.metaName
 		local name = p355.name
 		local default = p355.default
@@ -8002,7 +8573,7 @@ do
 			end,
 			__call = function(p362, p363)
 				if not tonumber(p363) then
-					voidwareInternal.Functions.Alert("Invalid value for " .. tostring(name))
+					ZECwareInternal.Functions.Alert("Invalid value for " .. tostring(name))
 					p362:SetValue(p362.Value)
 
 					return
@@ -8011,7 +8582,7 @@ do
 				local v1100 = tonumber(p363)
 
 				if p355.max ~= nil and tonumber(p355.max) ~= nil and p355.max < v1100 then
-					voidwareInternal.Functions.Alert("Its not recommended for the value to be over " .. tostring(p355.max) .. "!")
+					ZECwareInternal.Functions.Alert("Its not recommended for the value to be over " .. tostring(p355.max) .. "!")
 				end
 
 				for _, listener in pairs(p362.__listeners) do
@@ -8073,7 +8644,7 @@ do
 			t98 = {}
 		end
 	end
-	voidwareInternal.Temp.cleanVisualiser = cleanVisualiser
+	ZECwareInternal.Temp.cleanVisualiser = cleanVisualiser
 	movePart = function(p366, p367)
 		TweenService2:Create(p366, TweenInfo.new(0.35, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), {
 			CFrame = CFrame.new(p367),
@@ -8101,7 +8672,7 @@ do
 		cleanVisualiser()
 		n34 = 1
 
-		local v1113 = shared.ISE_ACTIVE and voidwareInternal.Functions.ISEFunction ~= nil
+		local v1113 = shared.ISE_ACTIVE and ZECwareInternal.Functions.ISEFunction ~= nil
 		local Value = Options.PlantMethod and Options.PlantMethod.Value or "Circle"
 		local alecCircle = workspace.Map:WaitForChild("Campground"):WaitForChild("alecCircle")
 
@@ -8245,7 +8816,7 @@ do
 			end
 		end
 	end)
-	voidwareInternal.Functions.CreateSliderInputMiddleware(v1103, {
+	ZECwareInternal.Functions.CreateSliderInputMiddleware(v1103, {
 		metaName = "PlantLimit",
 		name = "Plant/Build Limit",
 		default = 250,
@@ -8289,7 +8860,7 @@ do
 		end
 	end)
 	v1103:AddButton("Plant Saplings", function()
-		voidwareInternal.Functions.PlantSaplingsSpiral((Options.PlantMethod and Options.PlantMethod.Value or "Circle") == "One Place")
+		ZECwareInternal.Functions.PlantSaplingsSpiral((Options.PlantMethod and Options.PlantMethod.Value or "Circle") == "One Place")
 	end)
 
 	local function v1139()
@@ -8304,7 +8875,7 @@ do
 					table.insert(t100, child)
 
 					if v1141 <= #t100 then
-						voidwareInternal.Functions.Alert("Limit reached! Stopping the gathering of blueprints...")
+						ZECwareInternal.Functions.Alert("Limit reached! Stopping the gathering of blueprints...")
 
 						break
 					end
@@ -8317,7 +8888,7 @@ do
 		local alecCircle = workspace.Map:WaitForChild("Campground"):WaitForChild("alecCircle")
 
 		if not alecCircle then
-			voidwareInternal.Functions.Alert("AlecCircle not found!", 5)
+			ZECwareInternal.Functions.Alert("AlecCircle not found!", 5)
 
 			return
 		end
@@ -8325,7 +8896,7 @@ do
 		local v1146 = getModelCenter(alecCircle)
 
 		if not v1146 then
-			voidwareInternal.Functions.Alert("AlecCircle has no parts to determine center!", 5)
+			ZECwareInternal.Functions.Alert("AlecCircle has no parts to determine center!", 5)
 
 			return
 		end
@@ -8335,7 +8906,7 @@ do
 		v1147 = v1147 or 80
 
 		if v1147 > 80 then
-			voidwareInternal.Functions.Alert("Set initial radius to 80 (Max)", 3)
+			ZECwareInternal.Functions.Alert("Set initial radius to 80 (Max)", 3)
 			v1147 = 80
 		end
 
@@ -8364,13 +8935,13 @@ do
 
 		local u1151 = ensureWallBlueprint()
 
-		voidwareInternal.Functions.Alert("Placing " .. tostring(#u1151) .. " blueprints in square...")
+		ZECwareInternal.Functions.Alert("Placing " .. tostring(#u1151) .. " blueprints in square...")
 		task.spawn(function()
 			local v1152 = v1147
 
 			while v1152 <= v1148 and not lib.Unloaded do
 				if #u1151 == 0 then
-					voidwareInternal.Functions.Alert("No Log Wall Blueprints available!", 5)
+					ZECwareInternal.Functions.Alert("No Log Wall Blueprints available!", 5)
 
 					break
 				end
@@ -8398,7 +8969,7 @@ do
 							u1151 = ensureWallBlueprint()
 
 							if #u1151 == 0 then
-								voidwareInternal.Functions.Alert("No more Log Wall Blueprints available!", 5)
+								ZECwareInternal.Functions.Alert("No more Log Wall Blueprints available!", 5)
 
 								break
 							end
@@ -8422,7 +8993,7 @@ do
 							u1151 = ensureWallBlueprint()
 
 							if #u1151 == 0 then
-								voidwareInternal.Functions.Alert("No more Log Wall Blueprints available!", 5)
+								ZECwareInternal.Functions.Alert("No more Log Wall Blueprints available!", 5)
 
 								break
 							end
@@ -8446,7 +9017,7 @@ do
 							u1151 = ensureWallBlueprint()
 
 							if #u1151 == 0 then
-								voidwareInternal.Functions.Alert("No more Log Wall Blueprints available!", 5)
+								ZECwareInternal.Functions.Alert("No more Log Wall Blueprints available!", 5)
 
 								break
 							end
@@ -8470,7 +9041,7 @@ do
 							u1151 = ensureWallBlueprint()
 
 							if #u1151 == 0 then
-								voidwareInternal.Functions.Alert("No more Log Wall Blueprints available!", 5)
+								ZECwareInternal.Functions.Alert("No more Log Wall Blueprints available!", 5)
 
 								break
 							end
@@ -8483,7 +9054,7 @@ do
 			end
 
 			if v1148 < v1152 then
-				voidwareInternal.Functions.Alert("Reached maximum radius for placing walls!", 5)
+				ZECwareInternal.Functions.Alert("Reached maximum radius for placing walls!", 5)
 			end
 		end)
 	end
@@ -8505,7 +9076,7 @@ do
 					table.insert(t102, child)
 
 					if v1181 <= #t102 then
-						voidwareInternal.Functions.Alert("Limit reached! Stopping the gathering of blueprints...")
+						ZECwareInternal.Functions.Alert("Limit reached! Stopping the gathering of blueprints...")
 
 						break
 					end
@@ -8518,7 +9089,7 @@ do
 		local alecCircle = workspace.Map:WaitForChild("Campground"):WaitForChild("alecCircle")
 
 		if not alecCircle then
-			voidwareInternal.Functions.Alert("AlecCircle not found!", 5)
+			ZECwareInternal.Functions.Alert("AlecCircle not found!", 5)
 
 			return
 		end
@@ -8526,7 +9097,7 @@ do
 		local v1186 = getModelCenter(alecCircle)
 
 		if not v1186 then
-			voidwareInternal.Functions.Alert("AlecCircle has no parts to determine center!", 5)
+			ZECwareInternal.Functions.Alert("AlecCircle has no parts to determine center!", 5)
 
 			return
 		end
@@ -8536,7 +9107,7 @@ do
 		Value = Value and tonumber(Options.InitialRadius.Value) or 80
 
 		if Value > 80 then
-			voidwareInternal.Functions.Alert("Set initial radius to 80 (Max)", 3)
+			ZECwareInternal.Functions.Alert("Set initial radius to 80 (Max)", 3)
 			Value = 80
 		end
 
@@ -8565,13 +9136,13 @@ do
 
 		local u1191 = ensureWallBlueprint()
 
-		voidwareInternal.Functions.Alert("Placing " .. tostring(#u1191) .. " blueprints...")
+		ZECwareInternal.Functions.Alert("Placing " .. tostring(#u1191) .. " blueprints...")
 		task.spawn(function()
 			local v1192 = Value
 
 			while v1192 <= v1188 and not lib.Unloaded do
 				if #u1191 == 0 then
-					voidwareInternal.Functions.Alert("No Log Wall Blueprints available!", 5)
+					ZECwareInternal.Functions.Alert("No Log Wall Blueprints available!", 5)
 
 					break
 				end
@@ -8599,14 +9170,14 @@ do
 								u1191 = ensureWallBlueprint()
 
 								if #u1191 == 0 then
-									voidwareInternal.Functions.Alert("No more Log Wall Blueprints available!", 5)
+									ZECwareInternal.Functions.Alert("No more Log Wall Blueprints available!", 5)
 
 									break
 								end
 							end
 						end
 					else
-						voidwareInternal.Functions.Alert(string.format("Invalid ground at (%.1f, %.1f, %.1f)", v1197, v1186.Y + (Options.PlantHeight and Options.PlantHeight.Value and tonumber(Options.PlantHeight.Value) or 0), v1198), 3)
+						ZECwareInternal.Functions.Alert(string.format("Invalid ground at (%.1f, %.1f, %.1f)", v1197, v1186.Y + (Options.PlantHeight and Options.PlantHeight.Value and tonumber(Options.PlantHeight.Value) or 0), v1198), 3)
 					end
 				end
 
@@ -8615,7 +9186,7 @@ do
 			end
 
 			if v1188 < v1192 then
-				voidwareInternal.Functions.Alert("Reached maximum radius for placing walls!", 5)
+				ZECwareInternal.Functions.Alert("Reached maximum radius for placing walls!", 5)
 			end
 		end)
 	end
@@ -8655,15 +9226,15 @@ v1203:AddDropdown("BringSettingsLocation", {
 	},
 	Default = "Player"
 })
-voidwareInternal.Functions.CreateBringSettingsDropdown = function()
+ZECwareInternal.Functions.CreateBringSettingsDropdown = function()
 end
-voidwareInternal.Functions.CreateSliderInputMiddleware(v1203, {
+ZECwareInternal.Functions.CreateSliderInputMiddleware(v1203, {
 	metaName = "MaxPerItem",
 	name = "Max Per Item",
 	default = 100,
 	max = 500
 })
-voidwareInternal.Functions.CreateSliderInputMiddleware(v1203, {
+ZECwareInternal.Functions.CreateSliderInputMiddleware(v1203, {
 	metaName = "BringCooldown",
 	name = "Bring Cooldown",
 	default = 1,
@@ -8674,16 +9245,16 @@ v1203:AddToggle("NoBringLimit", {
 	Default = false
 }):OnChanged(function(p376)
 	if p376 then
-		voidwareInternal.Functions.Alert("Warning this might result into lag spikes/fps drops!", 3)
+		ZECwareInternal.Functions.Alert("Warning this might result into lag spikes/fps drops!", 3)
 	end
 end)
-voidwareInternal.Functions.CreateSliderInputMiddleware(v1203, {
+ZECwareInternal.Functions.CreateSliderInputMiddleware(v1203, {
 	metaName = "BringHeight",
 	name = "Bring Height",
 	default = 20,
 	max = 100
 })
-voidwareInternal.Functions.GetNetworkStatus = function(p377)
+ZECwareInternal.Functions.GetNetworkStatus = function(p377)
 	local ok, result = pcall(function()
 		if p377.PrimaryPart then
 			return isnetworkowner(p377.PrimaryPart)
@@ -8695,7 +9266,7 @@ voidwareInternal.Functions.GetNetworkStatus = function(p377)
 
 	return v1206
 end
-voidwareInternal.Functions.RequestDrag = function(p378)
+ZECwareInternal.Functions.RequestDrag = function(p378)
 	game:GetService("ReplicatedStorage"):WaitForChild("RemoteEvents"):WaitForChild("RequestStartDraggingItem"):FireServer(p378)
 
 	local ok, result = pcall(function()
@@ -8723,7 +9294,7 @@ voidwareInternal.Functions.RequestDrag = function(p378)
 
 	return true
 end
-voidwareInternal.Functions.StopDrag = function(p379)
+ZECwareInternal.Functions.StopDrag = function(p379)
 	if Toggles.DontStopDrag ~= nil and Toggles.DontStopDrag.Value then
 		return
 	end
@@ -8732,7 +9303,7 @@ voidwareInternal.Functions.StopDrag = function(p379)
 end
 
 do
-	voidwareInternal.Functions.GetBringLocation = function()
+	ZECwareInternal.Functions.GetBringLocation = function()
 		local Value = Options.BringSettingsLocation and Options.BringSettingsLocation.Value
 
 		Value = Value or "Player"
@@ -8753,7 +9324,7 @@ do
 			return v1211
 		end
 
-		voidwareInternal.Functions.Alert("Critical error in finding a location to bring the items â��")
+		ZECwareInternal.Functions.Alert("Critical error in finding a location to bring the items â��")
 	end
 end
 
@@ -8765,7 +9336,7 @@ end
 
 local u1212
 
-voidwareInternal.Functions.CreateStopButton = function(p381)
+ZECwareInternal.Functions.CreateStopButton = function(p381)
 	if u1212 then
 		pcall(function()
 			u1212:Clean()
@@ -8861,7 +9432,7 @@ voidwareInternal.Functions.CreateStopButton = function(p381)
 				end
 			end
 		end)
-		voidwareInternal.Functions.Alert("Process stopped by Stop button!", 3)
+		ZECwareInternal.Functions.Alert("Process stopped by Stop button!", 3)
 	end))
 	v1214:Add(UserInputService.InputBegan:Connect(function(input, gameProcessed)
 		if not (gameProcessed or input.KeyCode ~= Enum.KeyCode.P) then
@@ -8878,7 +9449,7 @@ voidwareInternal.Functions.CreateStopButton = function(p381)
 					end
 				end
 			end)
-			voidwareInternal.Functions.Alert("Process stopped by keybind (P)!", 3)
+			ZECwareInternal.Functions.Alert("Process stopped by keybind (P)!", 3)
 		end
 	end))
 	v1214:Add(function()
@@ -8896,7 +9467,7 @@ local RunService2 = game:GetService("RunService")
 local ReplicatedStorage2 = game:GetService("ReplicatedStorage")
 local RemoteEvents = ReplicatedStorage2:WaitForChild("RemoteEvents")
 
-voidwareInternal.Functions.BringItems = function(p382, p383, p384, p385, p386, p387)
+ZECwareInternal.Functions.BringItems = function(p382, p383, p384, p385, p386, p387)
 	if cleanup_ then
 		cleanup_()
 	end
@@ -8910,10 +9481,10 @@ voidwareInternal.Functions.BringItems = function(p382, p383, p384, p385, p386, p
 	end
 
 	local v1238 = tonumber(Options.BringCooldown and Options.BringCooldown.Value or 1) / 10
-	local v1239 = p387 or voidwareInternal.Functions.GetBringLocation()
+	local v1239 = p387 or ZECwareInternal.Functions.GetBringLocation()
 
 	if not v1239 then
-		voidwareInternal.Functions.Alert("Critical error in finding a location to bring the items!", 5)
+		ZECwareInternal.Functions.Alert("Critical error in finding a location to bring the items!", 5)
 
 		local function v1240()
 		end
@@ -8926,7 +9497,7 @@ voidwareInternal.Functions.BringItems = function(p382, p383, p384, p385, p386, p
 
 	if p385 and LocalPlayer2.Character then
 		if LocalPlayer2.Character:FindFirstChildOfClass("Humanoid") and LocalPlayer2.Character.Humanoid.Health == 0 then
-			voidwareInternal.Functions.Alert("Cannot bring fuel items while dead!", 5)
+			ZECwareInternal.Functions.Alert("Cannot bring fuel items while dead!", 5)
 
 			local function v1243()
 			end
@@ -8938,10 +9509,10 @@ voidwareInternal.Functions.BringItems = function(p382, p383, p384, p385, p386, p
 	local t105 = {}
 
 	for _, v in pairs(p383) do
-		if voidwareInternal[v] then
+		if ZECwareInternal[v] then
 			t105[v] = t105[v] or 0
 
-			for _, v3 in pairs(voidwareInternal[v]) do
+			for _, v3 in pairs(ZECwareInternal[v]) do
 				if v1237 <= t105[v] then
 					break
 				end
@@ -8960,7 +9531,7 @@ voidwareInternal.Functions.BringItems = function(p382, p383, p384, p385, p386, p
 
 	if #t104 == 0 then
 		if not p386 then
-			voidwareInternal.Functions.Alert("No items found to bring! Try exploring the map and try again :D", 5)
+			ZECwareInternal.Functions.Alert("No items found to bring! Try exploring the map and try again :D", 5)
 		end
 
 		local function v1249()
@@ -9002,7 +9573,7 @@ voidwareInternal.Functions.BringItems = function(p382, p383, p384, p385, p386, p
 	local cFrame = LocalPlayer2.Character and LocalPlayer2.Character:GetPrimaryPartCFrame() + Vector3.new(0, 10, 0)
 	local v1260 = t10.new()
 	local u1261 = true
-	local v1262 = voidwareInternal.Functions.CreateStopButton(function(p392)
+	local v1262 = ZECwareInternal.Functions.CreateStopButton(function(p392)
 		u1261 = false
 
 		if p392 and p386 and type(p386) == "function" then
@@ -9040,7 +9611,7 @@ voidwareInternal.Functions.BringItems = function(p382, p383, p384, p385, p386, p
 			workspace.CurrentCamera.CFrame = workspace.CurrentCamera.CFrame + (s * vector3 * R)
 		end))
 		UserInputService2.MouseBehavior = Enum.MouseBehavior.LockCurrentPosition
-		voidwareInternal.Functions.Alert("Freecam enabled for item bringing", 3)
+		ZECwareInternal.Functions.Alert("Freecam enabled for item bringing", 3)
 	end
 	DisableFreecam = function()
 		if not u1254 then
@@ -9056,7 +9627,7 @@ voidwareInternal.Functions.BringItems = function(p382, p383, p384, p385, p386, p
 		workspace.CurrentCamera.CameraType = Enum.CameraType.Custom
 		workspace.CurrentCamera.CameraSubject = LocalPlayer2.Character and LocalPlayer2.Character:FindFirstChild("Humanoid") or workspace.CurrentCamera.CameraSubject
 		UserInputService2.MouseBehavior = Enum.MouseBehavior.Default
-		voidwareInternal.Functions.Alert("Freecam disabled", 3)
+		ZECwareInternal.Functions.Alert("Freecam disabled", 3)
 	end
 
 	local Character = LocalPlayer2.Character
@@ -9070,7 +9641,7 @@ voidwareInternal.Functions.BringItems = function(p382, p383, p384, p385, p386, p
 			end
 
 			if v1242 ~= "ULTRA" and (not HumanoidRootPart2 or not Humanoid) then
-				voidwareInternal.Functions.Alert("Player character or humanoid not found!", 3)
+				ZECwareInternal.Functions.Alert("Player character or humanoid not found!", 3)
 
 				continue
 			end
@@ -9153,14 +9724,14 @@ voidwareInternal.Functions.BringItems = function(p382, p383, p384, p385, p386, p
 					Humanoid.PlatformStand = false
 				end
 
-				pcall(voidwareInternal.Functions.StopDrag, v)
+				pcall(ZECwareInternal.Functions.StopDrag, v)
 			else
-				voidwareInternal.Functions.Alert("Failed to drag " .. v.Name, 3)
+				ZECwareInternal.Functions.Alert("Failed to drag " .. v.Name, 3)
 				Humanoid.PlatformStand = false
 			end
 		end
 	end
-	voidwareInternal.Functions.Alert("Bringing " .. #t104 .. " items to " .. tostring(Options.BringSettingsLocation.Value) .. "!", 5)
+	ZECwareInternal.Functions.Alert("Bringing " .. #t104 .. " items to " .. tostring(Options.BringSettingsLocation.Value) .. "!", 5)
 
 	if v1242 ~= "ULTRA" then
 		EnableFreecam()
@@ -9226,7 +9797,7 @@ voidwareInternal.Functions.BringItems = function(p382, p383, p384, p385, p386, p
 		cleanup_ = nil
 
 		if not p386 then
-			voidwareInternal.Functions.Alert("Bring Items process stopped!", 3)
+			ZECwareInternal.Functions.Alert("Bring Items process stopped!", 3)
 		end
 	end
 	cleanup_ = cleanup
@@ -9234,11 +9805,44 @@ voidwareInternal.Functions.BringItems = function(p382, p383, p384, p385, p386, p
 	return cleanup
 end
 
+local v1291 = t8.Main:AddLeftGroupbox("Bring Cultists", "person-standing")
+
+ZECwareInternal.Functions.CreateCustomDropdown(v1291, "BringCultistDropdown", {
+	Text = "Cultist Choice",
+	Values = t23,
+	Multi = true,
+	Default = "ALL_OPTIONS"
+})
+v1291:AddButton("Bring Cultists", function()
+	ZECwareInternal.Functions.BringItems("Cultists", Options.BringCultistDropdown.Value)
+end)
+
+local v1292 = t8.Main:AddLeftGroupbox("Bring Meteor Items", "asterisk")
+
+ZECwareInternal.Functions.CreateCustomDropdown(v1292, "MeteorItemsDropdown", {
+	Text = "Items Choice",
+	Values = {
+		"Raw Obsidiron Ore",
+		"Gold Shard",
+		"Meteor Shard",
+		"Scalding Obsidiron Ingot"
+	},
+	Multi = true,
+	Default = {
+		"Raw Obsidiron Ore",
+		"Meteor Shard",
+		"Scalding Obsidiron Ingot"
+	}
+})
+v1292:AddButton("Bring Meteor Items", function()
+	ZECwareInternal.Functions.BringItems("MeteorItems", Options.MeteorItemsDropdown.Value)
+end)
+
 do
 	local v1293 = t8.Main:AddLeftGroupbox("Bring Fuel [BETA]", "flame")
 
-	voidwareInternal.Functions.CreateBringSettingsDropdown(v1293)
-	voidwareInternal.Functions.CreateCustomDropdown(v1293, "BringFuelDropdown", {
+	ZECwareInternal.Functions.CreateBringSettingsDropdown(v1293)
+	ZECwareInternal.Functions.CreateCustomDropdown(v1293, "BringFuelDropdown", {
 		Text = "Fuel",
 		Values = t15,
 		Multi = true,
@@ -9252,17 +9856,17 @@ do
 		}
 	})
 	v1293:AddButton("Bring Fuel [BETA]", function()
-		voidwareInternal.Functions.BringItems("Fuel", Options.BringFuelDropdown.Value, nil, true)
+		ZECwareInternal.Functions.BringItems("Fuel", Options.BringFuelDropdown.Value, nil, true)
 	end)
 	v1293:AddButton("Bring Logs [BETA]", function()
-		voidwareInternal.Functions.BringItems("Fuel", { "Log" }, true)
+		ZECwareInternal.Functions.BringItems("Fuel", { "Log" }, true)
 	end)
 end
 
 do
 	local v1294 = t8.Main:AddLeftGroupbox("Bring Food", "carrot")
 
-	voidwareInternal.Functions.CreateBringSettingsDropdown(v1294)
+	ZECwareInternal.Functions.CreateBringSettingsDropdown(v1294)
 
 	local v1295 = t16
 
@@ -9270,7 +9874,7 @@ do
 		table.remove(v1295, table.find(v1295, "MedKit"))
 		table.remove(v1295, table.find(v1295, "Bandage"))
 	end)
-	voidwareInternal.Functions.CreateCustomDropdown(v1294, "BringFoodDropdown", {
+	ZECwareInternal.Functions.CreateCustomDropdown(v1294, "BringFoodDropdown", {
 		Text = "Food",
 		Values = v1295,
 		Multi = true,
@@ -9281,15 +9885,15 @@ do
 		}
 	})
 	v1294:AddButton("Bring Food", function()
-		voidwareInternal.Functions.BringItems("Food", Options.BringFoodDropdown.Value)
+		ZECwareInternal.Functions.BringItems("Food", Options.BringFoodDropdown.Value)
 	end)
 end
 
 do
 	local v1296 = t8.Main:AddLeftGroupbox("Bring Healing", "cross")
 
-	voidwareInternal.Functions.CreateBringSettingsDropdown(v1296)
-	voidwareInternal.Functions.CreateCustomDropdown(v1296, "BringHealingDropdown", {
+	ZECwareInternal.Functions.CreateBringSettingsDropdown(v1296)
+	ZECwareInternal.Functions.CreateCustomDropdown(v1296, "BringHealingDropdown", {
 		Text = "Healing",
 		Values = {
 			"MedKit",
@@ -9299,14 +9903,27 @@ do
 		Default = {}
 	})
 	v1296:AddButton("Bring Healing", function()
-		voidwareInternal.Functions.BringItems("Healing", Options.BringHealingDropdown.Value)
+		ZECwareInternal.Functions.BringItems("Healing", Options.BringHealingDropdown.Value)
 	end)
 end
 
+local v1297 = t8.Main:AddLeftGroupbox("Bring Gears", "cog")
+
+ZECwareInternal.Functions.CreateBringSettingsDropdown(v1297)
+ZECwareInternal.Functions.CreateCustomDropdown(v1297, "BringGearsDropdown", {
+	Text = "Gears",
+	Values = t14,
+	Multi = true,
+	Default = t14
+})
+v1297:AddButton("Bring Gears", function()
+	ZECwareInternal.Functions.BringItems("Gears", Options.BringGearsDropdown.Value)
+end)
+
 local v1298 = t8.Main:AddLeftGroupbox("Bring Guns & Armor", "biceps-flexed")
 
-voidwareInternal.Functions.CreateBringSettingsDropdown(v1298)
-voidwareInternal.Functions.CreateCustomDropdown(v1298, "BringGunsArmorDropdown", {
+ZECwareInternal.Functions.CreateBringSettingsDropdown(v1298)
+ZECwareInternal.Functions.CreateCustomDropdown(v1298, "BringGunsArmorDropdown", {
 	Text = "Guns & Armor",
 	Values = t17,
 	Multi = true,
@@ -9325,7 +9942,23 @@ voidwareInternal.Functions.CreateCustomDropdown(v1298, "BringGunsArmorDropdown",
 	}
 })
 v1298:AddButton("Bring Guns & Armor", function()
-	voidwareInternal.Functions.BringItems("Guns & Armor", Options.BringGunsArmorDropdown.Value)
+	ZECwareInternal.Functions.BringItems("Guns & Armor", Options.BringGunsArmorDropdown.Value)
+end)
+
+local v1299 = t8.Main:AddLeftGroupbox("Bring Others", "circle-question-mark")
+
+ZECwareInternal.Functions.CreateBringSettingsDropdown(v1299)
+ZECwareInternal.Functions.CreateCustomDropdown(v1299, "BringOthersDropdown", {
+	Text = "Others",
+	Values = t18,
+	Multi = true,
+	Default = {
+		"Diamond",
+		"Gem of the Forest Fragment"
+	}
+})
+v1299:AddButton("Bring Others", function()
+	ZECwareInternal.Functions.BringItems("Others", Options.BringOthersDropdown.Value)
 end)
 
 do
@@ -9333,12 +9966,12 @@ do
 
 	v1300:AddButton("Become Invincible", function()
 		if not u678 then
-			voidwareInternal.Functions.Alert(s1, 3)
+			ZECwareInternal.Functions.Alert(s1, 3)
 
 			return
 		end
 
-		voidwareInternal.Functions.Alert("You are now invincible 🔥", 3)
+		ZECwareInternal.Functions.Alert("You are now invincible 🔥", 3)
 
 		local ClientTriggerNPCAttack = game:GetService("ReplicatedStorage"):WaitForChild("RemoteEvents"):FindFirstChild("ClientTriggerNPCAttack")
 
@@ -9365,7 +9998,7 @@ do
 	})
 	Toggles.EntityGodmode:OnChanged(function(p394)
 		if p394 then
-			voidwareInternal.Functions.Alert("Its recommended for the hip height to be at least 25", 2)
+			ZECwareInternal.Functions.Alert("Its recommended for the hip height to be at least 25", 2)
 			lib:GiveSignal(LocalPlayer.Character:FindFirstChildOfClass("Humanoid"):GetPropertyChangedSignal("HipHeight"):Connect(function()
 				if not Toggles.EntityGodmode or not Toggles.EntityGodmode.Value then
 					return
@@ -9449,7 +10082,7 @@ do
 					MeshPart = nil
 				end
 
-				voidwareInternal.Functions.Alert("There was an error creating the circle. Disabling...", 2)
+				ZECwareInternal.Functions.Alert("There was an error creating the circle. Disabling...", 2)
 			end)
 		end
 
@@ -9550,7 +10183,7 @@ do
 		end
 	}
 
-	voidwareInternal.Other = voidwareInternal.Other or {}
+	ZECwareInternal.Other = ZECwareInternal.Other or {}
 	lib:GiveSignal(RunService2.Heartbeat:Connect(function()
 		if Toggles.RangeCircleToggle and Toggles.RangeCircleToggle.Value and MeshPart ~= nil then
 			t108:update()
@@ -9598,21 +10231,21 @@ do
 	})
 	Toggles.OreAuraToggle:OnChanged(function(p404)
 		if p404 then
-			voidwareInternal.Functions.Alert("Ore Aura Enabled! Make sure to equip a tool", 3)
+			ZECwareInternal.Functions.Alert("Ore Aura Enabled! Make sure to equip a tool", 3)
 
 			local Landmarks = workspace:WaitForChild("Map"):WaitForChild("Landmarks")
 
 			for _, v in Landmarks:GetChildren() do
 				(function(R)
 					if string.find(string.lower(tostring(R)), "crater") then
-						if R.ClassName == "Model" and R.PrimaryPart ~= nil and R:FindFirstChild("OreNodes") and not table.find(voidwareInternal.Craters, R) then
-							table.insert(voidwareInternal.Craters, R)
+						if R.ClassName == "Model" and R.PrimaryPart ~= nil and R:FindFirstChild("OreNodes") and not table.find(ZECwareInternal.Craters, R) then
+							table.insert(ZECwareInternal.Craters, R)
 						end
 					end
 				end)(v)
 			end
 		else
-			voidwareInternal.Functions.Alert("Ore Aura Disabled", 3)
+			ZECwareInternal.Functions.Alert("Ore Aura Disabled", 3)
 		end
 	end)
 
@@ -9666,17 +10299,17 @@ do
 	})
 	Toggles.AutoPlantSaplingsToggle:OnChanged(function(p405)
 		if p405 then
-			voidwareInternal.Temp.SaplingsConnection = workspace.Items.ChildAdded:Connect(function(R)
+			ZECwareInternal.Temp.SaplingsConnection = workspace.Items.ChildAdded:Connect(function(R)
 				if R.Name == "Sapling" and R.ClassName == "Model" and R.PrimaryPart ~= nil then
-					voidwareInternal.Functions.PlantSapling(R)
+					ZECwareInternal.Functions.PlantSapling(R)
 				end
 			end)
-			voidwareInternal.Functions.PlantSaplingsSpiral()
-		elseif voidwareInternal.Temp.SaplingsConnection then
+			ZECwareInternal.Functions.PlantSaplingsSpiral()
+		elseif ZECwareInternal.Temp.SaplingsConnection then
 			pcall(function()
-				voidwareInternal.Temp.SaplingsConnection:Disconnect()
+				ZECwareInternal.Temp.SaplingsConnection:Disconnect()
 			end)
-			voidwareInternal.Temp.SaplingsConnection = nil
+			ZECwareInternal.Temp.SaplingsConnection = nil
 		end
 	end)
 end
@@ -9704,7 +10337,7 @@ do
 
 				if not ok then
 					if not p415 then
-						voidwareInternal.Functions.Alert("Your executor doesn't support this function :c")
+						ZECwareInternal.Functions.Alert("Your executor doesn't support this function :c")
 						Toggles[p410]:SetValue(false)
 
 						return
@@ -9743,7 +10376,7 @@ do
 				local ok3, result2 = pcall(modifyconstant, p411(result), p413, p412)
 
 				if not ok3 then
-					voidwareInternal.Functions.Alert("Your executor doesn't support this function :c")
+					ZECwareInternal.Functions.Alert("Your executor doesn't support this function :c")
 					warn("[" .. tostring(p410) .. "]: " .. tostring(result2))
 					Toggles[p410]:SetValue(false)
 
@@ -9777,14 +10410,14 @@ do
 	end
 end
 
-voidwareInternal.Functions.SetBringLocationToPlayer = function()
+ZECwareInternal.Functions.SetBringLocationToPlayer = function()
 	pcall(function()
 		if Options.BringSettingsLocation and Options.BringSettingsLocation.Value ~= "Player" then
 			Options.BringSettingsLocation:SetValue("Player")
 		end
 	end)
 end
-voidwareInternal.Functions.EquipClass = function(p417, p418, p419)
+ZECwareInternal.Functions.EquipClass = function(p417, p418, p419)
 	if not p417 then
 		return
 	end
@@ -9795,7 +10428,7 @@ voidwareInternal.Functions.EquipClass = function(p417, p418, p419)
 	LocalPlayer:SetAttribute("ClassLevel", v1332)
 
 	if p419 then
-		voidwareInternal.Functions.Alert("Successfully equipped " .. tostring(p417) .. " class ✅ ", 2)
+		ZECwareInternal.Functions.Alert("Successfully equipped " .. tostring(p417) .. " class ✅ ", 2)
 	end
 end
 
@@ -9803,7 +10436,7 @@ local function v1333()
 	return HttpService:GenerateGUID(false):gsub("%W", ""):sub(1, 3):upper()
 end
 
-voidwareInternal.Functions.ToggleFlowersCreatorWindow = function()
+ZECwareInternal.Functions.ToggleFlowersCreatorWindow = function()
 	local TweenService2 = game:GetService("TweenService")
 	local LocalPlayer2 = game:GetService("Players").LocalPlayer
 	local t110 = {
@@ -10223,7 +10856,7 @@ voidwareInternal.Functions.ToggleFlowersCreatorWindow = function()
 		task.delay(1, v1376)
 	end)
 end
-voidwareInternal.Functions.SetupStatusLabel = function(p436, p437)
+ZECwareInternal.Functions.SetupStatusLabel = function(p436, p437)
 	local v1422 = p436:AddLabel(p437.title)
 	local default = p437.default
 
@@ -10257,23 +10890,23 @@ voidwareInternal.Functions.SetupStatusLabel = function(p436, p437)
 		status = default
 	}
 end
-voidwareInternal.Functions.TeleportToPlace = function(p440, p441)
+ZECwareInternal.Functions.TeleportToPlace = function(p440, p441)
 	local v1428 = tostring(p440)
 	local v1429 = p441 or 5
 	local v1430 = workspace.Map.Landmarks:FindFirstChild(v1428)
 
 	if not v1430 then
-		voidwareInternal.Functions.Alert(tostring(v1428) .. " structure hasn't spawned on the map yet! Try exploring the map :D", 3)
+		ZECwareInternal.Functions.Alert(tostring(v1428) .. " structure hasn't spawned on the map yet! Try exploring the map :D", 3)
 
 		return
 	end
 
 	LocalPlayer.Character:PivotTo(v1430:GetPrimaryPartCFrame() + Vector3.new(0, v1429, 0))
-	voidwareInternal.Functions.Alert("Successfully teleported to " .. tostring(v1428) .. "!", 3)
+	ZECwareInternal.Functions.Alert("Successfully teleported to " .. tostring(v1428) .. "!", 3)
 end
 
 do
-	voidwareInternal.Functions.DisableJungleTraps = function(p442, p443)
+	ZECwareInternal.Functions.DisableJungleTraps = function(p442, p443)
 		local n40 = 0
 
 		for _, v in p442, nil, nil do
@@ -10292,20 +10925,20 @@ do
 					end)
 					n40 += 1
 					pcall(function()
-						voidwareInternal.Functions.Alert("Disabled " .. tostring(p443) .. " -> " .. tostring(v.Parent.Parent.Parent.Name), 3)
+						ZECwareInternal.Functions.Alert("Disabled " .. tostring(p443) .. " -> " .. tostring(v.Parent.Parent.Parent.Name), 3)
 					end)
 				end
 			end)
 		end
 
 		if n40 == 0 then
-			voidwareInternal.Functions.Alert("All " .. tostring(p443) .. "s have already been disabled :D", 3)
+			ZECwareInternal.Functions.Alert("All " .. tostring(p443) .. "s have already been disabled :D", 3)
 		end
 	end
 end
 
 do
-	voidwareInternal.Functions.DisableJungleArrowTraps = function(p444)
+	ZECwareInternal.Functions.DisableJungleArrowTraps = function(p444)
 		id = "Arrow Trap"
 
 		local n41 = 0
@@ -10332,7 +10965,7 @@ do
 					end)
 					n41 += 1
 					pcall(function()
-						voidwareInternal.Functions.Alert("Disabled " .. tostring(id) .. " -> " .. tostring(v.Parent.Parent.Parent.Parent.Parent.Name), 3)
+						ZECwareInternal.Functions.Alert("Disabled " .. tostring(id) .. " -> " .. tostring(v.Parent.Parent.Parent.Parent.Parent.Name), 3)
 					end)
 				end
 			end)
@@ -10343,7 +10976,7 @@ do
 		end)
 
 		if n41 == 0 then
-			voidwareInternal.Functions.Alert("All " .. tostring(id) .. "s have already been disabled :D", 3)
+			ZECwareInternal.Functions.Alert("All " .. tostring(id) .. "s have already been disabled :D", 3)
 		end
 	end
 end
@@ -10375,7 +11008,7 @@ do
 	local RunService3 = game:GetService("RunService")
 
 	local function v1447(...)
-		if shared.VoidDev then
+		if shared.ZECDev then
 			print("[AutoHalloween]:", ...)
 		end
 	end
@@ -10506,11 +11139,11 @@ do
 			return LocalPlayer:WaitForChild("Inventory"):FindFirstChild("Happy's Scythe")
 		end,
 		FinishTorsoFree = function()
-			voidwareInternal.Functions.BringItems("Pumpkins", { "Pumpkin" }, nil, nil, nil, game.workspace.Map.Landmarks.HappyHalloweenPlot5.Functional.Cart:GetPrimaryPartCFrame() + Vector3.new(0, 5, 0))
+			ZECwareInternal.Functions.BringItems("Pumpkins", { "Pumpkin" }, nil, nil, nil, game.workspace.Map.Landmarks.HappyHalloweenPlot5.Functional.Cart:GetPrimaryPartCFrame() + Vector3.new(0, 5, 0))
 		end
 	}
 
-	voidwareInternal.Functions.ResolveHalloweenScythe = t120.ResolveScythe
+	ZECwareInternal.Functions.ResolveHalloweenScythe = t120.ResolveScythe
 	t120.InitEvent = function()
 		if t120.ResolveScythe() then
 			return true
@@ -10936,7 +11569,7 @@ do
 		local v1529 = v1519()
 		local v1530 = v1518()
 		local v1531 = u1511
-		local v1532 = "\n" .. string.format("    ║  %s  🎃 AUTO FINISH HAPPY | SOL %s  ║\n", v1529, v1529)
+		local v1532 = "\n" .. string.format("    ║  %s  🎃 AUTO FINISH HAPPY | ZECware %s  ║\n", v1529, v1529)
 		local v1533 = #t124
 		local v1534 = math.max(currentStep - 1, 0) / v1533 * 100
 
@@ -11105,7 +11738,7 @@ do
 		end
 
 		if not v1553 then
-			voidwareInternal.Functions.Alert("❌ Failed to get scythe!", 5)
+			ZECwareInternal.Functions.Alert("❌ Failed to get scythe!", 5)
 			v1540(2, "❌ Failed", 100, true)
 
 			return false
@@ -11215,7 +11848,7 @@ do
 			local v1568 = tostring(u1562 or "unknown")
 
 			if v1568 ~= "stopped" then
-				voidwareInternal.Functions.Alert("❌ Map exploration failed: " .. v1568, 4)
+				ZECwareInternal.Functions.Alert("❌ Map exploration failed: " .. v1568, 4)
 				v1540(4, "❌ Failed: " .. v1568, 100, true)
 
 				return false
@@ -11270,7 +11903,7 @@ do
 				break
 			end
 
-			if voidwareInternal[v1579] and #voidwareInternal[v1579] > 0 then
+			if ZECwareInternal[v1579] and #ZECwareInternal[v1579] > 0 then
 				v1540(5, string.format("Bringing %s (%d/%d)", v1579, v1578, #t128), v1578 / #t128 * 100, true)
 
 				if primaryPartCFrame then
@@ -11280,7 +11913,7 @@ do
 					task.wait(0.3)
 				end
 
-				voidwareInternal.Functions.BringItems(v1579, { v1579 }, true, nil, nil, v1572)
+				ZECwareInternal.Functions.BringItems(v1579, { v1579 }, true, nil, nil, v1572)
 				task.wait(0.5)
 			end
 		end
@@ -11288,7 +11921,7 @@ do
 		v1540(5, "All items brought ✅", 100, true)
 		v1540(6, "Locating cart + torso...", 0, true)
 
-		local VOIDWARE_INTERNAL = shared.VOIDWARE_INTERNAL or voidwareInternal
+		local ZECWARE_INTERNAL = shared.ZECWARE_INTERNAL or ZECwareInternal
 
 		local function v1581()
 			local Items = workspace:FindFirstChild("Items")
@@ -11312,16 +11945,16 @@ do
 			return n49
 		end
 		local function v1586()
-			if not VOIDWARE_INTERNAL then
+			if not ZECWARE_INTERNAL then
 				return -1, "no-Script"
 			end
 
-			if not VOIDWARE_INTERNAL.Pumpkins then
+			if not ZECWARE_INTERNAL.Pumpkins then
 				return -1, "Script.Pumpkins-nil"
 			end
 
-			if type(VOIDWARE_INTERNAL.Pumpkins) == "table" then
-				return #VOIDWARE_INTERNAL.Pumpkins, "ok"
+			if type(ZECWARE_INTERNAL.Pumpkins) == "table" then
+				return #ZECWARE_INTERNAL.Pumpkins, "ok"
 			end
 
 			return -1, "Script.Pumpkins-not-table"
@@ -11368,8 +12001,8 @@ do
 			v1544("  cart.PrimaryPart: %s", tostring(u1593 and u1593.PrimaryPart ~= nil))
 			v1544("  workspace pumpkins: %d", v1594)
 			v1544("  Script.Pumpkins count: %d (%s)", v1595, v1596)
-			v1544("  VW reference ok: %s", tostring(VOIDWARE_INTERNAL ~= nil))
-			v1544("  BringItems present: %s", tostring(VOIDWARE_INTERNAL and type(VOIDWARE_INTERNAL.Functions) == "table" and type(VOIDWARE_INTERNAL.Functions.BringItems) == "function"))
+			v1544("  VW reference ok: %s", tostring(ZECWARE_INTERNAL ~= nil))
+			v1544("  BringItems present: %s", tostring(ZECWARE_INTERNAL and type(ZECWARE_INTERNAL.Functions) == "table" and type(ZECWARE_INTERNAL.Functions.BringItems) == "function"))
 
 			if primaryPartCFrame2 then
 				pcall(function()
@@ -11393,7 +12026,7 @@ do
 			end
 
 			if primaryPartCFrame3 then
-				local BringItems = VOIDWARE_INTERNAL and VOIDWARE_INTERNAL.Functions and VOIDWARE_INTERNAL.Functions.BringItems
+				local BringItems = ZECWARE_INTERNAL and ZECWARE_INTERNAL.Functions and ZECWARE_INTERNAL.Functions.BringItems
 
 				if type(BringItems) == "function" then
 					local v1598 = v1594
@@ -11449,14 +12082,14 @@ do
 				break
 			end
 
-			if voidwareInternal[v1608] and #voidwareInternal[v1608] > 0 then
+			if ZECwareInternal[v1608] and #ZECwareInternal[v1608] > 0 then
 				local v1609 = primaryPartCFrame and primaryPartCFrame + Vector3.new(0, 4, 0) or LocalPlayer.Character:GetPrimaryPartCFrame() + Vector3.new(0, 5, 0)
 
 				pcall(function()
 					LocalPlayer.Character:PivotTo(v1609)
 				end)
 				task.wait(0.3)
-				voidwareInternal.Functions.BringItems(v1608, { v1608 }, true, nil, nil, v1609)
+				ZECwareInternal.Functions.BringItems(v1608, { v1608 }, true, nil, nil, v1609)
 				task.wait(0.5)
 			end
 		end
@@ -11607,23 +12240,23 @@ do
 			local v1633 = false
 
 			for _, v in ipairs(t128) do
-				if voidwareInternal[v] and #voidwareInternal[v] > 0 then
+				if ZECwareInternal[v] and #ZECwareInternal[v] > 0 then
 					pcall(function()
 						LocalPlayer.Character:PivotTo(v1630)
 					end)
 					task.wait(0.3)
-					voidwareInternal.Functions.BringItems(v, { v }, true, nil, nil, v1630)
+					ZECwareInternal.Functions.BringItems(v, { v }, true, nil, nil, v1630)
 					v1633 = true
 					task.wait(0.5)
 				end
 			end
 
-			if voidwareInternal.Pumpkins and #voidwareInternal.Pumpkins > 0 then
+			if ZECwareInternal.Pumpkins and #ZECwareInternal.Pumpkins > 0 then
 				pcall(function()
 					LocalPlayer.Character:PivotTo(v1630)
 				end)
 				task.wait(0.3)
-				voidwareInternal.Functions.BringItems("Pumpkins", { "Pumpkin" }, true, nil, nil, v1630)
+				ZECwareInternal.Functions.BringItems("Pumpkins", { "Pumpkin" }, true, nil, nil, v1630)
 				v1633 = true
 			end
 
@@ -11696,7 +12329,7 @@ do
 		end
 
 		v1540(10, "Complete! 🎉", 100, true)
-		voidwareInternal.Functions.Alert("✅ Auto Finish Happy complete! 🎉", 5)
+		ZECwareInternal.Functions.Alert("✅ Auto Finish Happy complete! 🎉", 5)
 		v1544("Auto Finish Happy complete!")
 		u1511 = false
 		u1512 = nil
@@ -11720,7 +12353,7 @@ do
 					local ok, result = pcall(t120.AutoFinishHappy)
 
 					if not ok then
-						voidwareInternal.Functions.Alert("❌ Auto Finish Happy error: " .. tostring(result), 4)
+						ZECwareInternal.Functions.Alert("❌ Auto Finish Happy error: " .. tostring(result), 4)
 						warn("[AutoFinishHappy] Error: " .. tostring(result))
 					end
 
@@ -11748,7 +12381,7 @@ do
 				end
 
 				pcall(v1526, true)
-				voidwareInternal.Functions.Alert("⏸️ Auto Finish Happy paused", 2)
+				ZECwareInternal.Functions.Alert("⏸️ Auto Finish Happy paused", 2)
 			end
 		end
 	})
@@ -11761,7 +12394,7 @@ do
 				local ok, result = pcall(t120.AutoFinishHappy)
 
 				if not ok then
-					voidwareInternal.Functions.Alert("❌ Auto Finish Happy error: " .. tostring(result), 4)
+					ZECwareInternal.Functions.Alert("❌ Auto Finish Happy error: " .. tostring(result), 4)
 					warn("[AutoFinishHappy] Error: " .. tostring(result))
 				end
 
@@ -11772,7 +12405,7 @@ do
 			return
 		end
 
-		voidwareInternal.Functions.Alert("⚠️ Already running!", 3)
+		ZECwareInternal.Functions.Alert("⚠️ Already running!", 3)
 	end, [[Runs the full Happy quest flow:
 1. Get scythe + start quest
 2. Entity godmode
@@ -11784,7 +12417,7 @@ do
 8. Place Happy's head]])
 	v1443:AddButton("⏹️ Stop Auto Finish Happy", function()
 		if not u1511 then
-			voidwareInternal.Functions.Alert("⚠️ Not running!", 2)
+			ZECwareInternal.Functions.Alert("⚠️ Not running!", 2)
 
 			return
 		end
@@ -11815,7 +12448,7 @@ do
 		end
 
 		pcall(v1526, true)
-		voidwareInternal.Functions.Alert("⏹️ Auto Finish Happy stopped!", 3)
+		ZECwareInternal.Functions.Alert("⏹️ Auto Finish Happy stopped!", 3)
 	end, "Aborts the Auto Finish Happy routine at any step")
 	v1443:AddDivider()
 
@@ -11847,7 +12480,7 @@ do
 
 	v1443:AddButton("Teleport to Halloween Structure", function()
 		if Options.HappyHalloweenPlaceTPOption == nil or Options.HappyHalloweenPlaceTPOption.Value == nil then
-			voidwareInternal.Functions.Alert("No Structure Selected!", 3)
+			ZECwareInternal.Functions.Alert("No Structure Selected!", 3)
 
 			return
 		end
@@ -11855,12 +12488,12 @@ do
 		local v1652 = t120.ResolveTranslation(Options.HappyHalloweenPlaceTPOption.Value)
 
 		if v1652 then
-			voidwareInternal.Functions.TeleportToPlace(v1652)
+			ZECwareInternal.Functions.TeleportToPlace(v1652)
 
 			return
 		end
 
-		voidwareInternal.Functions.Alert("Something went wrong, please choose different structure!", 3)
+		ZECwareInternal.Functions.Alert("Something went wrong, please choose different structure!", 3)
 	end)
 
 	local t131 = {}
@@ -11875,7 +12508,7 @@ do
 		local Value2 = Options.HappyHalloweenEnemyTPOption and Options.HappyHalloweenEnemyTPOption.Value
 
 		if not Value2 then
-			voidwareInternal.Functions.Alert("No Enemy Selected!", 3)
+			ZECwareInternal.Functions.Alert("No Enemy Selected!", 3)
 
 			return
 		end
@@ -11898,13 +12531,13 @@ do
 		end
 
 		if not v1656 or not v1656.Parent then
-			voidwareInternal.Functions.Alert("Enemy no longer exists!", 3)
+			ZECwareInternal.Functions.Alert("Enemy no longer exists!", 3)
 
 			return
 		end
 
 		if not LocalPlayer or not LocalPlayer.Character then
-			voidwareInternal.Functions.Alert("No character!", 3)
+			ZECwareInternal.Functions.Alert("No character!", 3)
 
 			return
 		end
@@ -11917,7 +12550,7 @@ do
 			local PrimaryPart = v1656.PrimaryPart or v1656:FindFirstChildWhichIsA("BasePart", true)
 
 			if not PrimaryPart then
-				voidwareInternal.Functions.Alert("Couldn't resolve enemy position!", 3)
+				ZECwareInternal.Functions.Alert("Couldn't resolve enemy position!", 3)
 
 				return
 			end
@@ -11926,10 +12559,10 @@ do
 		end
 
 		LocalPlayer.Character:PivotTo(pivot + Vector3.new(0, 3, 0))
-		voidwareInternal.Functions.Alert("Teleported to " .. tostring(Value2), 2)
+		ZECwareInternal.Functions.Alert("Teleported to " .. tostring(Value2), 2)
 	end)
 	v1443:AddButton("Teleport to Campfire", function()
-		voidwareInternal.Functions.TeleportToPlace("Help Happy Halloween")
+		ZECwareInternal.Functions.TeleportToPlace("Help Happy Halloween")
 	end)
 	t120.HandleObject = function(p466)
 		t130[p466.Name] = p466
@@ -12099,7 +12732,7 @@ do
 		"Happy's Right Arm"
 	}
 
-	voidwareInternal.Functions.CreateCustomDropdown(v1443, "HalloweenBringOption", {
+	ZECwareInternal.Functions.CreateCustomDropdown(v1443, "HalloweenBringOption", {
 		Text = "Bring Choice",
 		Values = t133,
 		Default = t133,
@@ -12109,16 +12742,16 @@ do
 		local Value2 = Options.HalloweenBringOption and Options.HalloweenBringOption.Value or {}
 
 		if not (#Value2 < 1) then
-			voidwareInternal.Functions.BringItems("HalloweenBring", Value2, nil, nil, nil, LocalPlayer.Character:GetPrimaryPartCFrame() + Vector3.new(0, 5, 0))
+			ZECwareInternal.Functions.BringItems("HalloweenBring", Value2, nil, nil, nil, LocalPlayer.Character:GetPrimaryPartCFrame() + Vector3.new(0, 5, 0))
 
 			return
 		end
 
-		voidwareInternal.Functions.Alert("No options selected!", 1.5)
+		ZECwareInternal.Functions.Alert("No options selected!", 1.5)
 	end)
 	v1443:AddButton("Bring Pumpkins", function()
-		voidwareInternal.Functions.SetBringLocationToPlayer()
-		voidwareInternal.Functions.BringItems("Pumpkins", { "Pumpkin" }, nil, nil, nil, game.workspace.Items["Happy's Torso"]:GetPrimaryPartCFrame() + Vector3.new(0, 5, 0))
+		ZECwareInternal.Functions.SetBringLocationToPlayer()
+		ZECwareInternal.Functions.BringItems("Pumpkins", { "Pumpkin" }, nil, nil, nil, game.workspace.Items["Happy's Torso"]:GetPrimaryPartCFrame() + Vector3.new(0, 5, 0))
 	end)
 	v1443:AddDivider()
 	v1443:AddToggle("WebBallAuraToggle", {
@@ -12127,9 +12760,9 @@ do
 	})
 	Toggles.WebBallAuraToggle:OnChanged(function(p468)
 		if p468 then
-			voidwareInternal.Functions.Alert("WebBall Aura Enabled!", 3)
+			ZECwareInternal.Functions.Alert("WebBall Aura Enabled!", 3)
 		else
-			voidwareInternal.Functions.Alert("WebBall Aura Disabled", 3)
+			ZECwareInternal.Functions.Alert("WebBall Aura Disabled", 3)
 		end
 	end)
 	v1443:AddButton("Get Scythe", function()
@@ -12144,12 +12777,12 @@ do
 		end
 
 		if v1683 then
-			voidwareInternal.Functions.Alert("Scythe gotten!", 3)
+			ZECwareInternal.Functions.Alert("Scythe gotten!", 3)
 			task.spawn(function()
 				game:GetService("ReplicatedStorage").RemoteEvents.RequestStartHelpHappyQuest:FireServer()
 			end)
 		else
-			voidwareInternal.Functions.Alert("Couldn't get the scythe :C", 3)
+			ZECwareInternal.Functions.Alert("Couldn't get the scythe :C", 3)
 		end
 	end)
 end
@@ -12157,12 +12790,12 @@ end
 v1443:AddDivider()
 v1443:AddButton("Become Invincible", function()
 	if not u678 then
-		voidwareInternal.Functions.Alert(s1, 3)
+		ZECwareInternal.Functions.Alert(s1, 3)
 
 		return
 	end
 
-	voidwareInternal.Functions.Alert("You are now invincible 🔥", 3)
+	ZECwareInternal.Functions.Alert("You are now invincible 🔥", 3)
 
 	local ClientTriggerNPCAttack = game:GetService("ReplicatedStorage"):WaitForChild("RemoteEvents"):FindFirstChild("ClientTriggerNPCAttack")
 
@@ -12191,7 +12824,7 @@ do
 	local n51 = 0
 	local n52 = 0
 
-	voidwareInternal.Functions.ResolvePollenCountFromGui = function(p469)
+	ZECwareInternal.Functions.ResolvePollenCountFromGui = function(p469)
 		local ok, result = pcall(function()
 			return tonumber(p469.Text)
 		end)
@@ -12212,7 +12845,7 @@ do
 
 		if ok and result and result.Parent then
 			if result.ClassName == "TextLabel" then
-				local v1703, v1704 = voidwareInternal.Functions.ResolvePollenCountFromGui(result)
+				local v1703, v1704 = ZECwareInternal.Functions.ResolvePollenCountFromGui(result)
 
 				if v1704 then
 					return v1703
@@ -12223,7 +12856,7 @@ do
 		return n52
 	end
 
-	voidwareInternal.Functions.ResolveFlowerCountFromGui = function(p470)
+	ZECwareInternal.Functions.ResolveFlowerCountFromGui = function(p470)
 		local ok, result = pcall(function()
 			return tonumber(p470.Text)
 		end)
@@ -12245,7 +12878,7 @@ do
 			warn("Couldn't set up FlowerCount connection!")
 		end
 
-		local ResolveFlowerCountFromGui = voidwareInternal.Functions.ResolveFlowerCountFromGui
+		local ResolveFlowerCountFromGui = ZECwareInternal.Functions.ResolveFlowerCountFromGui
 
 		if n50 < 0 then
 			n50 = 0
@@ -12396,7 +13029,7 @@ do
 		end)
 
 		if not ok then
-			voidwareInternal.Functions.Alert("❌ Failed to pollinate server: " .. tostring(result), 3)
+			ZECwareInternal.Functions.Alert("❌ Failed to pollinate server: " .. tostring(result), 3)
 			print("[Pollination] Error: " .. tostring(result))
 			s8 = "❌ Error pollinating"
 			pcall(v1714)
@@ -12405,7 +13038,7 @@ do
 		end
 
 		n51 = os.time()
-		voidwareInternal.Functions.Alert(string.format([[🌾🌾🌾 SERVER POLLINATED! 🌾🌾🌾
+		ZECwareInternal.Functions.Alert(string.format([[🌾🌾🌾 SERVER POLLINATED! 🌾🌾🌾
 💪 All beehives reset and boosted!
 ⏱️ Next pollination in %ds]], 5), 5)
 		print("[Pollination] Server pollinated successfully!")
@@ -12463,7 +13096,7 @@ do
 		"Level"
 	}
 
-	voidwareInternal.Functions.InitAttributeForBeehiveStatusWithId = function(p471, p472, p473)
+	ZECwareInternal.Functions.InitAttributeForBeehiveStatusWithId = function(p471, p472, p473)
 		t136[p472] = t136[p472] or {}
 
 		local attribute = p471:GetAttribute(p473)
@@ -12482,13 +13115,13 @@ do
 			if currentLevel < currentLevel2 and currentLevel2 > 0 then
 				local v1747 = string.format("🎉 %s leveled up to Level %d! %s", p471.Name, currentLevel2, string.rep("⭐", currentLevel2))
 
-				voidwareInternal.Functions.Alert(v1747, 4)
+				ZECwareInternal.Functions.Alert(v1747, 4)
 				print("[Beehive] " .. v1747)
 
 				if currentLevel2 >= 3 then
 					local v1748 = string.format("🏆 %s has reached MAX LEVEL %d! %s", p471.Name, 3, string.rep("👑", 3))
 
-					voidwareInternal.Functions.Alert(v1748, 4)
+					ZECwareInternal.Functions.Alert(v1748, 4)
 					print("[Beehive] " .. v1748)
 				end
 
@@ -12512,13 +13145,13 @@ do
 				if currentLevel < currentLevel2 and currentLevel2 > 0 then
 					local v1752 = string.format("🎉 %s leveled up to Level %d! %s", p471.Name, currentLevel2, string.rep("⭐", currentLevel2))
 
-					voidwareInternal.Functions.Alert(v1752, 4)
+					ZECwareInternal.Functions.Alert(v1752, 4)
 					print("[Beehive] " .. v1752)
 
 					if currentLevel2 >= 3 then
 						local v1753 = string.format("🏆 %s has reached MAX LEVEL %d! %s", p471.Name, 3, string.rep("👑", 3))
 
-						voidwareInternal.Functions.Alert(v1753, 4)
+						ZECwareInternal.Functions.Alert(v1753, 4)
 						print("[Beehive] " .. v1753)
 						CheckAllMaxLevel()
 					end
@@ -12533,7 +13166,7 @@ do
 			pcall(v1714)
 		end))
 	end
-	voidwareInternal.Functions.InitBeehiveStatus = function(p474)
+	ZECwareInternal.Functions.InitBeehiveStatus = function(p474)
 		local v1754
 		local v1755 = geniter(t139, nil, nil)
 
@@ -12561,12 +13194,12 @@ do
 		}
 
 		for _, v in t140, nil, nil do
-			voidwareInternal.Functions.InitAttributeForBeehiveStatusWithId(p474, v1754, v)
+			ZECwareInternal.Functions.InitAttributeForBeehiveStatusWithId(p474, v1754, v)
 		end
 
 		pcall(v1714)
 	end
-	voidwareInternal.Functions.ResolveBeehiveData = function(p475)
+	ZECwareInternal.Functions.ResolveBeehiveData = function(p475)
 		local t141 = {}
 
 		for _, v in t140, nil, nil do
@@ -12575,7 +13208,7 @@ do
 
 		return t141
 	end
-	voidwareInternal.Functions.DepositFlowerToBeehive = function(p476)
+	ZECwareInternal.Functions.DepositFlowerToBeehive = function(p476)
 		game:GetService("ReplicatedStorage").RemoteEvents.RequestPlantBeehiveFlower:InvokeServer(p476)
 	end
 
@@ -12600,7 +13233,7 @@ do
 
 		local v1769 = string.format("🏆🎉 ALL BEEHIVES HAVE REACHED MAX LEVEL %d! 🎉🏆\n%s", 3, string.rep("👑", 10))
 
-		voidwareInternal.Functions.Alert(v1769, 5)
+		ZECwareInternal.Functions.Alert(v1769, 5)
 		print("[Auto-Farm] " .. v1769)
 
 		return true
@@ -12636,7 +13269,7 @@ do
 		local t142 = {}
 		local Position = LocalPlayer.Character.PrimaryPart.Position
 
-		for _, flower in pairs(voidwareInternal.Flowers) do
+		for _, flower in pairs(ZECwareInternal.Flowers) do
 			if flower and flower.PrimaryPart then
 				local Position2 = flower:GetPrimaryPartCFrame().Position
 
@@ -12700,7 +13333,7 @@ do
 							break
 						end
 
-						voidwareInternal.Functions.DepositFlowerToBeehive(p481)
+						ZECwareInternal.Functions.DepositFlowerToBeehive(p481)
 						task.wait(0.05)
 						n61 += 1
 					end
@@ -12725,7 +13358,7 @@ do
 		pcall(v1714)
 
 		if not LocalPlayer or not LocalPlayer.Character then
-			voidwareInternal.Functions.Alert("❌ Player not found!", 3)
+			ZECwareInternal.Functions.Alert("❌ Player not found!", 3)
 			u1690 = false
 			s7 = "❌ Error"
 			pcall(v1714)
@@ -12740,14 +13373,14 @@ do
 		local n64 = 0
 		local n65 = 0
 		local v1801 = false
-		local v1802 = voidwareInternal.Functions.CreateStopButton(function(p485)
+		local v1802 = ZECwareInternal.Functions.CreateStopButton(function(p485)
 			u1796 = false
 			u1690 = false
 			s7 = "⏹️ Stopped"
 
 			if p485 then
 				print("[Auto-Farm] Stopped by user")
-				voidwareInternal.Functions.Alert("⏹️ Auto-farm stopped!", 3)
+				ZECwareInternal.Functions.Alert("⏹️ Auto-farm stopped!", 3)
 				pcall(v1714)
 
 				if p484 ~= nil and Toggles[p484] ~= nil then
@@ -12769,7 +13402,7 @@ do
 			u1690 = false
 			s7 = "⏸️ Stopped"
 			v1802:Clean()
-			voidwareInternal.Functions.ToggleNoclip(false)
+			ZECwareInternal.Functions.ToggleNoclip(false)
 			LocalPlayer.Character:PivotTo(primaryPartCFrame + Vector3.new(0, 5, 0))
 			pcall(v1714)
 		end
@@ -12785,7 +13418,7 @@ do
 %s
 ⏸️ Auto-farm paused until a beehive needs leveling.]], 3, string.rep("👑", 10))
 
-					voidwareInternal.Functions.Alert(v1805, 5)
+					ZECwareInternal.Functions.Alert(v1805, 5)
 					print("[Auto-Farm] " .. v1805)
 				end
 
@@ -12806,7 +13439,7 @@ do
 			if v1806 >= 30 then
 				s7 = string.format("✅ Cycle %d - Already have %d flowers, skipping collection", n65, v1806)
 				pcall(v1714)
-				voidwareInternal.Functions.Alert(string.format("✅ Already have %d flowers, depositing directly!", v1806), 2)
+				ZECwareInternal.Functions.Alert(string.format("✅ Already have %d flowers, depositing directly!", v1806), 2)
 				v1807 = 0
 			else
 				s7 = string.format("🔄 Cycle %d - Need %d more flowers (have %d/%d)", n65, v1807, v1806, 30)
@@ -12822,14 +13455,14 @@ do
 					if v1814 == 0 then
 						s7 = "⏳ No flowers found, waiting..."
 						pcall(v1714)
-						voidwareInternal.Functions.Alert("⏳ No flowers available, waiting...", 2)
+						ZECwareInternal.Functions.Alert("⏳ No flowers available, waiting...", 2)
 						task.wait(2)
 
 						continue
 					end
 
 					n62 += v1814
-					voidwareInternal.Functions.Alert(string.format("🌸 Collected %d flowers! (Total: %d)", v1814, n50), 2)
+					ZECwareInternal.Functions.Alert(string.format("🌸 Collected %d flowers! (Total: %d)", v1814, n50), 2)
 					task.wait(0.5)
 
 					if not v1803() then
@@ -12863,7 +13496,7 @@ do
 
 					if not v1809 then
 						s7 = "⚠️ No beehives below max level available!"
-						voidwareInternal.Functions.Alert("⚠️ All beehives at max level or none found!", 3)
+						ZECwareInternal.Functions.Alert("⚠️ All beehives at max level or none found!", 3)
 						pcall(v1714)
 						task.wait(2)
 
@@ -12894,15 +13527,15 @@ do
 							attribute2 = v1809:GetAttribute("Level") or 0
 
 							if v1812 > 0 then
-								voidwareInternal.Functions.Alert(string.format("✅ Deposited %d flowers to %s (Level %d→%d)", v1812, v1809.Name, attribute, attribute2), 2)
+								ZECwareInternal.Functions.Alert(string.format("✅ Deposited %d flowers to %s (Level %d→%d)", v1812, v1809.Name, attribute, attribute2), 2)
 							end
 
 							if attribute2 >= 3 then
-								voidwareInternal.Functions.Alert(string.format("🏆 %s reached MAX LEVEL %d! %s", v1809.Name, 3, string.rep("👑", 3)), 4)
+								ZECwareInternal.Functions.Alert(string.format("🏆 %s reached MAX LEVEL %d! %s", v1809.Name, 3, string.rep("👑", 3)), 4)
 							end
 						else
 							n64 += v1808
-							voidwareInternal.Functions.Alert("⚠️ Failed to deposit flowers!", 3)
+							ZECwareInternal.Functions.Alert("⚠️ Failed to deposit flowers!", 3)
 						end
 
 						if v1803() then
@@ -12946,7 +13579,7 @@ do
 
 				if not v1809 then
 					s7 = "⚠️ No beehives below max level available!"
-					voidwareInternal.Functions.Alert("⚠️ All beehives at max level or none found!", 3)
+					ZECwareInternal.Functions.Alert("⚠️ All beehives at max level or none found!", 3)
 					pcall(v1714)
 					task.wait(2)
 
@@ -12977,15 +13610,15 @@ do
 						attribute2 = v1809:GetAttribute("Level") or 0
 
 						if v1812 > 0 then
-							voidwareInternal.Functions.Alert(string.format("✅ Deposited %d flowers to %s (Level %d→%d)", v1812, v1809.Name, attribute, attribute2), 2)
+							ZECwareInternal.Functions.Alert(string.format("✅ Deposited %d flowers to %s (Level %d→%d)", v1812, v1809.Name, attribute, attribute2), 2)
 						end
 
 						if attribute2 >= 3 then
-							voidwareInternal.Functions.Alert(string.format("🏆 %s reached MAX LEVEL %d! %s", v1809.Name, 3, string.rep("👑", 3)), 4)
+							ZECwareInternal.Functions.Alert(string.format("🏆 %s reached MAX LEVEL %d! %s", v1809.Name, 3, string.rep("👑", 3)), 4)
 						end
 					else
 						n64 += v1808
-						voidwareInternal.Functions.Alert("⚠️ Failed to deposit flowers!", 3)
+						ZECwareInternal.Functions.Alert("⚠️ Failed to deposit flowers!", 3)
 					end
 
 					if v1803() then
@@ -13010,28 +13643,28 @@ do
 ❌ Failed: %d
 🔄 Cycles: %d]], n62, n63, n64, n65)
 
-			voidwareInternal.Functions.Alert(v1815, 4)
+			ZECwareInternal.Functions.Alert(v1815, 4)
 			print("[Auto-Farm] " .. string.gsub(v1815, "\n", " | "))
 		end
 
 		if v1763() then
-			voidwareInternal.Functions.Alert(string.format("🏆 ALL BEEHIVES REACHED LEVEL %d! 🏆\n%s", 3, string.rep("🎉", 10)), 5)
+			ZECwareInternal.Functions.Alert(string.format("🏆 ALL BEEHIVES REACHED LEVEL %d! 🏆\n%s", 3, string.rep("🎉", 10)), 5)
 		end
 	end
 
 	v1687:AddDivider()
 	v1687:AddButton("Teleport to Giant Beehive", function()
-		voidwareInternal.Functions.TeleportToPlace("Giant Beehive", 15)
+		ZECwareInternal.Functions.TeleportToPlace("Giant Beehive", 15)
 	end)
 	v1687:AddDivider()
 	v1687:AddButton("Become Invincible", function()
 		if not u678 then
-			voidwareInternal.Functions.Alert(s1, 3)
+			ZECwareInternal.Functions.Alert(s1, 3)
 
 			return
 		end
 
-		voidwareInternal.Functions.Alert("You are now invincible 🔥", 3)
+		ZECwareInternal.Functions.Alert("You are now invincible 🔥", 3)
 
 		local ClientTriggerNPCAttack = game:GetService("ReplicatedStorage"):WaitForChild("RemoteEvents"):FindFirstChild("ClientTriggerNPCAttack")
 
@@ -13055,18 +13688,18 @@ do
 				task.spawn(function()
 					v1738()
 				end)
-				voidwareInternal.Functions.Alert("🌾 Auto-pollinate started! Will pollinate at 70+ pollen", 3)
+				ZECwareInternal.Functions.Alert("🌾 Auto-pollinate started! Will pollinate at 70+ pollen", 3)
 			else
 				u1691 = false
 				s8 = "⏸️ Paused"
 				pcall(v1714)
-				voidwareInternal.Functions.Alert("⏸️ Auto-pollinate paused", 2)
+				ZECwareInternal.Functions.Alert("⏸️ Auto-pollinate paused", 2)
 			end
 		end
 	})
 	v1687:AddButton("🌾 Manual Pollinate Server Now", function()
 		if not LocalPlayer or not LocalPlayer.Character then
-			voidwareInternal.Functions.Alert("❌ Player not found!", 3)
+			ZECwareInternal.Functions.Alert("❌ Player not found!", 3)
 
 			return
 		end
@@ -13076,13 +13709,13 @@ do
 		if now - n51 < 5 then
 			local v1819 = 5 - (now - n51)
 
-			voidwareInternal.Functions.Alert(string.format("⏳ Please wait %ds before pollinating again!", math.floor(v1819)), 3)
+			ZECwareInternal.Functions.Alert(string.format("⏳ Please wait %ds before pollinating again!", math.floor(v1819)), 3)
 
 			return
 		end
 
 		if n52 < 70 then
-			voidwareInternal.Functions.Alert(string.format("🌾 Need %d more pollen! (have %d/%d)", 70 - n52, n52, 70), 3)
+			ZECwareInternal.Functions.Alert(string.format("🌾 Need %d more pollen! (have %d/%d)", 70 - n52, n52, 70), 3)
 
 			return
 		end
@@ -13095,11 +13728,11 @@ do
 
 		if ok then
 			n51 = os.time()
-			voidwareInternal.Functions.Alert("🌾🌾🌾 SERVER POLLINATED! 🌾🌾🌾\n💪 All beehives reset and boosted!", 5)
+			ZECwareInternal.Functions.Alert("🌾🌾🌾 SERVER POLLINATED! 🌾🌾🌾\n💪 All beehives reset and boosted!", 5)
 			print("[Pollination] Manual server pollinated!")
 			pcall(v1714)
 		else
-			voidwareInternal.Functions.Alert("❌ Failed to pollinate server: " .. tostring(result), 3)
+			ZECwareInternal.Functions.Alert("❌ Failed to pollinate server: " .. tostring(result), 3)
 		end
 	end)
 	v1687:AddDivider()
@@ -13120,13 +13753,13 @@ do
 				u1690 = false
 				s7 = "⏸️ Paused"
 				pcall(v1714)
-				voidwareInternal.Functions.Alert("⏸️ Auto-farm paused", 2)
+				ZECwareInternal.Functions.Alert("⏸️ Auto-farm paused", 2)
 			end
 		end
 	})
 	v1687:AddButton("🌺 Deposit All Flowers to Best Beehive", function()
 		if not LocalPlayer or not LocalPlayer.Character then
-			voidwareInternal.Functions.Alert("❌ Player not found!", 3)
+			ZECwareInternal.Functions.Alert("❌ Player not found!", 3)
 
 			return
 		end
@@ -13134,7 +13767,7 @@ do
 		local v1823 = v1773()
 
 		if not v1823 then
-			voidwareInternal.Functions.Alert("❌ No beehives below max level found!", 3)
+			ZECwareInternal.Functions.Alert("❌ No beehives below max level found!", 3)
 
 			return
 		end
@@ -13142,7 +13775,7 @@ do
 		local v1824 = n50
 
 		if v1824 <= 0 then
-			voidwareInternal.Functions.Alert("🌸 No flowers to deposit!", 3)
+			ZECwareInternal.Functions.Alert("🌸 No flowers to deposit!", 3)
 
 			return
 		end
@@ -13163,21 +13796,21 @@ do
 			end
 
 			for i2 = 1, v1830 do
-				voidwareInternal.Functions.DepositFlowerToBeehive(v1823)
+				ZECwareInternal.Functions.DepositFlowerToBeehive(v1823)
 				task.wait(0.05)
 				n66 += 1
 			end
 
-			voidwareInternal.Functions.Alert(string.format("🌺 Deposited %d/%d flowers to %s (Level %d)", n66, v1824, v1823.Name, v1823:GetAttribute("Level") or 0), 2)
+			ZECwareInternal.Functions.Alert(string.format("🌺 Deposited %d/%d flowers to %s (Level %d)", n66, v1824, v1823.Name, v1823:GetAttribute("Level") or 0), 2)
 			task.wait(0.2)
 		end
 
 		local attribute2 = v1823:GetAttribute("Level") or 0
 
-		voidwareInternal.Functions.Alert(string.format("✅ Successfully deposited %d flowers! %s Level: %d → %d", n66, v1823.Name, attribute, attribute2), 3)
+		ZECwareInternal.Functions.Alert(string.format("✅ Successfully deposited %d flowers! %s Level: %d → %d", n66, v1823.Name, attribute, attribute2), 3)
 
 		if attribute2 >= 3 then
-			voidwareInternal.Functions.Alert(string.format("🏆 %s reached MAX LEVEL %d! 🎉", v1823.Name, 3), 4)
+			ZECwareInternal.Functions.Alert(string.format("🏆 %s reached MAX LEVEL %d! 🎉", v1823.Name, 3), 4)
 		end
 	end)
 	v1687:AddDivider()
@@ -13190,31 +13823,31 @@ do
 	})
 
 	v1687:AddButton("🧭 Teleport To Chosen Beehive", function()
-		if voidwareInternal.Functions.CheckBeehiveDropdownTranslations() then
-			voidwareInternal.Functions.Alert("❌ Issue teleporting, please try again", 3)
+		if ZECwareInternal.Functions.CheckBeehiveDropdownTranslations() then
+			ZECwareInternal.Functions.Alert("❌ Issue teleporting, please try again", 3)
 
 			return
 		end
 
-		if not voidwareInternal.Functions.IsBeehiveDropdownValue() then
+		if not ZECwareInternal.Functions.IsBeehiveDropdownValue() then
 			if #t138 > 0 then
-				voidwareInternal.Functions.Alert("⚠️ Please choose a beehive from the dropdown!", 3)
+				ZECwareInternal.Functions.Alert("⚠️ Please choose a beehive from the dropdown!", 3)
 			else
-				voidwareInternal.Functions.Alert("😅 No Beehives found!", 3)
+				ZECwareInternal.Functions.Alert("😅 No Beehives found!", 3)
 			end
 
 			return
 		end
 
-		if not voidwareInternal.Functions.TeleportToBeehiveFromDropdownValue() then
-			voidwareInternal.Functions.Alert("❌ Unable to teleport!", 3)
+		if not ZECwareInternal.Functions.TeleportToBeehiveFromDropdownValue() then
+			ZECwareInternal.Functions.Alert("❌ Unable to teleport!", 3)
 
 			return
 		end
 
-		voidwareInternal.Functions.Alert("✅ Teleported successfully! 🎉", 2)
+		ZECwareInternal.Functions.Alert("✅ Teleported successfully! 🎉", 2)
 	end)
-	voidwareInternal.Functions.TeleportToBeehiveFromDropdownValue = function()
+	ZECwareInternal.Functions.TeleportToBeehiveFromDropdownValue = function()
 		local BeehiveTPOption2 = Options.BeehiveTPOption
 
 		BeehiveTPOption2 = BeehiveTPOption2 and Options.BeehiveTPOption.Value
@@ -13243,7 +13876,7 @@ do
 			return true
 		end
 	end
-	voidwareInternal.Functions.IsBeehiveDropdownValue = function()
+	ZECwareInternal.Functions.IsBeehiveDropdownValue = function()
 		local Value2 = Options.BeehiveTPOption and Options.BeehiveTPOption.Value
 
 		if Value2 then
@@ -13252,7 +13885,7 @@ do
 
 		return false
 	end
-	voidwareInternal.Functions.RefreshBeehiveDropdown = function()
+	ZECwareInternal.Functions.RefreshBeehiveDropdown = function()
 		local t143 = {}
 
 		for k in t139, nil, nil do
@@ -13266,7 +13899,7 @@ do
 		t138 = t143
 		BeehiveTPOption:SetValues(t138)
 	end
-	voidwareInternal.Functions.CheckBeehiveDropdownTranslations = function()
+	ZECwareInternal.Functions.CheckBeehiveDropdownTranslations = function()
 		local v1840 = false
 
 		for k, v in t139, nil, nil do
@@ -13277,12 +13910,12 @@ do
 		end
 
 		if v1840 then
-			voidwareInternal.Functions.RefreshBeehiveDropdown()
+			ZECwareInternal.Functions.RefreshBeehiveDropdown()
 		end
 
 		return v1840
 	end
-	voidwareInternal.Functions.ModifyBeehiveDropdown = function(p488)
+	ZECwareInternal.Functions.ModifyBeehiveDropdown = function(p488)
 		if p488 ~= nil and p488.Parent ~= nil then
 			if p488:IsA("Model") then
 				if table.find(t139, p488) then
@@ -13291,8 +13924,8 @@ do
 
 				t139[p488.Name .. "_" .. v1333()] = p488
 
-				if not voidwareInternal.Functions.CheckBeehiveDropdownTranslations() then
-					voidwareInternal.Functions.RefreshBeehiveDropdown()
+				if not ZECwareInternal.Functions.CheckBeehiveDropdownTranslations() then
+					ZECwareInternal.Functions.RefreshBeehiveDropdown()
 				end
 
 				return
@@ -13311,7 +13944,7 @@ do
 			"Beehive Birch Tree",
 			"Beehive"
 		}, p489.Name) then
-			pcall(voidwareInternal.Functions.ModifyBeehiveDropdown, p489)
+			pcall(ZECwareInternal.Functions.ModifyBeehiveDropdown, p489)
 		end
 	end
 
@@ -13333,7 +13966,7 @@ do
 						end)
 						v1843(p491)
 						task.delay(0.15, function()
-							voidwareInternal.Functions.InitBeehiveStatus(p491)
+							ZECwareInternal.Functions.InitBeehiveStatus(p491)
 						end)
 
 						return
@@ -13363,10 +13996,10 @@ do
 		local v1847 = workspace.Map.Landmarks:FindFirstChild(tostring(Value2))
 
 		if v1847 == nil then
-			voidwareInternal.Functions.Alert(tostring(Value2) .. " structure hasn't spawned on the map yet! Try exploring the map :D")
+			ZECwareInternal.Functions.Alert(tostring(Value2) .. " structure hasn't spawned on the map yet! Try exploring the map :D")
 		else
 			if v1847.Parent == nil or v1847.ClassName ~= "Model" or v1847.PrimaryPart == nil then
-				voidwareInternal.Functions.Alert(tostring(Value2) .. " structure hasn't spawned on the map yet! Try exploring the map :D")
+				ZECwareInternal.Functions.Alert(tostring(Value2) .. " structure hasn't spawned on the map yet! Try exploring the map :D")
 
 				return
 			end
@@ -13377,12 +14010,12 @@ do
 	v1845:AddDivider()
 	v1845:AddButton("Become Invincible", function()
 		if not u678 then
-			voidwareInternal.Functions.Alert(s1, 3)
+			ZECwareInternal.Functions.Alert(s1, 3)
 
 			return
 		end
 
-		voidwareInternal.Functions.Alert("You are now invincible 🔥", 3)
+		ZECwareInternal.Functions.Alert("You are now invincible 🔥", 3)
 
 		local ClientTriggerNPCAttack = game:GetService("ReplicatedStorage"):WaitForChild("RemoteEvents"):FindFirstChild("ClientTriggerNPCAttack")
 
@@ -13398,8 +14031,8 @@ do
 	end, "Makes you unhitable by other entities 🔥")
 	v1845:AddDivider()
 	v1845:AddButton("Bring Alien Batteries", function()
-		voidwareInternal.Functions.SetBringLocationToPlayer()
-		voidwareInternal.Functions.BringItems("AlienUpdate", { "Alien Battery" })
+		ZECwareInternal.Functions.SetBringLocationToPlayer()
+		ZECwareInternal.Functions.BringItems("AlienUpdate", { "Alien Battery" })
 	end)
 	v1845:AddDivider()
 	v1845:AddButton("Max Upgrade Sonar Scanner", function()
@@ -13408,13 +14041,13 @@ do
 		end)
 
 		if ok == nil or ok ~= true or result == nil or result.Parent == nil then
-			voidwareInternal.Functions.Alert("Couldn't find the Sonar Scanner on the map :C", 3)
+			ZECwareInternal.Functions.Alert("Couldn't find the Sonar Scanner on the map :C", 3)
 
 			return
 		end
 
 		result:SetAttribute("Level", 5)
-		voidwareInternal.Functions.Alert("Successfully upgraded Sonar Scanner to Lvl 5 ✅!")
+		ZECwareInternal.Functions.Alert("Successfully upgraded Sonar Scanner to Lvl 5 ✅!")
 	end)
 	v1845:AddDivider()
 
@@ -13428,29 +14061,29 @@ do
 	})
 
 	v1845:AddButton("Teleport To Chosen Alien Commander", function()
-		if voidwareInternal.Functions.CheckAlienDropdownTranslations() then
-			voidwareInternal.Functions.Alert("There was an issue teleporting, please try again", 3)
+		if ZECwareInternal.Functions.CheckAlienDropdownTranslations() then
+			ZECwareInternal.Functions.Alert("There was an issue teleporting, please try again", 3)
 
 			return
 		end
 
-		if not voidwareInternal.Functions.IsAlienCommanderDropdownValue() then
+		if not ZECwareInternal.Functions.IsAlienCommanderDropdownValue() then
 			if #t144 > 0 then
-				voidwareInternal.Functions.Alert("Invalid Dropdown Choice, Please choose an alien commander to teleport to \n from the dropdown!", 3)
+				ZECwareInternal.Functions.Alert("Invalid Dropdown Choice, Please choose an alien commander to teleport to \n from the dropdown!", 3)
 			else
-				voidwareInternal.Functions.Alert("No Alien Commanders found :C", 3)
+				ZECwareInternal.Functions.Alert("No Alien Commanders found :C", 3)
 			end
 
 			return
 		end
 
-		if voidwareInternal.Functions.TeleportToAlienFromDropdownValue() then
+		if ZECwareInternal.Functions.TeleportToAlienFromDropdownValue() then
 			return
 		end
 
-		voidwareInternal.Functions.Alert("Unable to teleport to Alien Commander :c Try again with different alien commander", 3)
+		ZECwareInternal.Functions.Alert("Unable to teleport to Alien Commander :c Try again with different alien commander", 3)
 	end)
-	voidwareInternal.Functions.TeleportToAlienFromDropdownValue = function()
+	ZECwareInternal.Functions.TeleportToAlienFromDropdownValue = function()
 		local Value2 = Options.AlienCommanderTPOption and Options.AlienCommanderTPOption.Value
 
 		if not Value2 then
@@ -13477,7 +14110,7 @@ do
 			return true
 		end
 	end
-	voidwareInternal.Functions.IsAlienCommanderDropdownValue = function()
+	ZECwareInternal.Functions.IsAlienCommanderDropdownValue = function()
 		local Value2 = Options.AlienCommanderTPOption and Options.AlienCommanderTPOption.Value
 
 		if Value2 then
@@ -13486,7 +14119,7 @@ do
 
 		return false
 	end
-	voidwareInternal.Functions.RefreshAlienCommanderDropdown = function()
+	ZECwareInternal.Functions.RefreshAlienCommanderDropdown = function()
 		local t146 = {}
 
 		for k in t145, nil, nil do
@@ -13500,7 +14133,7 @@ do
 		t144 = t146
 		AlienCommanderTPOption:SetValues(t144)
 	end
-	voidwareInternal.Functions.CheckAlienDropdownTranslations = function()
+	ZECwareInternal.Functions.CheckAlienDropdownTranslations = function()
 		local v1861 = false
 
 		for k, v in t145, nil, nil do
@@ -13511,12 +14144,12 @@ do
 		end
 
 		if v1861 then
-			voidwareInternal.Functions.RefreshAlienCommanderDropdown()
+			ZECwareInternal.Functions.RefreshAlienCommanderDropdown()
 		end
 
 		return v1861
 	end
-	voidwareInternal.Functions.ModifyAlienCommanderDropdown = function(p492)
+	ZECwareInternal.Functions.ModifyAlienCommanderDropdown = function(p492)
 		if p492 ~= nil and p492.Parent ~= nil then
 			if p492:IsA("Model") then
 				if table.find(t145, p492) then
@@ -13525,8 +14158,8 @@ do
 
 				t145[p492.Name .. "_" .. v1333()] = p492
 
-				if not voidwareInternal.Functions.CheckAlienDropdownTranslations() then
-					voidwareInternal.Functions.RefreshAlienCommanderDropdown()
+				if not ZECwareInternal.Functions.CheckAlienDropdownTranslations() then
+					ZECwareInternal.Functions.RefreshAlienCommanderDropdown()
 				end
 
 				return
@@ -13538,7 +14171,7 @@ do
 		if child ~= nil and child.Parent ~= nil then
 			if child:IsA("Model") then
 				if table.find({ "Alien Commander" }, child.Name) then
-					pcall(voidwareInternal.Functions.ModifyAlienCommanderDropdown, child)
+					pcall(ZECwareInternal.Functions.ModifyAlienCommanderDropdown, child)
 				end
 
 				return
@@ -13562,35 +14195,35 @@ do
 	end)
 	v1845:AddDivider()
 	v1845:AddButton("Bring Alien Bodies", function()
-		voidwareInternal.Functions.BringItems("Aliens", { "Alien" })
+		ZECwareInternal.Functions.BringItems("Aliens", { "Alien" })
 	end)
 end
 
 do
 	local v1868 = t8.Main:AddLeftGroupbox("Easter Update", "egg")
 
-	voidwareInternal.Functions.RetrieveEasterBasket = function()
-		voidwareInternal.Functions.TeleportToPlace("Easter Bunny House", 15)
+	ZECwareInternal.Functions.RetrieveEasterBasket = function()
+		ZECwareInternal.Functions.TeleportToPlace("Easter Bunny House", 15)
 		task.wait(0.1)
 		game:GetService("ReplicatedStorage"):WaitForChild("RemoteEvents"):WaitForChild("RequestTakeEasterBasket"):FireServer()
 		task.wait(0.2)
 
 		return LocalPlayer:WaitForChild("Inventory"):FindFirstChild("Egg Basket") ~= nil
 	end
-	voidwareInternal.Functions.CreateCustomDropdown(v1868, "EasterEggTPDropdown", {
+	ZECwareInternal.Functions.CreateCustomDropdown(v1868, "EasterEggTPDropdown", {
 		Text = "Easter Egg Choice",
 		Values = t21,
 		Multi = true,
 		Default = "ALL_OPTIONS"
 	})
 	v1868:AddButton("Bring Easter Eggs", function()
-		voidwareInternal.Functions.BringItems("EasterEggs", Options.EasterEggTPDropdown.Value)
+		ZECwareInternal.Functions.BringItems("EasterEggs", Options.EasterEggTPDropdown.Value)
 	end)
 	v1868:AddDivider()
 	v1868:AddButton("Enable Egg Hunter Class", function()
-		voidwareInternal.Functions.EquipClass("Egg Hunter", 3, true)
+		ZECwareInternal.Functions.EquipClass("Egg Hunter", 3, true)
 	end)
-	voidwareInternal.Functions.TeleportToEggDeposit = function()
+	ZECwareInternal.Functions.TeleportToEggDeposit = function()
 		local ok, result = pcall(function()
 			local EasterEggZone = workspace:WaitForChild("Map"):WaitForChild("Landmarks"):WaitForChild("Easter Bunny House"):WaitForChild("Functional"):WaitForChild("EasterEggZone")
 
@@ -13603,7 +14236,7 @@ do
 
 		return ok
 	end
-	voidwareInternal.Functions.DepositEgg = function(p493)
+	ZECwareInternal.Functions.DepositEgg = function(p493)
 		local t147 = {
 			p493,
 			workspace:WaitForChild("Map"):WaitForChild("Landmarks"):WaitForChild("Easter Bunny House"):WaitForChild("Functional"):WaitForChild("EasterEggZone")
@@ -13618,23 +14251,23 @@ do
 
 		return ok
 	end
-	voidwareInternal.Functions.DepositAllEasterEggs = function()
+	ZECwareInternal.Functions.DepositAllEasterEggs = function()
 		local EggBasket = LocalPlayer:WaitForChild("Inventory"):FindFirstChild("Egg Basket")
 
 		if not EggBasket then
-			local ok, result = pcall(voidwareInternal.Functions.RetrieveEasterBasket)
+			local ok, result = pcall(ZECwareInternal.Functions.RetrieveEasterBasket)
 
 			if ok ~= true or result ~= true then
-				voidwareInternal.Functions.Alert("Failed to retrieve Egg Basket :c", 3)
+				ZECwareInternal.Functions.Alert("Failed to retrieve Egg Basket :c", 3)
 
 				return
 			end
 
-			voidwareInternal.Functions.Alert("Successfully retrieved Egg Basket! Depositing All Eggs now", 3)
+			ZECwareInternal.Functions.Alert("Successfully retrieved Egg Basket! Depositing All Eggs now", 3)
 		end
 
-		if not voidwareInternal.Functions.TeleportToEggDeposit() then
-			voidwareInternal.Functions.Alert("Failed to tp to Egg Deposit Place :c", 3)
+		if not ZECwareInternal.Functions.TeleportToEggDeposit() then
+			ZECwareInternal.Functions.Alert("Failed to tp to Egg Deposit Place :c", 3)
 
 			return
 		end
@@ -13647,26 +14280,26 @@ do
 		local EggBasket2 = LocalPlayer:FindFirstChild("EggBasket")
 
 		if not EggBasket2 then
-			voidwareInternal.Functions.Alert("Egg Basket not found in inventory :c", 3)
+			ZECwareInternal.Functions.Alert("Egg Basket not found in inventory :c", 3)
 
 			return
 		end
 
 		for _, v in EggBasket2:GetChildren() do
 			if v and v.PrimaryPart then
-				voidwareInternal.Functions.DepositEgg(v)
+				ZECwareInternal.Functions.DepositEgg(v)
 			end
 		end
 
 		task.wait(0.3)
 	end
 	v1868:AddDivider()
-	v1868:AddButton("Deposit All Easter Eggs", voidwareInternal.Functions.DepositAllEasterEggs)
+	v1868:AddButton("Deposit All Easter Eggs", ZECwareInternal.Functions.DepositAllEasterEggs)
 
 	local t148 = {}
 	local t149 = { "Basketball Egg" }
 
-	voidwareInternal.Functions.IsBlacklistedEgg = function(p494)
+	ZECwareInternal.Functions.IsBlacklistedEgg = function(p494)
 		for _, v in t149, nil, nil do
 			if string.find(string.lower(tostring(p494)), tostring(v)) then
 				return true
@@ -13675,7 +14308,7 @@ do
 
 		return false
 	end
-	voidwareInternal.Functions.GetEasterBasketEggsCount = function()
+	ZECwareInternal.Functions.GetEasterBasketEggsCount = function()
 		local EggBasket = LocalPlayer:FindFirstChild("EggBasket")
 
 		if not EggBasket then
@@ -13696,15 +14329,15 @@ do
 		local EggBasket = LocalPlayer:WaitForChild("Inventory"):FindFirstChild("Egg Basket")
 
 		if not EggBasket then
-			local ok, result = pcall(voidwareInternal.Functions.RetrieveEasterBasket)
+			local ok, result = pcall(ZECwareInternal.Functions.RetrieveEasterBasket)
 
 			if ok ~= true or result ~= true then
-				voidwareInternal.Functions.Alert("Failed to retrieve Egg Basket :c", 3)
+				ZECwareInternal.Functions.Alert("Failed to retrieve Egg Basket :c", 3)
 
 				return
 			end
 
-			voidwareInternal.Functions.Alert("Successfully retrieved Egg Basket! Filling it up now :D", 3)
+			ZECwareInternal.Functions.Alert("Successfully retrieved Egg Basket! Filling it up now :D", 3)
 		end
 
 		game:GetService("ReplicatedStorage"):WaitForChild("RemoteEvents"):WaitForChild("EquipItemHandle"):FireServer(unpack({
@@ -13713,11 +14346,11 @@ do
 		}))
 
 		for _, v in t148, nil, nil do
-			if not v or not v.Parent or not v.PrimaryPart or voidwareInternal.Functions.IsBlacklistedEgg(v) or tostring(v.Parent.Name) ~= "Items" then
+			if not v or not v.Parent or not v.PrimaryPart or ZECwareInternal.Functions.IsBlacklistedEgg(v) or tostring(v.Parent.Name) ~= "Items" then
 				continue
 			end
 
-			if not (voidwareInternal.Functions.GetEasterBasketEggsCount() > 12) then
+			if not (ZECwareInternal.Functions.GetEasterBasketEggsCount() > 12) then
 				game:GetService("ReplicatedStorage"):WaitForChild("RemoteEvents"):WaitForChild("EquipItemHandle"):FireServer(unpack({
 					"FireAllClients",
 					EggBasket
@@ -13734,10 +14367,10 @@ do
 				end)
 
 				if ok then
-					voidwareInternal.Functions.Alert("Added " .. tostring(v.Name) .. " to Egg Basket! 🥚", 2)
+					ZECwareInternal.Functions.Alert("Added " .. tostring(v.Name) .. " to Egg Basket! 🥚", 2)
 				else
-					if shared.VoidDev then
-						voidwareInternal.Functions.Alert("Failed to add " .. tostring(v.Name) .. " to Egg Basket :c Try again!", 3)
+					if shared.ZECDev then
+						ZECwareInternal.Functions.Alert("Failed to add " .. tostring(v.Name) .. " to Egg Basket :c Try again!", 3)
 					end
 
 					warn("Failed to add egg to basket: " .. tostring(result))
@@ -13752,18 +14385,18 @@ do
 		end
 
 		if count == 0 then
-			voidwareInternal.Functions.Alert("No Easter Eggs found to put in the basket :c Try exploring the map!", 3)
+			ZECwareInternal.Functions.Alert("No Easter Eggs found to put in the basket :c Try exploring the map!", 3)
 		else
-			voidwareInternal.Functions.Alert("Filled Egg Basket with " .. tostring(count) .. " eggs! Happy Easter! 🐰", 3)
+			ZECwareInternal.Functions.Alert("Filled Egg Basket with " .. tostring(count) .. " eggs! Happy Easter! 🐰", 3)
 		end
 
-		voidwareInternal.Functions.DepositAllEasterEggs()
+		ZECwareInternal.Functions.DepositAllEasterEggs()
 		task.wait(0.1)
-		voidwareInternal.Functions.TeleportToPlace("Easter Bunny House", 15)
+		ZECwareInternal.Functions.TeleportToPlace("Easter Bunny House", 15)
 	end)
 	v1868:AddDivider()
 	v1868:AddButton("Teleport To Easter Bunny House", function()
-		voidwareInternal.Functions.TeleportToPlace("Easter Bunny House", 15)
+		ZECwareInternal.Functions.TeleportToPlace("Easter Bunny House", 15)
 	end)
 	v1868:AddDivider()
 
@@ -13779,26 +14412,26 @@ do
 
 	v1868:AddButton("Teleport To Chosen Easter Egg", function()
 		local ok, result = pcall(function()
-			if voidwareInternal.Functions.CheckEasterEggTranslations() then
-				voidwareInternal.Functions.Alert("There was an issue teleporting, please try again", 3)
+			if ZECwareInternal.Functions.CheckEasterEggTranslations() then
+				ZECwareInternal.Functions.Alert("There was an issue teleporting, please try again", 3)
 
 				return
 			end
 
-			if voidwareInternal.Functions.IsEasterEggDropdownValueValid() then
-				if voidwareInternal.Functions.TeleportToEasterEggFromDropdownValue() then
+			if ZECwareInternal.Functions.IsEasterEggDropdownValueValid() then
+				if ZECwareInternal.Functions.TeleportToEasterEggFromDropdownValue() then
 					return
 				end
 
-				voidwareInternal.Functions.Alert("Unable to teleport to Easter Egg :c Try again with different Easter Egg", 3)
+				ZECwareInternal.Functions.Alert("Unable to teleport to Easter Egg :c Try again with different Easter Egg", 3)
 
 				return
 			end
 
 			if #t151 > 0 then
-				voidwareInternal.Functions.Alert("Invalid Dropdown Choice, Please choose an elf to teleport to \n from the dropdown!", 3)
+				ZECwareInternal.Functions.Alert("Invalid Dropdown Choice, Please choose an elf to teleport to \n from the dropdown!", 3)
 			else
-				voidwareInternal.Functions.Alert("No Easter Eggs found :C", 3)
+				ZECwareInternal.Functions.Alert("No Easter Eggs found :C", 3)
 			end
 		end)
 
@@ -13806,7 +14439,7 @@ do
 			warn(result)
 		end
 	end)
-	voidwareInternal.Functions.TeleportToEasterEggFromDropdownValue = function()
+	ZECwareInternal.Functions.TeleportToEasterEggFromDropdownValue = function()
 		local Value2 = Options.EasterEggTPOption and Options.EasterEggTPOption.Value
 
 		if not Value2 then
@@ -13833,7 +14466,7 @@ do
 			return true
 		end
 	end
-	voidwareInternal.Functions.IsEasterEggDropdownValueValid = function()
+	ZECwareInternal.Functions.IsEasterEggDropdownValueValid = function()
 		local Value2 = Options.EasterEggTPOption and Options.EasterEggTPOption.Value
 
 		if Value2 then
@@ -13842,7 +14475,7 @@ do
 
 		return false
 	end
-	voidwareInternal.Functions.RefreshEasterEggDropdown = function()
+	ZECwareInternal.Functions.RefreshEasterEggDropdown = function()
 		local t153 = {}
 
 		for k in t152, nil, nil do
@@ -13856,7 +14489,7 @@ do
 		t151 = t153
 		EasterEggTPOption:SetValues(t151)
 	end
-	voidwareInternal.Functions.CheckEasterEggTranslations = function()
+	ZECwareInternal.Functions.CheckEasterEggTranslations = function()
 		local v1908 = false
 
 		for k, v in t152, nil, nil do
@@ -13871,12 +14504,12 @@ do
 		end
 
 		if v1908 then
-			voidwareInternal.Functions.RefreshEasterEggDropdown()
+			ZECwareInternal.Functions.RefreshEasterEggDropdown()
 		end
 
 		return v1908
 	end
-	voidwareInternal.Functions.ModifyEasterEggDropdown = function(p495)
+	ZECwareInternal.Functions.ModifyEasterEggDropdown = function(p495)
 		if p495 == nil or p495.Parent == nil or not p495:IsA("Model") then
 			return
 		end
@@ -13887,8 +14520,8 @@ do
 
 		t152[p495.Name .. "_" .. v1333()] = p495
 
-		if not voidwareInternal.Functions.CheckEasterEggTranslations() then
-			voidwareInternal.Functions.RefreshEasterEggDropdown()
+		if not ZECwareInternal.Functions.CheckEasterEggTranslations() then
+			ZECwareInternal.Functions.RefreshEasterEggDropdown()
 		end
 	end
 
@@ -13899,7 +14532,7 @@ do
 
 		if p496 ~= nil and p496.Parent ~= nil then
 			if p496:IsA("Model") then
-				local ok, result = pcall(voidwareInternal.Functions.ModifyEasterEggDropdown, p496)
+				local ok, result = pcall(ZECwareInternal.Functions.ModifyEasterEggDropdown, p496)
 
 				if not ok then
 					local warn_ = warn
@@ -13949,58 +14582,58 @@ do
 
 	v1918:AddButton("Bring Skull Keys (bypasses all temples)", function()
 		if u678 then
-			voidwareInternal.Functions.SetBringLocationToPlayer()
-			voidwareInternal.Functions.BringItems("JungleUpdateSkullKeys", { "Crystal Skull Key" })
+			ZECwareInternal.Functions.SetBringLocationToPlayer()
+			ZECwareInternal.Functions.BringItems("JungleUpdateSkullKeys", { "Crystal Skull Key" })
 
 			return
 		end
 
-		voidwareInternal.Functions.Alert(s1, 3)
+		ZECwareInternal.Functions.Alert(s1, 3)
 		pcall(function()
-			setclipboard("https://store.vapevoidware.xyz")
+			setclipboard("https://store.vapeZECware.xyz")
 		end)
 	end)
 	v1918:AddLabel("Useful for the jungle mini temples!")
 	v1918:AddButton("[OP] Disable ALL temple spikes!", function()
 		if u678 then
-			voidwareInternal.Functions.DisableJungleTraps(DroppingTile, "Dropping Tile")
-			voidwareInternal.Functions.DisableJungleArrowTraps(ArrowTrap, "Arrow Trap")
-			voidwareInternal.Functions.DisableJungleTraps(JungleSpikeTrap, "Jungle Spike")
+			ZECwareInternal.Functions.DisableJungleTraps(DroppingTile, "Dropping Tile")
+			ZECwareInternal.Functions.DisableJungleArrowTraps(ArrowTrap, "Arrow Trap")
+			ZECwareInternal.Functions.DisableJungleTraps(JungleSpikeTrap, "Jungle Spike")
 
 			return
 		end
 
-		voidwareInternal.Functions.Alert(s1, 3)
+		ZECwareInternal.Functions.Alert(s1, 3)
 		pcall(function()
-			setclipboard("https://store.vapevoidware.xyz")
+			setclipboard("https://store.vapeZECware.xyz")
 		end)
 	end)
 	v1918:AddDivider()
 	v1918:AddButton("[OP] Disable Arrow Traps", function()
 		if u678 then
-			voidwareInternal.Functions.DisableJungleArrowTraps(ArrowTrap, "Arrow Trap")
+			ZECwareInternal.Functions.DisableJungleArrowTraps(ArrowTrap, "Arrow Trap")
 
 			return
 		end
 
-		voidwareInternal.Functions.Alert(s1, 3)
+		ZECwareInternal.Functions.Alert(s1, 3)
 		pcall(function()
-			setclipboard("https://store.vapevoidware.xyz")
+			setclipboard("https://store.vapeZECware.xyz")
 		end)
 	end)
 	v1918:AddButton("[FREE] Disable Dropping Tiles", function()
-		voidwareInternal.Functions.DisableJungleTraps(DroppingTile, "Dropping Tile")
+		ZECwareInternal.Functions.DisableJungleTraps(DroppingTile, "Dropping Tile")
 	end)
 	v1918:AddButton("[OP] Disable Spike Traps", function()
 		if u678 then
-			voidwareInternal.Functions.DisableJungleTraps(JungleSpikeTrap, "Jungle Spike")
+			ZECwareInternal.Functions.DisableJungleTraps(JungleSpikeTrap, "Jungle Spike")
 
 			return
 		end
 
-		voidwareInternal.Functions.Alert(s1, 3)
+		ZECwareInternal.Functions.Alert(s1, 3)
 		pcall(function()
-			setclipboard("https://store.vapevoidware.xyz")
+			setclipboard("https://store.vapeZECware.xyz")
 		end)
 	end)
 	v1918:AddDivider()
@@ -14008,7 +14641,7 @@ do
 	local t154 = {}
 	local connection
 
-	voidwareInternal.Functions.PatchQuicksand = function(p499)
+	ZECwareInternal.Functions.PatchQuicksand = function(p499)
 		if not p499 then
 			return
 		end
@@ -14052,7 +14685,7 @@ do
 	}):OnChanged(function(p500)
 		if p500 then
 			if not LocalPlayer.Character then
-				voidwareInternal.Functions.Alert("You must be alive to use this!", 3)
+				ZECwareInternal.Functions.Alert("You must be alive to use this!", 3)
 				Toggles.DisableQuickSandToggle:Toggle()
 
 				return
@@ -14061,14 +14694,14 @@ do
 			local Humanoid = LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
 
 			if not Humanoid then
-				voidwareInternal.Functions.Alert("Couldn't enable this :c Make sure your character is loaded!", 3)
+				ZECwareInternal.Functions.Alert("Couldn't enable this :c Make sure your character is loaded!", 3)
 				Toggles.DisableQuickSandToggle:Toggle()
 
 				return
 			end
 
 			connection = Humanoid:GetPropertyChangedSignal("FloorMaterial"):Connect(function()
-				voidwareInternal.Functions.PatchQuicksand(LocalPlayer.Character:FindFirstChild("HumanoidRootPart"))
+				ZECwareInternal.Functions.PatchQuicksand(LocalPlayer.Character:FindFirstChild("HumanoidRootPart"))
 			end)
 		else
 			for _, v in t154, nil, nil do
@@ -14115,7 +14748,7 @@ do
 		Default = "Jungle Temple"
 	})
 	v1918:AddButton("Teleport to selected structure", function()
-		voidwareInternal.Functions.TeleportToPlace(Options.StructureChoiceJungleUpdate and Options.StructureChoiceJungleUpdate.Value)
+		ZECwareInternal.Functions.TeleportToPlace(Options.StructureChoiceJungleUpdate and Options.StructureChoiceJungleUpdate.Value)
 	end)
 	v1918:AddDivider()
 	v1918:AddToggle("JungleUpdateChest", {
@@ -14141,9 +14774,9 @@ end
 do
 	local v1935 = t8.Main:AddLeftGroupbox("Valentines Update", "heart")
 
-	v1935:AddButton("Open Bouquet Creator", voidwareInternal.Functions.ToggleFlowersCreatorWindow)
+	v1935:AddButton("Open Bouquet Creator", ZECwareInternal.Functions.ToggleFlowersCreatorWindow)
 	v1935:AddDivider()
-	voidwareInternal.Functions.CreateCustomDropdown(v1935, "ValentinesUpdateBringOption", {
+	ZECwareInternal.Functions.CreateCustomDropdown(v1935, "ValentinesUpdateBringOption", {
 		Text = "Bring Choice",
 		Values = t20,
 		Default = t20,
@@ -14153,12 +14786,12 @@ do
 		local Value2 = Options.ValentinesUpdateBringOption and Options.ValentinesUpdateBringOption.Value or {}
 
 		if #Value2 < 1 then
-			voidwareInternal.Functions.Alert("No options selected!", 1.5)
+			ZECwareInternal.Functions.Alert("No options selected!", 1.5)
 
 			return
 		end
 
-		voidwareInternal.Functions.BringItems("ValentinesBring", Value2, nil, nil, nil, LocalPlayer.Character:GetPrimaryPartCFrame() + Vector3.new(0, 5, 0))
+		ZECwareInternal.Functions.BringItems("ValentinesBring", Value2, nil, nil, nil, LocalPlayer.Character:GetPrimaryPartCFrame() + Vector3.new(0, 5, 0))
 	end)
 	v1935:AddToggle("ValentinesInstantPickup", {
 		Text = "Instant Take Flower",
@@ -14212,13 +14845,13 @@ do
 			local v1941 = handlers2[Value2]()
 
 			if not v1941 then
-				voidwareInternal.Functions.Alert(tostring(Value2) .. " structure hasn't spawned on the map yet! Try exploring the map :D", 3)
+				ZECwareInternal.Functions.Alert(tostring(Value2) .. " structure hasn't spawned on the map yet! Try exploring the map :D", 3)
 
 				return
 			end
 
 			LocalPlayer.Character:PivotTo(v1941:GetPrimaryPartCFrame() + Vector3.new(0, 5, 0))
-			voidwareInternal.Functions.Alert("Successfully teleported to " .. tostring(Value2) .. "!", 3)
+			ZECwareInternal.Functions.Alert("Successfully teleported to " .. tostring(Value2) .. "!", 3)
 		end)
 
 		if not ok then
@@ -14286,7 +14919,7 @@ do
 		local v1953 = workspace.Map.Landmarks:FindFirstChild(tostring("Research Outpost"))
 
 		if v1953 == nil or v1953.Parent == nil or v1953.ClassName ~= "Model" or v1953.PrimaryPart == nil then
-			voidwareInternal.Functions.Alert(tostring("Research Outpost") .. " structure hasn't spawned on the map yet! Try exploring the map :D")
+			ZECwareInternal.Functions.Alert(tostring("Research Outpost") .. " structure hasn't spawned on the map yet! Try exploring the map :D")
 		else
 			LocalPlayer.Character:PivotTo(v1953:GetPrimaryPartCFrame() + Vector3.new(0, 10, 0))
 		end
@@ -14303,27 +14936,27 @@ do
 
 	v1942:AddButton("Teleport To Chosen Rift", function()
 		local ok, result = pcall(function()
-			if voidwareInternal.Functions.CheckRiftTranslations() then
-				voidwareInternal.Functions.Alert("There was an issue teleporting, please try again", 3)
+			if ZECwareInternal.Functions.CheckRiftTranslations() then
+				ZECwareInternal.Functions.Alert("There was an issue teleporting, please try again", 3)
 
 				return
 			end
 
-			if not voidwareInternal.Functions.IsRiftDropdownValueValid() then
+			if not ZECwareInternal.Functions.IsRiftDropdownValueValid() then
 				if #t159 > 0 then
-					voidwareInternal.Functions.Alert("Invalid Dropdown Choice, Please choose an elf to teleport to \n from the dropdown!", 3)
+					ZECwareInternal.Functions.Alert("Invalid Dropdown Choice, Please choose an elf to teleport to \n from the dropdown!", 3)
 				else
-					voidwareInternal.Functions.Alert("No Rifts found :C", 3)
+					ZECwareInternal.Functions.Alert("No Rifts found :C", 3)
 				end
 
 				return
 			end
 
-			if voidwareInternal.Functions.TeleportToRiftFromDropdownValue() then
+			if ZECwareInternal.Functions.TeleportToRiftFromDropdownValue() then
 				return
 			end
 
-			voidwareInternal.Functions.Alert("Unable to teleport to Rift :c Try again with different Rift", 3)
+			ZECwareInternal.Functions.Alert("Unable to teleport to Rift :c Try again with different Rift", 3)
 		end)
 
 		print(ok, result)
@@ -14376,7 +15009,7 @@ do
 		task.wait(0.5)
 		Toggles.AutoChestToggle:SetValue(false)
 	end, "By opening all chests you have a chance of getting Chainsaw to help you with the trees 🌳")
-	voidwareInternal.Functions.TeleportToRiftFromDropdownValue = function()
+	ZECwareInternal.Functions.TeleportToRiftFromDropdownValue = function()
 		local Value2 = Options.RiftTPOption and Options.RiftTPOption.Value
 
 		if not Value2 then
@@ -14403,7 +15036,7 @@ do
 			return true
 		end
 	end
-	voidwareInternal.Functions.IsRiftDropdownValueValid = function()
+	ZECwareInternal.Functions.IsRiftDropdownValueValid = function()
 		local Value2 = Options.RiftTPOption and Options.RiftTPOption.Value
 
 		if Value2 then
@@ -14412,7 +15045,7 @@ do
 
 		return false
 	end
-	voidwareInternal.Functions.RefreshRiftDropdown = function()
+	ZECwareInternal.Functions.RefreshRiftDropdown = function()
 		local t161 = {}
 
 		for k in t160, nil, nil do
@@ -14426,7 +15059,7 @@ do
 		t159 = t161
 		RiftTPOption:SetValues(t159)
 	end
-	voidwareInternal.Functions.CheckRiftTranslations = function()
+	ZECwareInternal.Functions.CheckRiftTranslations = function()
 		local v1967 = false
 
 		for k, v in t160, nil, nil do
@@ -14437,12 +15070,12 @@ do
 		end
 
 		if v1967 then
-			voidwareInternal.Functions.RefreshRiftDropdown()
+			ZECwareInternal.Functions.RefreshRiftDropdown()
 		end
 
 		return v1967
 	end
-	voidwareInternal.Functions.ModifyRiftDropdown = function(p506)
+	ZECwareInternal.Functions.ModifyRiftDropdown = function(p506)
 		if p506 == nil or p506.Parent == nil or not p506:IsA("Model") then
 			return
 		end
@@ -14453,8 +15086,8 @@ do
 
 		t160[p506.Name .. "_" .. v1333()] = p506
 
-		if not voidwareInternal.Functions.CheckRiftTranslations() then
-			voidwareInternal.Functions.RefreshRiftDropdown()
+		if not ZECwareInternal.Functions.CheckRiftTranslations() then
+			ZECwareInternal.Functions.RefreshRiftDropdown()
 		end
 	end
 
@@ -14474,9 +15107,9 @@ do
 			return
 		end
 
-		voidwareInternal.Functions.Alert2("SOL | Hard Mode Update", ("Detected rift! %*"):format(tostring(p507.Name)), 5)
+		ZECwareInternal.Functions.Alert2("ZECware | Hard Mode Update", ("Detected rift! %*"):format(tostring(p507.Name)), 5)
 
-		local ok, result = pcall(voidwareInternal.Functions.ModifyRiftDropdown, p507)
+		local ok, result = pcall(ZECwareInternal.Functions.ModifyRiftDropdown, p507)
 
 		if not ok then
 			local warn_ = warn
@@ -14519,12 +15152,12 @@ v1981:AddButton("Teleport to Fairy Tree", function()
 	local v1982 = workspace.Map.Landmarks:FindFirstChild(tostring("Fairy Tree"))
 
 	if v1982 == nil or v1982.Parent == nil or v1982.ClassName ~= "Model" or v1982.PrimaryPart == nil then
-		voidwareInternal.Functions.Alert(tostring("Fairy Tree") .. " structure hasn't spawned on the map yet! Try exploring the map :D")
+		ZECwareInternal.Functions.Alert(tostring("Fairy Tree") .. " structure hasn't spawned on the map yet! Try exploring the map :D")
 	else
 		LocalPlayer.Character:PivotTo(v1982:GetPrimaryPartCFrame() + Vector3.new(0, 10, 0))
 	end
 end)
-voidwareInternal.Functions.CreateCustomDropdown(v1981, "FairyUpdateBringOption", {
+ZECwareInternal.Functions.CreateCustomDropdown(v1981, "FairyUpdateBringOption", {
 	Text = "Bring Choice",
 	Values = { "Acorn" },
 	Default = { "Acorn" },
@@ -14534,12 +15167,12 @@ v1981:AddButton("Bring Selected Items", function()
 	local Value2 = Options.FairyUpdateBringOption and Options.FairyUpdateBringOption.Value or {}
 
 	if #Value2 < 1 then
-		voidwareInternal.Functions.Alert("No options selected!", 1.5)
+		ZECwareInternal.Functions.Alert("No options selected!", 1.5)
 
 		return
 	end
 
-	voidwareInternal.Functions.BringItems("FairyUpdateBring", Value2, nil, nil, nil, LocalPlayer.Character:GetPrimaryPartCFrame() + Vector3.new(0, 5, 0))
+	ZECwareInternal.Functions.BringItems("FairyUpdateBring", Value2, nil, nil, nil, LocalPlayer.Character:GetPrimaryPartCFrame() + Vector3.new(0, 5, 0))
 end)
 
 do
@@ -14549,7 +15182,7 @@ do
 		local tagged = CollectionService:GetTagged("ChristmasPresent")
 
 		if #tagged < 1 then
-			voidwareInternal.Functions.Alert("No presents found on the map! Try exploring :D", 3)
+			ZECwareInternal.Functions.Alert("No presents found on the map! Try exploring :D", 3)
 
 			return
 		end
@@ -14559,10 +15192,10 @@ do
 		if v1986 and v1986.Parent and v1986.PrimaryPart then
 			LocalPlayer.Character:PivotTo(v1986:GetPrimaryPartCFrame() + Vector3.new(0, 10, 0))
 		else
-			voidwareInternal.Functions.Alert("Failed to teleport to a present! Try again :D", 3)
+			ZECwareInternal.Functions.Alert("Failed to teleport to a present! Try again :D", 3)
 		end
 	end, "Amazing for farming those presents :D")
-	voidwareInternal.Functions.PresentAutoFarmFunction = function()
+	ZECwareInternal.Functions.PresentAutoFarmFunction = function()
 		local tagged = CollectionService:GetTagged("ChristmasPresent")
 
 		if #tagged < 1 then
@@ -14571,7 +15204,7 @@ do
 
 		for _, v in tagged, nil, nil do
 			LocalPlayer.Character:PivotTo(v:GetPrimaryPartCFrame() + Vector3.new(0, 10, 0))
-			voidwareInternal.Functions.Alert(("Opening up %*!"):format(tostring(v)), 1.5)
+			ZECwareInternal.Functions.Alert(("Opening up %*!"):format(tostring(v)), 1.5)
 			pcall(function()
 				fireproximityprompt(v:FindFirstChild("Main"):FindFirstChild("ProximityAttachment"):FindFirstChildOfClass("ProximityPrompt"))
 			end)
@@ -14592,7 +15225,7 @@ do
 			thread = task.spawn(function()
 				while true do
 					task.wait(1)
-					pcall(voidwareInternal.Functions.PresentAutoFarmFunction)
+					pcall(ZECwareInternal.Functions.PresentAutoFarmFunction)
 
 					if not Toggles.AutoClaimPresents.Value then
 						break
@@ -14604,9 +15237,9 @@ do
 		end
 	end)
 	Christmas:AddButton("Bring All Christmas Lights", function()
-		voidwareInternal.Functions.BringItems("ChristmasLights", { "Christmas Lights" }, nil, nil, nil, LocalPlayer.Character:GetPrimaryPartCFrame() + Vector3.new(0, 5, 0))
+		ZECwareInternal.Functions.BringItems("ChristmasLights", { "Christmas Lights" }, nil, nil, nil, LocalPlayer.Character:GetPrimaryPartCFrame() + Vector3.new(0, 5, 0))
 	end, "Perfect for decorating pines :D")
-	voidwareInternal.Functions.FetchLightableTrees = function()
+	ZECwareInternal.Functions.FetchLightableTrees = function()
 		local tagged = CollectionService:GetTagged("ChristmasDecor")
 
 		if #tagged < 1 then
@@ -14625,10 +15258,10 @@ do
 		return t162
 	end
 	Christmas:AddButton("Teleport to Random Tree with Lights", function()
-		local LightTrees = voidwareInternal.LightTrees
+		local LightTrees = ZECwareInternal.LightTrees
 
 		if not LightTrees or #LightTrees < 1 then
-			voidwareInternal.Functions.Alert("Failure finding a tree :c Try exploring the map", 3)
+			ZECwareInternal.Functions.Alert("Failure finding a tree :c Try exploring the map", 3)
 
 			return
 		end
@@ -14649,14 +15282,14 @@ do
 			return
 		end
 
-		voidwareInternal.Functions.Alert("Failure finding a tree :c Try exploring the map", 3)
+		ZECwareInternal.Functions.Alert("Failure finding a tree :c Try exploring the map", 3)
 	end, "Use this to get Christmas Lights")
 	Christmas:AddButton("Light Random Christmas Pine", function()
 		local ok, result = pcall(function()
-			local v2003 = voidwareInternal.Functions.FetchLightableTrees()
+			local v2003 = ZECwareInternal.Functions.FetchLightableTrees()
 
 			if #v2003 < 1 then
-				voidwareInternal.Functions.Alert("Couldn't find a christmas pine to light :c Try exploring the map", 3)
+				ZECwareInternal.Functions.Alert("Couldn't find a christmas pine to light :c Try exploring the map", 3)
 
 				return
 			end
@@ -14668,7 +15301,7 @@ do
 			end
 
 			if not LocalPlayer.Inventory:FindFirstChild("Christmas Lights") then
-				voidwareInternal.Functions.Alert("Couldn't find christmas lights in your inventory :c Try breaking a tree with christmas lights", 5)
+				ZECwareInternal.Functions.Alert("Couldn't find christmas lights in your inventory :c Try breaking a tree with christmas lights", 5)
 
 				return
 			end
@@ -14680,20 +15313,20 @@ do
 			if select(2, pcall(function()
 				return response.Success
 			end)) then
-				voidwareInternal.Functions.Alert(("Successfully lit %*!"):format(tostring(v2004)), 3)
+				ZECwareInternal.Functions.Alert(("Successfully lit %*!"):format(tostring(v2004)), 3)
 				v2004:RemoveTag("ChristmasDecor")
 			end
 		end)
 
 		if not ok then
-			voidwareInternal.Functions.Alert2("Light Pine", ("Error: %*"):format(tostring(result)), 3)
+			ZECwareInternal.Functions.Alert2("Light Pine", ("Error: %*"):format(tostring(result)), 3)
 		end
 	end, "Use this with christmas lights :D")
 	Christmas:AddButton("Teleport to Santa's Sack", function()
 		local v2006 = workspace.Map.Landmarks:FindFirstChild(tostring("Santa's Sack"))
 
 		if v2006 == nil or v2006.Parent == nil or v2006.ClassName ~= "Model" or v2006.PrimaryPart == nil then
-			voidwareInternal.Functions.Alert(tostring("Santa's Sack") .. " structure hasn't spawned on the map yet! Try exploring the map :D")
+			ZECwareInternal.Functions.Alert(tostring("Santa's Sack") .. " structure hasn't spawned on the map yet! Try exploring the map :D")
 		else
 			LocalPlayer.Character:PivotTo(v2006:GetPrimaryPartCFrame() + Vector3.new(0, 10, 0))
 		end
@@ -14702,10 +15335,10 @@ do
 		local v2007 = workspace.Map.Landmarks:FindFirstChild(tostring("Workshop Foundations"))
 
 		if v2007 == nil or v2007.Parent == nil or v2007.ClassName ~= "Model" then
-			voidwareInternal.Functions.Alert(tostring("Workshop Foundations") .. " structure hasn't spawned on the map yet! Try exploring the map :D")
+			ZECwareInternal.Functions.Alert(tostring("Workshop Foundations") .. " structure hasn't spawned on the map yet! Try exploring the map :D")
 		else
 			if v2007.PrimaryPart == nil then
-				voidwareInternal.Functions.Alert(tostring("Workshop Foundations") .. " structure hasn't spawned on the map yet! Try exploring the map :D")
+				ZECwareInternal.Functions.Alert(tostring("Workshop Foundations") .. " structure hasn't spawned on the map yet! Try exploring the map :D")
 
 				return
 			end
@@ -14714,7 +15347,7 @@ do
 		end
 	end)
 	Christmas:AddButton("Claim All Gold Stacks", function()
-		voidwareInternal.Functions.ClaimAllGoldStacks()
+		ZECwareInternal.Functions.ClaimAllGoldStacks()
 	end, "Automatically claims all gold stacks over the map!")
 
 	local t163 = {}
@@ -14727,29 +15360,29 @@ do
 	})
 
 	Christmas:AddButton("Teleport To Chosen Elf", function()
-		if voidwareInternal.Functions.CheckElfDropdownTranslations() then
-			voidwareInternal.Functions.Alert("There was an issue teleporting, please try again", 3)
+		if ZECwareInternal.Functions.CheckElfDropdownTranslations() then
+			ZECwareInternal.Functions.Alert("There was an issue teleporting, please try again", 3)
 
 			return
 		end
 
-		if not voidwareInternal.Functions.IsElfDropdownValueValid() then
+		if not ZECwareInternal.Functions.IsElfDropdownValueValid() then
 			if #t163 > 0 then
-				voidwareInternal.Functions.Alert("Invalid Dropdown Choice, Please choose an elf to teleport to \n from the dropdown!", 3)
+				ZECwareInternal.Functions.Alert("Invalid Dropdown Choice, Please choose an elf to teleport to \n from the dropdown!", 3)
 			else
-				voidwareInternal.Functions.Alert("No Elfs for saving found :C", 3)
+				ZECwareInternal.Functions.Alert("No Elfs for saving found :C", 3)
 			end
 
 			return
 		end
 
-		if voidwareInternal.Functions.TeleportToElfFromDropdownValue() then
+		if ZECwareInternal.Functions.TeleportToElfFromDropdownValue() then
 			return
 		end
 
-		voidwareInternal.Functions.Alert("Unable to teleport to Elf :c Try again with different elf", 3)
+		ZECwareInternal.Functions.Alert("Unable to teleport to Elf :c Try again with different elf", 3)
 	end)
-	voidwareInternal.Functions.TeleportToElfFromDropdownValue = function()
+	ZECwareInternal.Functions.TeleportToElfFromDropdownValue = function()
 		local Value2 = Options.ElfTPOption and Options.ElfTPOption.Value
 
 		if not Value2 then
@@ -14778,7 +15411,7 @@ do
 
 		return true
 	end
-	voidwareInternal.Functions.IsElfDropdownValueValid = function()
+	ZECwareInternal.Functions.IsElfDropdownValueValid = function()
 		local Value2 = Options.ElfTPOption and Options.ElfTPOption.Value
 
 		if Value2 then
@@ -14787,7 +15420,7 @@ do
 
 		return false
 	end
-	voidwareInternal.Functions.RefreshChristmasElfDropdown = function()
+	ZECwareInternal.Functions.RefreshChristmasElfDropdown = function()
 		local t165 = {}
 
 		for k in t164, nil, nil do
@@ -14801,7 +15434,7 @@ do
 		t163 = t165
 		ElfTPOption:SetValues(t163)
 	end
-	voidwareInternal.Functions.CheckElfDropdownTranslations = function()
+	ZECwareInternal.Functions.CheckElfDropdownTranslations = function()
 		local v2017 = false
 
 		for k, v in t164, nil, nil do
@@ -14812,12 +15445,12 @@ do
 		end
 
 		if v2017 then
-			voidwareInternal.Functions.RefreshChristmasElfDropdown()
+			ZECwareInternal.Functions.RefreshChristmasElfDropdown()
 		end
 
 		return v2017
 	end
-	voidwareInternal.Functions.ModifyChristmasElfDropdown = function(p509)
+	ZECwareInternal.Functions.ModifyChristmasElfDropdown = function(p509)
 		if p509 ~= nil and p509.Parent ~= nil then
 			if p509:IsA("Model") then
 				if table.find(t164, p509) then
@@ -14826,8 +15459,8 @@ do
 
 				t164[p509.Name .. "_" .. v1333()] = p509
 
-				if not voidwareInternal.Functions.CheckElfDropdownTranslations() then
-					voidwareInternal.Functions.RefreshChristmasElfDropdown()
+				if not ZECwareInternal.Functions.CheckElfDropdownTranslations() then
+					ZECwareInternal.Functions.RefreshChristmasElfDropdown()
 				end
 
 				return
@@ -14844,11 +15477,11 @@ do
 			"Stuck Elf",
 			"Fallen Elf"
 		}, child.Name) then
-			pcall(voidwareInternal.Functions.ModifyChristmasElfDropdown, child)
+			pcall(ZECwareInternal.Functions.ModifyChristmasElfDropdown, child)
 		end
 	end
 
-	voidwareInternal.Functions.HookChristmasLocation = function(p510)
+	ZECwareInternal.Functions.HookChristmasLocation = function(p510)
 		if p510 ~= nil and p510.Parent ~= nil then
 			if p510:IsA("Model") then
 				local Functional_ = p510:WaitForChild("Functional", 5)
@@ -14882,7 +15515,7 @@ do
 			"Elf Tree",
 			"Elf In Snow"
 		}, child.Name) then
-			pcall(voidwareInternal.Functions.HookChristmasLocation, child)
+			pcall(ZECwareInternal.Functions.HookChristmasLocation, child)
 		end
 	end
 
@@ -14898,12 +15531,12 @@ do
 
 		lib:GiveSignal(workspace:WaitForChild("Map"):WaitForChild("Landmarks").ChildAdded:Connect(v2024))
 	end)
-	voidwareInternal.Functions.GetShovel = function()
+	ZECwareInternal.Functions.GetShovel = function()
 		if LocalPlayer:FindFirstChild("Inventory") then
 			return LocalPlayer:FindFirstChild("Inventory"):FindFirstChild("Snow Shovel")
 		end
 	end
-	voidwareInternal.Functions.FetchShovelPosition = function()
+	ZECwareInternal.Functions.FetchShovelPosition = function()
 		if not LocalPlayer.Character then
 			return
 		end
@@ -14925,16 +15558,16 @@ do
 			local RequestSnowShovelDig = ReplicatedStorage2.RemoteEvents:FindFirstChild("RequestSnowShovelDig")
 
 			if not RequestSnowShovelDig then
-				voidwareInternal.Functions.Alert("Remote for shovel not found :c", 3)
+				ZECwareInternal.Functions.Alert("Remote for shovel not found :c", 3)
 				Toggles.SpamShovelToggle:SetValue(false)
 
 				return
 			end
 
-			local v2029 = voidwareInternal.Functions.GetShovel()
+			local v2029 = ZECwareInternal.Functions.GetShovel()
 
 			if not v2029 then
-				voidwareInternal.Functions.Alert("Please get a shovel from Santa's sack first!", 3)
+				ZECwareInternal.Functions.Alert("Please get a shovel from Santa's sack first!", 3)
 				Toggles.SpamShovelToggle:SetValue(false)
 
 				return
@@ -14951,7 +15584,7 @@ do
 				while true do
 					task.wait(0.5)
 
-					local ok, result = pcall(voidwareInternal.Functions.FetchShovelPosition)
+					local ok, result = pcall(ZECwareInternal.Functions.FetchShovelPosition)
 
 					print(ok, result)
 
@@ -14994,12 +15627,12 @@ do
 		local v2034 = workspace.Map.Landmarks:FindFirstChild(tostring("Thanksgiving Plot"))
 
 		if v2034 == nil or v2034.Parent == nil or v2034.ClassName ~= "Model" or v2034.PrimaryPart == nil then
-			voidwareInternal.Functions.Alert(tostring("Thanksgiving Plot") .. " structure hasn't spawned on the map yet! Try exploring the map :D")
+			ZECwareInternal.Functions.Alert(tostring("Thanksgiving Plot") .. " structure hasn't spawned on the map yet! Try exploring the map :D")
 		else
 			LocalPlayer.Character:PivotTo(v2034:GetPrimaryPartCFrame() + Vector3.new(0, 10, 0))
 		end
 	end)
-	voidwareInternal.Functions.CreateCustomDropdown(Thanksgiving, "ThanksgivingBringOption", {
+	ZECwareInternal.Functions.CreateCustomDropdown(Thanksgiving, "ThanksgivingBringOption", {
 		Text = "Bring Choice",
 		Values = {
 			"Stuffing",
@@ -15021,12 +15654,12 @@ do
 		local Value2 = Options.ThanksgivingBringOption and Options.ThanksgivingBringOption.Value or {}
 
 		if #Value2 < 1 then
-			voidwareInternal.Functions.Alert("No options selected!", 1.5)
+			ZECwareInternal.Functions.Alert("No options selected!", 1.5)
 
 			return
 		end
 
-		voidwareInternal.Functions.BringItems("ThanksgivingBring", Value2, nil, nil, nil, LocalPlayer.Character:GetPrimaryPartCFrame() + Vector3.new(0, 5, 0))
+		ZECwareInternal.Functions.BringItems("ThanksgivingBring", Value2, nil, nil, nil, LocalPlayer.Character:GetPrimaryPartCFrame() + Vector3.new(0, 5, 0))
 	end)
 	Thanksgiving:AddLabel("You can also use the Fishing exploits by searching for the 'Fishing' tab :D")
 end
@@ -15044,10 +15677,10 @@ do
 		end
 
 		pcall(v2038)
-		voidwareInternal.Functions.BringItems("Food", v2037, nil, nil, nil, LocalPlayer.Character:GetPrimaryPartCFrame() + Vector3.new(0, 5, 0))
+		ZECwareInternal.Functions.BringItems("Food", v2037, nil, nil, nil, LocalPlayer.Character:GetPrimaryPartCFrame() + Vector3.new(0, 5, 0))
 	end)
 	v2036:AddButton("Bring Fur Tuft", function()
-		voidwareInternal.Functions.BringItems("TurfDeer", { "Purple Fur Tuft" }, nil, nil, nil, LocalPlayer.Character:GetPrimaryPartCFrame() + Vector3.new(0, 5, 0))
+		ZECwareInternal.Functions.BringItems("TurfDeer", { "Purple Fur Tuft" }, nil, nil, nil, LocalPlayer.Character:GetPrimaryPartCFrame() + Vector3.new(0, 5, 0))
 	end)
 end
 
@@ -15123,19 +15756,19 @@ do
 				end
 			end
 
-			voidwareInternal.Functions.Alert("Candy process done ✅", 0.5)
+			ZECwareInternal.Functions.Alert("Candy process done ✅", 0.5)
 			Toggles.INFCANDY.Value = false
 		end)
 	end)
-	voidwareInternal.StoreChanged:Connect("Candy", function(p514)
+	ZECwareInternal.StoreChanged:Connect("Candy", function(p514)
 		if Toggles.INFCANDY.Value then
-			voidwareInternal.Functions.Alert("Candy reached " .. tostring(p514) .. "!", 0.5)
+			ZECwareInternal.Functions.Alert("Candy reached " .. tostring(p514) .. "!", 0.5)
 
 			return
 		end
 	end)
 	v2039:AddButton("Server Hop", function()
-		voidwareInternal.Functions.Alert("Found server ✅ teleporting...", 3)
+		ZECwareInternal.Functions.Alert("Found server ✅ teleporting...", 3)
 
 		local s11 = [[			repeat task.wait() until game:IsLoaded()
 			local lplr = game:GetService("Players").LocalPlayer
@@ -15145,8 +15778,8 @@ do
 			end
 		]]
 
-		if shared.VoidDev then
-			s11 = "shared.VoidDev = true\n" .. s11
+		if shared.ZECDev then
+			s11 = "shared.ZECDev = true\n" .. s11
 		end
 
 		pcall(function()
@@ -15169,7 +15802,7 @@ do
 		end)
 
 		if not ok then
-			voidwareInternal.Functions.Alert("Couldn't teleport to the server :c Try again in 1-2 minutes", 1.5)
+			ZECwareInternal.Functions.Alert("Couldn't teleport to the server :c Try again in 1-2 minutes", 1.5)
 			warn("Teleport Error: " .. tostring(result))
 		end
 	end, "Use this to get as much candy as possible from different games as fast as possible 🍭 !")
@@ -15186,7 +15819,7 @@ do
 		if ok and result.PrimaryPart then
 			LocalPlayer.Character:PivotTo(result:GetPrimaryPartCFrame() + Vector3.new(0, 15, 0))
 		else
-			voidwareInternal.Functions.Alert("Unable to locate the end chest :c", 2)
+			ZECwareInternal.Functions.Alert("Unable to locate the end chest :c", 2)
 		end
 	end)
 end
@@ -15195,15 +15828,15 @@ do
 	local Halloween = t8.Main:AddRightGroupbox("Halloween", "ghost")
 
 	Halloween:AddButton("Equip Vampire Class", function()
-		voidwareInternal.Functions.EquipClass("Vampire", 3, true)
+		ZECwareInternal.Functions.EquipClass("Vampire", 3, true)
 	end)
 	Halloween:AddButton("Bring Pumpkins", function()
-		voidwareInternal.Functions.SetBringLocationToPlayer()
-		voidwareInternal.Functions.BringItems("Pumpkins", { "Pumpkin" })
+		ZECwareInternal.Functions.SetBringLocationToPlayer()
+		ZECwareInternal.Functions.BringItems("Pumpkins", { "Pumpkin" })
 	end)
 	Halloween:AddButton("Bring Candles", function()
-		voidwareInternal.Functions.SetBringLocationToPlayer()
-		voidwareInternal.Functions.BringItems("Candles", { "Halloween Candle" })
+		ZECwareInternal.Functions.SetBringLocationToPlayer()
+		ZECwareInternal.Functions.BringItems("Candles", { "Halloween Candle" })
 	end)
 	Halloween:AddButton("Open All Chests via Auto Chest", function()
 		if not Toggles.AutoChestToggle then
@@ -15256,7 +15889,7 @@ do
 	end)
 	Halloween:AddButton("Teleport to Halloween House", function()
 		if not Options.HalloweenHouseChoice.Value then
-			voidwareInternal.Functions.Alert("You must choose a house to tp to first!", 3)
+			ZECwareInternal.Functions.Alert("You must choose a house to tp to first!", 3)
 
 			return
 		end
@@ -15268,13 +15901,13 @@ do
 
 			if v.PrimaryPart then
 				LocalPlayer.Character:PivotTo(v:GetPrimaryPartCFrame() + Vector3.new(0, 50, 0))
-				voidwareInternal.Functions.Alert("Successfully teleported to " .. tostring(Options.HalloweenHouseChoice.Value) .. "! Good luck 👻", 3)
+				ZECwareInternal.Functions.Alert("Successfully teleported to " .. tostring(Options.HalloweenHouseChoice.Value) .. "! Good luck 👻", 3)
 
 				continue
 			end
 
 			table.insert(t169, tostring(Options.HalloweenHouseChoice.Value))
-			voidwareInternal.Functions.Alert("Unable to teleport to " .. tostring(Options.HalloweenHouseChoice.Value) .. "! Try another one :c", 5)
+			ZECwareInternal.Functions.Alert("Unable to teleport to " .. tostring(Options.HalloweenHouseChoice.Value) .. "! Try another one :c", 5)
 			pcall(function()
 				Options.HalloweenHouseChoice:SetValues(CleanTable(t168))
 			end)
@@ -15291,15 +15924,15 @@ do
 	local Taming = t8.Main:AddLeftGroupbox("Taming", "land-plot")
 
 	Taming:AddButton("Equip Zookeeper class", function()
-		voidwareInternal.Functions.EquipClass("Zookeeper", 3, true)
+		ZECwareInternal.Functions.EquipClass("Zookeeper", 3, true)
 	end)
 	Taming:AddButton("Bring Carrots", function()
-		voidwareInternal.Functions.SetBringLocationToPlayer()
-		voidwareInternal.Functions.BringItems("Carrots", { "Carrot" })
+		ZECwareInternal.Functions.SetBringLocationToPlayer()
+		ZECwareInternal.Functions.BringItems("Carrots", { "Carrot" })
 	end)
 	Taming:AddButton("Bring Steak", function()
-		voidwareInternal.Functions.SetBringLocationToPlayer()
-		voidwareInternal.Functions.BringItems("Steak", {
+		ZECwareInternal.Functions.SetBringLocationToPlayer()
+		ZECwareInternal.Functions.BringItems("Steak", {
 			"Steak",
 			"Morsel",
 			"Cooked Morsel",
@@ -15345,7 +15978,7 @@ do
 			end
 
 			if not ok then
-				voidwareInternal.Functions.Alert("There was an error :c Your executor might not support this", 3)
+				ZECwareInternal.Functions.Alert("There was an error :c Your executor might not support this", 3)
 			end
 		elseif u2070 then
 			pcall(u2070)
@@ -15374,7 +16007,7 @@ do
 			end)
 
 			if not ok then
-				voidwareInternal.Functions.Alert("There was an error :c Your executor might not support this", 3)
+				ZECwareInternal.Functions.Alert("There was an error :c Your executor might not support this", 3)
 			end
 		end
 	end)
@@ -15384,7 +16017,7 @@ local Fishing = t8.Main:AddLeftGroupbox("Fishing", "fish")
 
 Fishing:AddButton("Teleport to Fishing Hut", function()
 	if not workspace.Map.Landmarks:FindFirstChild("Fishing Hut") then
-		voidwareInternal.Functions.Alert("Fishing Hut not spawned on the map :c")
+		ZECwareInternal.Functions.Alert("Fishing Hut not spawned on the map :c")
 
 		return
 	end
@@ -15403,7 +16036,7 @@ Fishing:AddToggle("InstantCatch", {
 }):OnChanged(addModify(ReplicatedStorage2:WaitForChild("Tools")["Fishing Rod"], "InstantCatch", function(p521)
 	return p521.Pull
 end, "CatchGoal", "CatchProgress", true))
-voidwareInternal.Functions.FindMapTargets = function(p522)
+ZECwareInternal.Functions.FindMapTargets = function(p522)
 	local t172 = {}
 
 	check = function(p523)
@@ -15455,12 +16088,12 @@ do
 		Default = false
 	}):OnChanged(function(p524)
 		if p524 then
-			voidwareInternal.Temp.LowGFX_Originals = voidwareInternal.Temp.LowGFX_Originals or {}
+			ZECwareInternal.Temp.LowGFX_Originals = ZECwareInternal.Temp.LowGFX_Originals or {}
 
 			local Terrain = workspace:FindFirstChildOfClass("Terrain")
 
 			if Terrain then
-				voidwareInternal.Temp.LowGFX_Originals.Terrain = {
+				ZECwareInternal.Temp.LowGFX_Originals.Terrain = {
 					WaterWaveSize = Terrain.WaterWaveSize,
 					WaterWaveSpeed = Terrain.WaterWaveSpeed,
 					WaterReflectance = Terrain.WaterReflectance,
@@ -15472,7 +16105,7 @@ do
 				Terrain.WaterTransparency = 1
 			end
 
-			voidwareInternal.Temp.LowGFX_Originals.Lighting = {
+			ZECwareInternal.Temp.LowGFX_Originals.Lighting = {
 				GlobalShadows = Lighting.GlobalShadows,
 				FogEnd = Lighting.FogEnd,
 				FogStart = Lighting.FogStart
@@ -15481,14 +16114,14 @@ do
 			Lighting.FogEnd = 9e9
 			Lighting.FogStart = 9e9
 			pcall(function()
-				voidwareInternal.Temp.LowGFX_Originals.QualityLevel = settings().Rendering.QualityLevel
+				ZECwareInternal.Temp.LowGFX_Originals.QualityLevel = settings().Rendering.QualityLevel
 				settings().Rendering.QualityLevel = 1
 			end)
-			voidwareInternal.Temp.LowGFX_Originals.BaseParts = {}
+			ZECwareInternal.Temp.LowGFX_Originals.BaseParts = {}
 
 			for _, descendant in pairs(game:GetDescendants()) do
 				if descendant:IsA("BasePart") then
-					voidwareInternal.Temp.LowGFX_Originals.BaseParts[descendant] = {
+					ZECwareInternal.Temp.LowGFX_Originals.BaseParts[descendant] = {
 						Material = descendant.Material,
 						Reflectance = descendant.Reflectance,
 						BackSurface = descendant.BackSurface,
@@ -15507,24 +16140,24 @@ do
 					descendant.RightSurface = "SmoothNoOutlines"
 					descendant.TopSurface = "SmoothNoOutlines"
 				elseif descendant:IsA("Decal") then
-					voidwareInternal.Temp.LowGFX_Originals[descendant] = descendant.Transparency
+					ZECwareInternal.Temp.LowGFX_Originals[descendant] = descendant.Transparency
 					descendant.Transparency = 1
 				elseif descendant:IsA("ParticleEmitter") or descendant:IsA("Trail") then
-					voidwareInternal.Temp.LowGFX_Originals[descendant] = descendant.Lifetime
+					ZECwareInternal.Temp.LowGFX_Originals[descendant] = descendant.Lifetime
 					descendant.Lifetime = NumberRange.new(0)
 				end
 			end
 
-			voidwareInternal.Temp.LowGFX_Originals.PostEffects = {}
+			ZECwareInternal.Temp.LowGFX_Originals.PostEffects = {}
 
 			for _, descendant in pairs(Lighting:GetDescendants()) do
 				if descendant:IsA("PostEffect") then
-					voidwareInternal.Temp.LowGFX_Originals.PostEffects[descendant] = descendant.Enabled
+					ZECwareInternal.Temp.LowGFX_Originals.PostEffects[descendant] = descendant.Enabled
 					descendant.Enabled = false
 				end
 			end
 
-			voidwareInternal.Temp.LowGFX_DescendantConn = workspace.DescendantAdded:Connect(function(descendant)
+			ZECwareInternal.Temp.LowGFX_DescendantConn = workspace.DescendantAdded:Connect(function(descendant)
 				task.spawn(function()
 					if descendant:IsA("ForceField") or descendant:IsA("Sparkles") or descendant:IsA("Smoke") or descendant:IsA("Fire") or descendant:IsA("Beam") then
 						RunService2.Heartbeat:Wait()
@@ -15535,27 +16168,27 @@ do
 		else
 			local Terrain = workspace:FindFirstChildOfClass("Terrain")
 
-			if Terrain and voidwareInternal.Temp.LowGFX_Originals and voidwareInternal.Temp.LowGFX_Originals.Terrain then
-				Terrain.WaterWaveSize = voidwareInternal.Temp.LowGFX_Originals.Terrain.WaterWaveSize
-				Terrain.WaterWaveSpeed = voidwareInternal.Temp.LowGFX_Originals.Terrain.WaterWaveSpeed
-				Terrain.WaterReflectance = voidwareInternal.Temp.LowGFX_Originals.Terrain.WaterReflectance
-				Terrain.WaterTransparency = voidwareInternal.Temp.LowGFX_Originals.Terrain.WaterTransparency
+			if Terrain and ZECwareInternal.Temp.LowGFX_Originals and ZECwareInternal.Temp.LowGFX_Originals.Terrain then
+				Terrain.WaterWaveSize = ZECwareInternal.Temp.LowGFX_Originals.Terrain.WaterWaveSize
+				Terrain.WaterWaveSpeed = ZECwareInternal.Temp.LowGFX_Originals.Terrain.WaterWaveSpeed
+				Terrain.WaterReflectance = ZECwareInternal.Temp.LowGFX_Originals.Terrain.WaterReflectance
+				Terrain.WaterTransparency = ZECwareInternal.Temp.LowGFX_Originals.Terrain.WaterTransparency
 			end
 
-			if voidwareInternal.Temp.LowGFX_Originals and voidwareInternal.Temp.LowGFX_Originals.Lighting then
-				Lighting.GlobalShadows = voidwareInternal.Temp.LowGFX_Originals.Lighting.GlobalShadows
-				Lighting.FogEnd = voidwareInternal.Temp.LowGFX_Originals.Lighting.FogEnd
-				Lighting.FogStart = voidwareInternal.Temp.LowGFX_Originals.Lighting.FogStart
+			if ZECwareInternal.Temp.LowGFX_Originals and ZECwareInternal.Temp.LowGFX_Originals.Lighting then
+				Lighting.GlobalShadows = ZECwareInternal.Temp.LowGFX_Originals.Lighting.GlobalShadows
+				Lighting.FogEnd = ZECwareInternal.Temp.LowGFX_Originals.Lighting.FogEnd
+				Lighting.FogStart = ZECwareInternal.Temp.LowGFX_Originals.Lighting.FogStart
 			end
 
 			pcall(function()
-				if voidwareInternal.Temp.LowGFX_Originals and voidwareInternal.Temp.LowGFX_Originals.QualityLevel then
-					settings().Rendering.QualityLevel = voidwareInternal.Temp.LowGFX_Originals.QualityLevel
+				if ZECwareInternal.Temp.LowGFX_Originals and ZECwareInternal.Temp.LowGFX_Originals.QualityLevel then
+					settings().Rendering.QualityLevel = ZECwareInternal.Temp.LowGFX_Originals.QualityLevel
 				end
 			end)
 
-			if voidwareInternal.Temp.LowGFX_Originals and voidwareInternal.Temp.LowGFX_Originals.BaseParts then
-				for k, basePart in pairs(voidwareInternal.Temp.LowGFX_Originals.BaseParts) do
+			if ZECwareInternal.Temp.LowGFX_Originals and ZECwareInternal.Temp.LowGFX_Originals.BaseParts then
+				for k, basePart in pairs(ZECwareInternal.Temp.LowGFX_Originals.BaseParts) do
 					if k and k.Parent then
 						k.Material = basePart.Material
 						k.Reflectance = basePart.Reflectance
@@ -15569,8 +16202,8 @@ do
 				end
 			end
 
-			if voidwareInternal.Temp.LowGFX_Originals then
-				for k, lowGFXOriginal in pairs(voidwareInternal.Temp.LowGFX_Originals) do
+			if ZECwareInternal.Temp.LowGFX_Originals then
+				for k, lowGFXOriginal in pairs(ZECwareInternal.Temp.LowGFX_Originals) do
 					if typeof(k) == "Instance" and k:IsA("Decal") then
 						k.Transparency = lowGFXOriginal
 					elseif typeof(k) == "Instance" and (k:IsA("ParticleEmitter") or k:IsA("Trail")) then
@@ -15579,30 +16212,30 @@ do
 				end
 			end
 
-			if voidwareInternal.Temp.LowGFX_Originals and voidwareInternal.Temp.LowGFX_Originals.PostEffects then
-				for k, postEffect in pairs(voidwareInternal.Temp.LowGFX_Originals.PostEffects) do
+			if ZECwareInternal.Temp.LowGFX_Originals and ZECwareInternal.Temp.LowGFX_Originals.PostEffects then
+				for k, postEffect in pairs(ZECwareInternal.Temp.LowGFX_Originals.PostEffects) do
 					if k and k.Parent then
 						k.Enabled = postEffect
 					end
 				end
 			end
 
-			if voidwareInternal.Temp.LowGFX_DescendantConn then
-				voidwareInternal.Temp.LowGFX_DescendantConn:Disconnect()
-				voidwareInternal.Temp.LowGFX_DescendantConn = nil
+			if ZECwareInternal.Temp.LowGFX_DescendantConn then
+				ZECwareInternal.Temp.LowGFX_DescendantConn:Disconnect()
+				ZECwareInternal.Temp.LowGFX_DescendantConn = nil
 			end
 
-			voidwareInternal.Temp.LowGFX_Originals = nil
+			ZECwareInternal.Temp.LowGFX_Originals = nil
 		end
 	end)
 
 	local function cleanupBigTrees()
-		local v2109 = voidwareInternal.Functions.FindMapTargets(function(p525)
+		local v2109 = ZECwareInternal.Functions.FindMapTargets(function(p525)
 			return string.find(string.lower(tostring(p525.Name)), "treebig")
 		end)
 
 		if #v2109 < 1 then
-			voidwareInternal.Functions.Alert("No big trees for cleanup :c", 1)
+			ZECwareInternal.Functions.Alert("No big trees for cleanup :c", 1)
 
 			return
 		end
@@ -15617,16 +16250,16 @@ do
 			end)
 		end
 
-		voidwareInternal.Functions.Alert("Cleaned up " .. tostring(#v2109) .. " big trees!", 1)
+		ZECwareInternal.Functions.Alert("Cleaned up " .. tostring(#v2109) .. " big trees!", 1)
 	end
 
 	t61.CLEANUP_BIG_TREES = cleanupBigTrees
 	Performance:AddButton("Cleanup Big Trees", cleanupBigTrees)
 	Performance:AddButton("Cleanup Logs", function()
-		local v2112 = voidwareInternal.Functions.FindMapTargets({ "Log" })
+		local v2112 = ZECwareInternal.Functions.FindMapTargets({ "Log" })
 
 		if #v2112 < 1 then
-			voidwareInternal.Functions.Alert("No logs for cleanup :c", 1)
+			ZECwareInternal.Functions.Alert("No logs for cleanup :c", 1)
 
 			return
 		end
@@ -15641,7 +16274,7 @@ do
 			end)
 		end
 
-		voidwareInternal.Functions.Alert("Cleaned up " .. tostring(#v2112) .. " big trees!", 1)
+		ZECwareInternal.Functions.Alert("Cleaned up " .. tostring(#v2112) .. " big trees!", 1)
 	end, "This delets ALL logs from the map PERMANENTLY!")
 end
 
@@ -15898,7 +16531,7 @@ do
 		local v2144, v2145, v2146, v2147, Character, HumanoidRootPart, PrimaryPart, tree, Magnitude, Magnitude2, v2154, v2155, PrimaryPart2, t177, v2158, v2159, v2160, CFrame_, attribute, ok3, result, attribute2
 
 		if not Toggles.WebBallAuraToggle or not Toggles.WebBallAuraToggle.Value then
-			v2144, v2145 = voidwareInternal.Functions.GetInventoryTool()
+			v2144, v2145 = ZECwareInternal.Functions.GetInventoryTool()
 			v2146 = v2144
 			v2147 = v2145
 
@@ -16000,8 +16633,8 @@ do
 		local v2168
 
 		if p546:FindFirstChild("cobwebclump") then
-			if voidwareInternal.Functions.ResolveHalloweenScythe == nil or type(voidwareInternal.Functions.ResolveHalloweenScythe) ~= "function" then
-				v2144, v2145 = voidwareInternal.Functions.GetInventoryTool()
+			if ZECwareInternal.Functions.ResolveHalloweenScythe == nil or type(ZECwareInternal.Functions.ResolveHalloweenScythe) ~= "function" then
+				v2144, v2145 = ZECwareInternal.Functions.GetInventoryTool()
 				v2146 = v2144
 				v2147 = v2145
 
@@ -16100,13 +16733,13 @@ do
 				return
 			end
 
-			v2168 = voidwareInternal.Functions.ResolveHalloweenScythe()
+			v2168 = ZECwareInternal.Functions.ResolveHalloweenScythe()
 
 			if not v2168 then
 				return
 			end
 
-			v2146 = voidwareInternal.Functions.ForceEquipTool(v2168)
+			v2146 = ZECwareInternal.Functions.ForceEquipTool(v2168)
 			v2147 = "MeleeWeapon"
 
 			if shared.KillauraDebug then
@@ -16210,8 +16843,8 @@ do
 			ok = not tostring(p546.Parent.Parent):lower():find("happyhalloween")
 		end
 
-		if ok or voidwareInternal.Functions.ResolveHalloweenScythe == nil or type(voidwareInternal.Functions.ResolveHalloweenScythe) ~= "function" then
-			v2146, v2147 = voidwareInternal.Functions.GetInventoryTool()
+		if ok or ZECwareInternal.Functions.ResolveHalloweenScythe == nil or type(ZECwareInternal.Functions.ResolveHalloweenScythe) ~= "function" then
+			v2146, v2147 = ZECwareInternal.Functions.GetInventoryTool()
 
 			if shared.KillauraDebug then
 				print("damagechar", p546, tostring(v2146), tostring(v2147))
@@ -16308,13 +16941,13 @@ do
 			return
 		end
 
-		v2168 = voidwareInternal.Functions.ResolveHalloweenScythe()
+		v2168 = ZECwareInternal.Functions.ResolveHalloweenScythe()
 
 		if not v2168 then
 			return
 		end
 
-		v2146 = voidwareInternal.Functions.ForceEquipTool(v2168)
+		v2146 = ZECwareInternal.Functions.ForceEquipTool(v2168)
 		v2147 = "MeleeWeapon"
 
 		if shared.KillauraDebug then
@@ -16520,7 +17153,7 @@ do
 			end
 
 			if Toggles.OreAuraToggle and Toggles.OreAuraToggle.Value then
-				for R, R in pairs(voidwareInternal.Craters) do
+				for R, R in pairs(ZECwareInternal.Craters) do
 					if R.ClassName ~= "Model" then
 						continue
 					end
@@ -16543,9 +17176,9 @@ do
 				end
 			end
 
-			if Toggles.WebBallAuraToggle and Toggles.WebBallAuraToggle.Value and voidwareInternal.Functions.ResolveHalloweenScythe ~= nil and type(voidwareInternal.Functions.ResolveHalloweenScythe) == "function" then
-				if voidwareInternal.Functions.ResolveHalloweenScythe() ~= nil then
-					for R, R in pairs(voidwareInternal.WebBalls) do
+			if Toggles.WebBallAuraToggle and Toggles.WebBallAuraToggle.Value and ZECwareInternal.Functions.ResolveHalloweenScythe ~= nil and type(ZECwareInternal.Functions.ResolveHalloweenScythe) == "function" then
+				if ZECwareInternal.Functions.ResolveHalloweenScythe() ~= nil then
+					for R, R in pairs(ZECwareInternal.WebBalls) do
 						if R.ClassName ~= "Model" then
 							warn("exit 1")
 
@@ -16576,7 +17209,7 @@ task.spawn(function()
 				return
 			end
 
-			local m, l = voidwareInternal.Functions.GetInventoryTool()
+			local m, l = ZECwareInternal.Functions.GetInventoryTool()
 
 			if m and l == "MeleeWeapon" then
 				local s = findNearbyTargets(Options.KillAuraRange.Value)
@@ -16611,9 +17244,9 @@ end)
 do
 	Toggles.KillAuraToggle:OnChanged(function(p552)
 		if p552 then
-			voidwareInternal.Functions.Alert("Kill Aura Enabled! Make sure to equip a tool", 3)
+			ZECwareInternal.Functions.Alert("Kill Aura Enabled! Make sure to equip a tool", 3)
 		else
-			voidwareInternal.Functions.Alert("Kill Aura Disabled", 3)
+			ZECwareInternal.Functions.Alert("Kill Aura Disabled", 3)
 		end
 	end)
 end
@@ -16685,7 +17318,7 @@ end
 do
 	Toggles.AutoChopTrees:OnChanged(function(p554)
 		if p554 then
-			voidwareInternal.Functions.Alert("Tree Farm Enabled! Make sure to equip a tool", 3)
+			ZECwareInternal.Functions.Alert("Tree Farm Enabled! Make sure to equip a tool", 3)
 			task.spawn(function()
 				repeat
 					if LocalPlayer.Character then
@@ -16697,7 +17330,7 @@ do
 							end
 						end
 
-						if voidwareInternal.Functions.GetInventoryTool() then
+						if ZECwareInternal.Functions.GetInventoryTool() then
 							local Value2 = Toggles.AutoTPTargets and Toggles.AutoTPTargets.Value
 							local v2231 = tonumber(Options.AutoChopTreesRange.Value)
 							local v2232
@@ -16731,12 +17364,12 @@ do
 				until not Toggles.AutoChopTrees.Value or lib.Unloaded
 			end)
 		else
-			voidwareInternal.Functions.Alert("Tree Farm Disabled", 3)
+			ZECwareInternal.Functions.Alert("Tree Farm Disabled", 3)
 		end
 	end)
 end
 
-voidwareInternal.Functions.GetBandageFromInventory = function(p555)
+ZECwareInternal.Functions.GetBandageFromInventory = function(p555)
 	local Inventory = LocalPlayer:WaitForChild("Inventory")
 
 	for _, child in pairs(Inventory:GetChildren()) do
@@ -16755,7 +17388,7 @@ voidwareInternal.Functions.GetBandageFromInventory = function(p555)
 end
 
 do
-	voidwareInternal.Functions.GetHealth = function()
+	ZECwareInternal.Functions.GetHealth = function()
 		if not LocalPlayer.Character then
 			return
 		end
@@ -16768,70 +17401,361 @@ do
 	end
 end
 
-voidwareInternal.Functions.EquipItem = function(p556)
+ZECwareInternal.Functions.EquipItem = function(p556)
 	game:GetService("ReplicatedStorage"):WaitForChild("RemoteEvents"):WaitForChild("EquipItemHandle"):FireServer(unpack({
 		"FireAllClients",
 		p556
 	}))
 end
-voidwareInternal.Functions.ConsumeItem = function(p557)
+ZECwareInternal.Functions.ConsumeItem = function(p557)
 	local t180 = { p557 }
 
 	game:GetService("ReplicatedStorage"):WaitForChild("RemoteEvents"):WaitForChild("RequestConsumeItem"):InvokeServer(unpack(t180))
 end
 
 do
-	local Teleport = t8.Main:AddLeftGroupbox("Teleport", "telescope")
+	local v2243 = t8.Main:AddLeftGroupbox("Auto Eat", "carrot")
+	local t181 = {}
 
-	voidwareInternal.Functions.CleanAntiVoid = function()
-		if voidwareInternal.Temp.AntiVoidLoop then
-			task.cancel(voidwareInternal.Temp.AntiVoidLoop)
-			voidwareInternal.Temp.AntiVoidLoop = nil
-		end
-
-		if voidwareInternal.Temp.AntiVoidConnection then
-			voidwareInternal.Temp.AntiVoidConnection:Disconnect()
-			voidwareInternal.Temp.AntiVoidConnection = nil
-		end
-
-		if voidwareInternal.Temp.AntiVoidRespawn then
-			voidwareInternal.Temp.AntiVoidRespawn:Disconnect()
-			voidwareInternal.Temp.AntiVoidRespawn = nil
-		end
-
-		if voidwareInternal.Temp.AntiVoidPart then
-			voidwareInternal.Temp.AntiVoidPart:Destroy()
-			voidwareInternal.Temp.AntiVoidPart = nil
+	for _, v in pairs(t16) do
+		if v ~= "Bandage" and v ~= "MedKit" and v ~= "Berry" and v ~= "Morsel" and v ~= "Steak" then
+			table.insert(t181, v)
 		end
 	end
-	Teleport:AddToggle("AntiVoid", {
-		Text = "Anti Void",
-		Default = true
+
+	local t182 = {
+		"Stew",
+		"Steak Dinner"
+	}
+
+	v2243:AddDropdown("AutoFillHungerDropdown", {
+		Text = "Auto Eat Food",
+		Values = t181,
+		Multi = true,
+		Default = {
+			"Carrot",
+			"Apple",
+			"Cake"
+		}
 	})
-	Toggles.AntiVoid:OnChanged(function(p564)
-		if p564 then
-			voidwareInternal.Functions.Alert("Anti Void Enabled", 3)
-			voidwareInternal.Temp.AntiVoidEnabled = true
-			voidwareInternal.Temp.AntiVoidPart = nil
-			voidwareInternal.Temp.AntiVoidConnection = nil
-			createAntiVoidPart = function()
-				if voidwareInternal.Temp.AntiVoidPart then
-					voidwareInternal.Temp.AntiVoidPart:Destroy()
+	v2243:AddSlider("AutoEatHealth", {
+		Text = "Eat When Hunger Below",
+		Default = 80,
+		Min = 1,
+		Max = 200,
+		Rounding = 1
+	})
+	ZECwareInternal.Functions.FetchFood = function()
+		local Value2 = Options.AutoFillHungerDropdown and Options.AutoFillHungerDropdown.Value or {}
+
+		for _, v in pairs(Value2) do
+			if not ZECwareInternal[v] or not (#ZECwareInternal[v] > 0) then
+				continue
+			end
+
+			for _, v3 in pairs(ZECwareInternal[v]) do
+				if v3.ClassName ~= "Model" or v3.PrimaryPart == nil then
+					continue
 				end
 
-				voidwareInternal.Temp.AntiVoidPart = Instance.new("Part")
-				voidwareInternal.Temp.AntiVoidPart.Size = Vector3.new(10000, 1, 10000)
-				voidwareInternal.Temp.AntiVoidPart.Transparency = 0.5
-				voidwareInternal.Temp.AntiVoidPart.Material = Enum.Material.ForceField
-				voidwareInternal.Temp.AntiVoidPart.Color = Color3.fromRGB(0, 255, 255)
-				voidwareInternal.Temp.AntiVoidPart.CanCollide = true
-				voidwareInternal.Temp.AntiVoidPart.Anchored = true
-				voidwareInternal.Temp.AntiVoidPart.CanQuery = false
-				voidwareInternal.Temp.AntiVoidPart.Parent = workspace
+				return v3
+			end
+		end
+	end
+	ZECwareInternal.Functions.GetHunger = function()
+		return LocalPlayer:GetAttribute("Hunger") and tonumber(LocalPlayer:GetAttribute("Hunger"))
+	end
+	ZECwareInternal.Functions.PickupStoreItem = function(p558)
+		local t183 = { p558 }
+
+		game:GetService("ReplicatedStorage"):WaitForChild("RemoteEvents"):WaitForChild("RequestHotbarItem"):InvokeServer(unpack(t183))
+	end
+
+	local t184 = {
+		0,
+		45,
+		90,
+		135,
+		180,
+		225,
+		270,
+		315
+	}
+
+	v2243:AddToggle("AutoEat", {
+		Text = "Auto Eat",
+		Default = false
+	}):OnChanged(function(p559)
+		if p559 then
+			task.spawn(function()
+				repeat
+					task.wait(1)
+
+					if not Toggles.AutoEat.Value or lib.Unloaded then
+						return
+					end
+
+					task.spawn(function()
+						local v2255 = Options.AutoEatHealth and Options.AutoEatHealth.Value and tonumber(Options.AutoEatHealth.Value) or 40
+						local v2256 = ZECwareInternal.Functions.GetHunger()
+
+						if not v2256 then
+							return
+						end
+
+						if v2256 < v2255 then
+							local v2257 = ZECwareInternal.Functions.FetchFood()
+
+							if not v2257 then
+								ZECwareInternal.Functions.Alert("No food for consuming found :c")
+
+								return
+							end
+
+							local primaryPartCFrame = LocalPlayer.Character:GetPrimaryPartCFrame()
+							local v2259 = v2257
+							local primaryPartCFrame2 = v2259:GetPrimaryPartCFrame()
+							local v2261 = primaryPartCFrame2.Position + Vector3.new(0, 10, 0)
+
+							pcall(function()
+								LocalPlayer.Character:PivotTo(CFrame.new(v2261))
+							end)
+							RunService2.Heartbeat:Wait()
+
+							for _, v in ipairs(t184) do
+								if not Toggles.AutoEat.Value or lib.Unloaded or not v2259.Parent or not v2259.PrimaryPart then
+									break
+								end
+
+								local v2264 = math.rad(v)
+								local vector3 = Vector3.new(math.cos(v2264) * 5, 10, math.sin(v2264) * 5)
+
+								pcall(function()
+									LocalPlayer.Character:PivotTo(CFrame.new(primaryPartCFrame2.Position + vector3))
+								end)
+
+								if not table.find(t182, tostring(v2259)) then
+									ZECwareInternal.Functions.ConsumeItem(v2259)
+									RunService2.Heartbeat:Wait()
+									task.wait(0.1)
+
+									continue
+								end
+
+								ZECwareInternal.Functions.PickupStoreItem(v2259)
+								task.wait(0.1)
+
+								local v2266 = ZECwareInternal.Functions.FindFromInventory(tostring(v2259), true)
+
+								if not v2266 then
+									RunService2.Heartbeat:Wait()
+									task.wait(0.1)
+
+									continue
+								end
+
+								ZECwareInternal.Functions.ConsumeItem(v2266)
+
+								break
+							end
+
+							LocalPlayer.Character:PivotTo(primaryPartCFrame)
+						end
+					end)
+				until not Toggles.AutoEat.Value or lib.Unloaded
+			end)
+		end
+	end)
+end
+
+local v2267 = t8.Main:AddRightGroupbox("Auto Bandage", "heart")
+
+v2267:AddToggle("AutoBandage", {
+	Text = "Auto Bandage",
+	Default = false
+})
+v2267:AddToggle("MedkitIncluded", {
+	Text = "MedKit included",
+	Default = true
+})
+v2267:AddSlider("HealthThresholdBandage", {
+	Text = "Heal When Below",
+	Default = 40,
+	Min = 1,
+	Max = 100,
+	Rounding = 1
+})
+Toggles.AutoBandage:OnChanged(function(p560)
+	if p560 then
+		task.spawn(function()
+			repeat
+				task.wait(1)
+
+				if not Toggles.AutoBandage.Value or lib.Unloaded then
+					return
+				end
+
+				task.spawn(function()
+					local v2268 = Options.HealthThresholdBandage and Options.HealthThresholdBandage.Value and tonumber(Options.HealthThresholdBandage.Value) or 40
+					local v2269 = ZECwareInternal.Functions.GetHealth()
+
+					if not v2269 then
+						return
+					end
+
+					if v2269 < v2268 then
+						local v2270 = ZECwareInternal.Functions.GetBandageFromInventory(Toggles.MedkitIncluded and Toggles.MedkitIncluded.Value or false)
+
+						if not v2270 then
+							return
+						end
+
+						ZECwareInternal.Functions.EquipItem(v2270)
+						ZECwareInternal.Functions.ConsumeItem(v2270)
+					end
+				end)
+			until not Toggles.AutoBandage.Value or lib.Unloaded
+		end)
+	end
+end)
+ZECwareInternal.Functions.ExpandEntityHitboxes = function(p561)
+	ZECwareInternal.Temp.OriginalHitboxSizes = ZECwareInternal.Temp.OriginalHitboxSizes or {}
+
+	local children = game.workspace.Characters:GetChildren()
+
+	for _, child in pairs(children) do
+		if child:IsA("Model") and child.PrimaryPart then
+			pcall(function()
+				if not ZECwareInternal.Temp.OriginalHitboxSizes[child] then
+					ZECwareInternal.Temp.OriginalHitboxSizes[child] = child.PrimaryPart.Size
+				end
+
+				child.PrimaryPart.Transparency = 1
+				child.PrimaryPart.CanCollide = false
+				child.PrimaryPart.CanQuery = true
+				child.PrimaryPart.Size = ZECwareInternal.Temp.OriginalHitboxSizes[child] * p561
+			end)
+		end
+	end
+end
+ZECwareInternal.Functions.RestoreEntityHitboxes = function()
+	if ZECwareInternal.Temp.OriginalHitboxSizes then
+		for k, originalHitboxSize in pairs(ZECwareInternal.Temp.OriginalHitboxSizes) do
+			pcall(function()
+				if k and k.Parent and k.PrimaryPart then
+					k.PrimaryPart.Size = originalHitboxSize
+				end
+			end)
+		end
+
+		ZECwareInternal.Temp.OriginalHitboxSizes = {}
+	end
+end
+
+do
+	local v2276 = t8.Main:AddLeftGroupbox("Hitbox Expansion", "expand")
+
+	v2276:AddToggle("HitboxToggle", {
+		Text = "Enable Hitbox Expansion",
+		Default = false
+	}):OnChanged(function(p562)
+		if p562 then
+			ZECwareInternal.Connections.HitboxConnection = workspace.Characters.ChildAdded:Connect(function(R)
+				if R:IsA("Model") and R.PrimaryPart then
+					pcall(function()
+						if not ZECwareInternal.Temp.OriginalHitboxSizes[R] then
+							ZECwareInternal.Temp.OriginalHitboxSizes[R] = R.PrimaryPart.Size
+						end
+
+						R.PrimaryPart.Transparency = 1
+						R.PrimaryPart.CanCollide = false
+						R.PrimaryPart.CanQuery = true
+						R.PrimaryPart.Size = ZECwareInternal.Temp.OriginalHitboxSizes[R] * multiplier
+					end)
+				end
+			end)
+			ZECwareInternal.Functions.ExpandEntityHitboxes(Options.HitboxMultiplier.Value)
+			ZECwareInternal.Functions.Alert("Hitboxes expanded by " .. Options.HitboxMultiplier.Value .. "x", 3)
+		else
+			if ZECwareInternal.Connections.HitboxConnection then
+				pcall(function()
+					ZECwareInternal.Connections.HitboxConnection:Disconnect()
+				end)
+				ZECwareInternal.Connections.HitboxConnection = nil
+			end
+
+			ZECwareInternal.Functions.RestoreEntityHitboxes()
+			ZECwareInternal.Functions.Alert("Hitboxes restored to original size", 3)
+		end
+	end)
+	ZECwareInternal.Functions.CreateSliderInputMiddleware(v2276, {
+		metaName = "HitboxMultiplier",
+		name = "Hitbox Size Multiplier",
+		default = 5,
+		max = 20
+	}):OnChanged(function(p563)
+		if Toggles.HitboxToggle.Value then
+			ZECwareInternal.Functions.ExpandEntityHitboxes(p563)
+			ZECwareInternal.Functions.Alert("Hitboxes updated to " .. p563 .. "x", 3)
+		end
+	end)
+end
+
+do
+	local t185 = {
+		["Large Cabin"] = Vector3.new(-608, 10, -182)
+	}
+	local Teleport = t8.Main:AddLeftGroupbox("Teleport", "telescope")
+
+	ZECwareInternal.Functions.CleanAntiZEC = function()
+		if ZECwareInternal.Temp.AntiZECLoop then
+			task.cancel(ZECwareInternal.Temp.AntiZECLoop)
+			ZECwareInternal.Temp.AntiZECLoop = nil
+		end
+
+		if ZECwareInternal.Temp.AntiZECConnection then
+			ZECwareInternal.Temp.AntiZECConnection:Disconnect()
+			ZECwareInternal.Temp.AntiZECConnection = nil
+		end
+
+		if ZECwareInternal.Temp.AntiZECRespawn then
+			ZECwareInternal.Temp.AntiZECRespawn:Disconnect()
+			ZECwareInternal.Temp.AntiZECRespawn = nil
+		end
+
+		if ZECwareInternal.Temp.AntiZECPart then
+			ZECwareInternal.Temp.AntiZECPart:Destroy()
+			ZECwareInternal.Temp.AntiZECPart = nil
+		end
+	end
+	Teleport:AddToggle("AntiZEC", {
+		Text = "Anti ZEC",
+		Default = true
+	})
+	Toggles.AntiZEC:OnChanged(function(p564)
+		if p564 then
+			ZECwareInternal.Functions.Alert("Anti ZEC Enabled", 3)
+			ZECwareInternal.Temp.AntiZECEnabled = true
+			ZECwareInternal.Temp.AntiZECPart = nil
+			ZECwareInternal.Temp.AntiZECConnection = nil
+			createAntiZECPart = function()
+				if ZECwareInternal.Temp.AntiZECPart then
+					ZECwareInternal.Temp.AntiZECPart:Destroy()
+				end
+
+				ZECwareInternal.Temp.AntiZECPart = Instance.new("Part")
+				ZECwareInternal.Temp.AntiZECPart.Size = Vector3.new(10000, 1, 10000)
+				ZECwareInternal.Temp.AntiZECPart.Transparency = 0.5
+				ZECwareInternal.Temp.AntiZECPart.Material = Enum.Material.ForceField
+				ZECwareInternal.Temp.AntiZECPart.Color = Color3.fromRGB(0, 255, 255)
+				ZECwareInternal.Temp.AntiZECPart.CanCollide = true
+				ZECwareInternal.Temp.AntiZECPart.Anchored = true
+				ZECwareInternal.Temp.AntiZECPart.CanQuery = false
+				ZECwareInternal.Temp.AntiZECPart.Parent = workspace
 
 				local now = tick()
 
-				voidwareInternal.Temp.AntiVoidConnection = voidwareInternal.Temp.AntiVoidPart.Touched:Connect(function(part)
+				ZECwareInternal.Temp.AntiZECConnection = ZECwareInternal.Temp.AntiZECPart.Touched:Connect(function(part)
 					if part.Parent == LocalPlayer.Character then
 						if LocalPlayer.Character:FindFirstChild("Humanoid") and LocalPlayer.Character.Humanoid.Health > 0 and now < tick() then
 							local HumanoidRootPart = LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
@@ -16844,11 +17768,11 @@ do
 					end
 				end)
 			end
-			createAntiVoidPart()
-			voidwareInternal.Temp.AntiVoidLoop = task.spawn(function()
+			createAntiZECPart()
+			ZECwareInternal.Temp.AntiZECLoop = task.spawn(function()
 				repeat
 					if LocalPlayer.Character then
-						if LocalPlayer.Character:FindFirstChild("HumanoidRootPart") and voidwareInternal.Temp.AntiVoidPart then
+						if LocalPlayer.Character:FindFirstChild("HumanoidRootPart") and ZECwareInternal.Temp.AntiZECPart then
 							local HumanoidRootPart = LocalPlayer.Character.HumanoidRootPart
 							local raycastParams = RaycastParams.new()
 
@@ -16856,31 +17780,31 @@ do
 							raycastParams.FilterDescendantsInstances = {
 								CurrentCamera,
 								LocalPlayer.Character,
-								voidwareInternal.Temp.AntiVoidPart
+								ZECwareInternal.Temp.AntiZECPart
 							}
 							raycastParams.CollisionGroup = HumanoidRootPart.CollisionGroup
 
 							local hit = workspace:Raycast(HumanoidRootPart.Position, Vector3.new(0, -1000, 0), raycastParams)
 
 							if hit then
-								voidwareInternal.Temp.AntiVoidPart.Position = hit.Position - Vector3.new(0, 15, 0)
+								ZECwareInternal.Temp.AntiZECPart.Position = hit.Position - Vector3.new(0, 15, 0)
 							end
 						end
 					end
 
 					task.wait(0.1)
-				until not voidwareInternal.Temp.AntiVoidEnabled or lib.Unloaded
+				until not ZECwareInternal.Temp.AntiZECEnabled or lib.Unloaded
 			end)
-			voidwareInternal.Temp.AntiVoidRespawn = LocalPlayer.CharacterAdded:Connect(function()
-				if voidwareInternal.Temp.AntiVoidEnabled then
+			ZECwareInternal.Temp.AntiZECRespawn = LocalPlayer.CharacterAdded:Connect(function()
+				if ZECwareInternal.Temp.AntiZECEnabled then
 					task.wait(0.6)
-					createAntiVoidPart()
+					createAntiZECPart()
 				end
 			end)
 		else
-			voidwareInternal.Functions.Alert("Anti Void Disabled", 3)
-			voidwareInternal.Temp.AntiVoidEnabled = false
-			voidwareInternal.Functions.CleanAntiVoid()
+			ZECwareInternal.Functions.Alert("Anti ZEC Disabled", 3)
+			ZECwareInternal.Temp.AntiZECEnabled = false
+			ZECwareInternal.Functions.CleanAntiZEC()
 		end
 	end)
 
@@ -16892,23 +17816,23 @@ do
 		Default = false
 	}):OnChanged(function(p565)
 		if p565 then
-			voidwareInternal.Connections.TemperatureConnection = LocalPlayer:GetAttributeChangedSignal("Temperature"):Connect(function()
+			ZECwareInternal.Connections.TemperatureConnection = LocalPlayer:GetAttributeChangedSignal("Temperature"):Connect(function()
 				local v2286 = tonumber(LocalPlayer:GetAttribute("Temperature"))
 
 				if v2286 and v2286 < 30 and not u2284 then
 					u2284 = true
 					primaryPartCFrame = LocalPlayer.Character:GetPrimaryPartCFrame()
-					voidwareInternal.Functions.Alert("Auto teleport to warm place!")
+					ZECwareInternal.Functions.Alert("Auto teleport to warm place!")
 					LocalPlayer.Character:PivotTo(CFrame.new(t185["Large Cabin"]))
 				elseif v2286 and v2286 > 30 and u2284 then
 					u2284 = false
 					LocalPlayer.Character:PivotTo(primaryPartCFrame)
 				end
 			end)
-		elseif voidwareInternal.Connections.TemperatureConnection then
+		elseif ZECwareInternal.Connections.TemperatureConnection then
 			pcall(function()
-				voidwareInternal.Connections.TemperatureConnection:Disconnect()
-				voidwareInternal.Connections.TemperatureConnection = nil
+				ZECwareInternal.Connections.TemperatureConnection:Disconnect()
+				ZECwareInternal.Connections.TemperatureConnection = nil
 			end)
 		end
 	end)
@@ -16944,7 +17868,7 @@ do
 		})
 	end
 
-	local Chests = voidwareInternal.Chests
+	local Chests = ZECwareInternal.Chests
 
 	Teleport:AddDropdown("CHESTTESTING", {
 		Text = "Chest Dropdown",
@@ -16968,7 +17892,7 @@ do
 	Teleport:AddButton("Refresh Chest List", function()
 		local t186 = {}
 
-		for _, chest in pairs(voidwareInternal.Chests) do
+		for _, chest in pairs(ZECwareInternal.Chests) do
 			if not (#t186 > 10) then
 				table.insert(t186, tostring(chest))
 
@@ -17028,7 +17952,7 @@ do
 				if t187.locations[Options.ChildrenDropdown.Value] then
 					LocalPlayer.Character:PivotTo(CFrame.new(t187.locations[Options.ChildrenDropdown.Value]))
 				else
-					voidwareInternal.Functions.Alert("Child " .. tostring(Options.ChildrenDropdown.Value) .. " not found on the map! Try exploring :D", 2)
+					ZECwareInternal.Functions.Alert("Child " .. tostring(Options.ChildrenDropdown.Value) .. " not found on the map! Try exploring :D", 2)
 				end
 			end
 		end
@@ -17067,12 +17991,12 @@ do
 			local v2298 = workspace.Map.Landmarks:FindFirstChild(tostring(Value2))
 
 			if v2298 == nil or v2298.Parent == nil or v2298.ClassName ~= "Model" or v2298.PrimaryPart == nil then
-				voidwareInternal.Functions.Alert(tostring(Value2) .. " structure hasn't spawned on the map yet! Try exploring the map :D")
+				ZECwareInternal.Functions.Alert(tostring(Value2) .. " structure hasn't spawned on the map yet! Try exploring the map :D")
 			else
 				LocalPlayer.Character:PivotTo(v2298:GetPrimaryPartCFrame() + Vector3.new(0, 10, 0))
 			end
 		else
-			voidwareInternal.Functions.Alert("Structure hasn't been chosen!")
+			ZECwareInternal.Functions.Alert("Structure hasn't been chosen!")
 		end
 	end)
 
@@ -17100,7 +18024,7 @@ do
 	end)
 	Teleport:AddButton("Teleport to Cultist Generator Base", function()
 		if not workspace.Map.Landmarks:FindFirstChild("Cultist Generator Base") then
-			voidwareInternal.Functions.Alert("Cultist Generator Base not spawned on the map :c")
+			ZECwareInternal.Functions.Alert("Cultist Generator Base not spawned on the map :c")
 
 			return
 		end
@@ -17114,11 +18038,11 @@ do
 			return
 		end
 
-		voidwareInternal.Functions.Alert("Stronghold Diamond Chest not spawned on the map :c")
+		ZECwareInternal.Functions.Alert("Stronghold Diamond Chest not spawned on the map :c")
 	end)
 	Teleport:AddButton("Teleport to Caravan", function()
 		if not workspace.Characters:FindFirstChild("HorseAndCaravan") then
-			voidwareInternal.Functions.Alert("Caravan not spawned on the map :c")
+			ZECwareInternal.Functions.Alert("Caravan not spawned on the map :c")
 
 			return
 		end
@@ -17132,13 +18056,13 @@ do
 			return
 		end
 
-		voidwareInternal.Functions.Alert("Fairy house not spawned on the map :c")
+		ZECwareInternal.Functions.Alert("Fairy house not spawned on the map :c")
 	end)
 	Teleport:AddButton("Teleport to Anvil", function()
 		local ToolWorkshop_MeteorShower = workspace.Map.Landmarks:FindFirstChild("ToolWorkshop_MeteorShower") or workspace.Map.Landmarks:FindFirstChild("ToolWorkshop")
 
 		if not ToolWorkshop_MeteorShower then
-			voidwareInternal.Functions.Alert("Anvil not spawned on the map :c")
+			ZECwareInternal.Functions.Alert("Anvil not spawned on the map :c")
 
 			return
 		end
@@ -17147,6 +18071,429 @@ do
 	end)
 end
 
+do
+	local t188 = { {
+		metaName = "PlayerESP",
+		text = "Player",
+		default = false,
+		color = {
+			metaName = "PlayerEspColor",
+			default = Color3.fromRGB(255, 255, 255)
+		},
+		func = function()
+			for _, player_ in pairs(Players2:GetPlayers()) do
+				if player_ ~= v103 then
+					ZECwareInternal.Functions.PlayerESP(player_)
+				end
+			end
+		end
+	} }
+	local v2303 = t8.Visuals:AddLeftGroupbox("Main ESP", "eye")
+
+	for _, v in pairs(t188) do
+		v2303:AddToggle(v.metaName, {
+			Text = v.text,
+			Default = v.default
+		}):AddColorPicker(v.color.metaName, {
+			Default = v.color.default
+		})
+		Toggles[v.metaName]:OnChanged(function(p567)
+			if not p567 then
+				for _, v3 in pairs(ZECwareInternal.ESPTable[v.text]) do
+					v3.Destroy()
+				end
+			elseif v.func then
+				v.func(p567)
+			end
+		end)
+
+		if v.descendantcheck then
+			lib:GiveSignal(workspace.DescendantAdded:Connect(function(descendant)
+				if not Toggles[v.metaName].Value then
+					return
+				end
+
+				v.descendantcheck(descendant)
+			end))
+		end
+	end
+end
+
+do
+	local t189 = {
+		{
+			metaName = "FishingESP",
+			text = "Fishing",
+			default = false,
+			dropdownName = "FishingESPItems",
+			values = {
+				"Old Rod",
+				"Fishing Hut",
+				"Water Hole",
+				"Water Hole Big",
+				"Water Hole1"
+			},
+			color = {
+				metaName = "FishingEspColor",
+				default = Color3.fromRGB(245, 155, 66)
+			},
+			func = function()
+				local Value2 = Options.FishingESPItems.Value
+
+				for _, landmark in pairs(ZECwareInternal.Landmarks) do
+					if table.find(Value2, landmark.Name) then
+						ZECwareInternal.Functions.ItemESP(landmark, "Fishing")
+					end
+				end
+
+				if table.find(Value2, "Old Rod") then
+					for _, item in pairs(ZECwareInternal.Items) do
+						if table.find(Value2, item.Name) then
+							ZECwareInternal.Functions.ItemESP(item, "Fishing")
+						end
+					end
+				end
+			end,
+			descendantcheck = function(p568)
+				if p568:IsA("Model") and table.find(Options.FishingESPItems.Value, p568.Name) then
+					ZECwareInternal.Functions.ItemESP(p568, "Fishing")
+				end
+			end
+		},
+		{
+			metaName = "ChildrenESP",
+			text = "Children",
+			default = false,
+			dropdownName = "ChildrenESPItems",
+			values = {
+				"Lost Child",
+				"Lost Child2",
+				"Lost Child3",
+				"Lost Child4"
+			},
+			color = {
+				metaName = "ChildrenEspColor",
+				default = Color3.fromRGB(255, 215, 0)
+			},
+			func = function()
+				local Value2 = Options.ChildrenESPItems.Value
+
+				for _, child in pairs(ZECwareInternal.Children) do
+					if table.find(Value2, child.Name) then
+						ZECwareInternal.Functions.ItemESP(child, "Children")
+					end
+				end
+			end
+		},
+		{
+			metaName = "GearsESP",
+			text = "Gears",
+			default = false,
+			dropdownName = "GearsESPItems",
+			values = t14,
+			color = {
+				metaName = "GearsEspColor",
+				default = Color3.fromRGB(0, 255, 0)
+			},
+			func = function()
+				local Value2 = Options.GearsESPItems.Value
+
+				for _, item in pairs(ZECwareInternal.Items) do
+					if table.find(Value2, item.Name) then
+						ZECwareInternal.Functions.ItemESP(item, "Gears")
+					end
+				end
+			end,
+			descendantcheck = function(p569)
+				if p569:IsA("Model") and table.find(Options.GearsESPItems.Value, p569.Name) then
+					ZECwareInternal.Functions.ItemESP(p569, "Gears")
+				end
+			end
+		},
+		{
+			metaName = "FuelESP",
+			text = "Fuel",
+			default = false,
+			dropdownName = "FuelESPItems",
+			values = t15,
+			color = {
+				metaName = "FuelEspColor",
+				default = Color3.fromRGB(255, 165, 0)
+			},
+			func = function()
+				local Value2 = Options.FuelESPItems.Value
+
+				for _, item in pairs(ZECwareInternal.Items) do
+					if table.find(Value2, item.Name) then
+						ZECwareInternal.Functions.ItemESP(item, "Fuel")
+					end
+				end
+			end,
+			descendantcheck = function(p570)
+				if p570:IsA("Model") and table.find(Options.FuelESPItems.Value, p570.Name) then
+					ZECwareInternal.Functions.ItemESP(p570, "Fuel")
+				end
+			end
+		},
+		{
+			metaName = "FoodHealingESP",
+			text = "Food & Healing",
+			default = false,
+			dropdownName = "FoodHealingESPItems",
+			values = t16,
+			color = {
+				metaName = "FoodHealingEspColor",
+				default = Color3.fromRGB(255, 255, 0)
+			},
+			func = function()
+				local Value2 = Options.FoodHealingESPItems.Value
+
+				for _, item in pairs(ZECwareInternal.Items) do
+					if table.find(Value2, item.Name) then
+						ZECwareInternal.Functions.ItemESP(item, "Food & Healing")
+					end
+				end
+			end,
+			descendantcheck = function(p571)
+				if p571:IsA("Model") and table.find(Options.FoodHealingESPItems.Value, p571.Name) then
+					ZECwareInternal.Functions.ItemESP(p571, "Food & Healing")
+				end
+			end
+		},
+		{
+			metaName = "GunsArmorESP",
+			text = "Guns & Armor",
+			default = false,
+			dropdownName = "GunsArmorESPItems",
+			values = t17,
+			color = {
+				metaName = "GunsArmorEspColor",
+				default = Color3.fromRGB(0, 255, 255)
+			},
+			func = function()
+				local Value2 = Options.GunsArmorESPItems.Value
+
+				for _, item in pairs(ZECwareInternal.Items) do
+					if table.find(Value2, item.Name) then
+						ZECwareInternal.Functions.ItemESP(item, "Guns & Armor")
+					end
+				end
+			end,
+			descendantcheck = function(p572)
+				if p572:IsA("Model") and table.find(Options.GunsArmorESPItems.Value, p572.Name) then
+					ZECwareInternal.Functions.ItemESP(p572, "Guns & Armor")
+				end
+			end
+		},
+		{
+			metaName = "OthersESP",
+			text = "Others",
+			default = false,
+			dropdownName = "OthersESPItems",
+			values = t18,
+			color = {
+				metaName = "OthersEspColor",
+				default = Color3.fromRGB(128, 0, 128)
+			},
+			func = function()
+				local Value2 = Options.OthersESPItems.Value
+
+				for _, item in pairs(ZECwareInternal.Items) do
+					if table.find(Value2, item.Name) then
+						ZECwareInternal.Functions.ItemESP(item, "Others")
+					end
+				end
+			end,
+			descendantcheck = function(p573)
+				if p573:IsA("Model") and table.find(Options.OthersESPItems.Value, p573.Name) then
+					ZECwareInternal.Functions.ItemESP(p573, "Others")
+				end
+			end
+		},
+		{
+			metaName = "CharactersESP",
+			text = "Characters",
+			default = false,
+			dropdownName = "CharactersESPItems",
+			values = t19,
+			color = {
+				metaName = "CharactersEspColor",
+				default = Color3.fromRGB(255, 0, 0)
+			},
+			func = function()
+				local Value2 = Options.CharactersESPItems.Value
+
+				for _, child in pairs(workspace.Characters:GetChildren()) do
+					if table.find(Value2, child.Name) then
+						ZECwareInternal.Functions.CharacterESP(child)
+					end
+				end
+			end,
+			descendantcheck = function(p574)
+				if p574:IsA("Model") and table.find(Options.CharactersESPItems.Value, p574.Name) then
+					ZECwareInternal.Functions.CharacterESP(p574)
+				end
+			end
+		}
+	}
+
+	ZECwareInternal.Functions.ItemESP = function(p575, p576)
+		if p575 and p575:IsA("Model") and p575.PrimaryPart then
+			return (ZECwareInternal.Functions.ESP({
+				Type = p576,
+				Object = p575,
+				Text = p575.Name,
+				TextParent = p575.PrimaryPart,
+				Color = Options[p576:gsub(" & ", "") .. "EspColor"].Value,
+				Offset = Vector3.new(0, 2, 0)
+			}))
+		end
+	end
+	ZECwareInternal.Functions.CharacterESP = function(p577)
+		if not p577 or not p577:IsA("Model") or not p577.PrimaryPart then
+			return
+		end
+
+		local v2335 = ZECwareInternal.Functions.ESP({
+			Type = "Characters",
+			Object = p577,
+			Text = p577.Name,
+			TextParent = p577.PrimaryPart,
+			Color = Options.CharactersEspColor.Value,
+			Offset = Vector3.new(0, 3, 0),
+			IsEntity = true
+		})
+		local Humanoid = p577:FindFirstChildOfClass("Humanoid")
+
+		if Humanoid then
+			v2335.GiveSignal(Humanoid.HealthChanged:Connect(function(health)
+				if health > 0 then
+					v2335.Text = string.format("%s [%s]", p577.Name, health)
+				else
+					v2335.Destroy()
+				end
+			end))
+		end
+
+		return v2335
+	end
+
+	local esp = t8.Visuals:AddLeftGroupbox("ESP", "search")
+
+	for _, v in pairs(t189) do
+		if changedFrom == "Wind" then
+			esp:Section({
+				Title = v.text .. " ESP",
+				TextXAlignment = "Left",
+				TextSize = 17
+			})
+		end
+
+		esp:AddToggle(v.metaName, {
+			Text = v.text,
+			Default = v.default
+		}):AddColorPicker(v.color.metaName, {
+			Default = v.color.default
+		})
+		esp:AddDropdown(v.dropdownName, {
+			Text = v.text .. " Items",
+			Values = v.values,
+			Multi = true,
+			Default = v.values
+		})
+		Toggles[v.metaName]:OnChanged(function(p578)
+			if not p578 then
+				ZECwareInternal.ESPTable[v.text] = ZECwareInternal.ESPTable[v.text] or {}
+
+				for _, v3 in pairs(ZECwareInternal.ESPTable[v.text]) do
+					v3.Destroy()
+				end
+			elseif v.func then
+				v.func()
+			end
+		end)
+		Options[v.color.metaName]:OnChanged(function(p579)
+			ZECwareInternal.ESPTable[v.text] = ZECwareInternal.ESPTable[v.text] or {}
+
+			for _, v3 in pairs(ZECwareInternal.ESPTable[v.text]) do
+				v3.SetColor(p579)
+			end
+		end)
+		Options[v.dropdownName]:OnChanged(function()
+			if not Toggles[v.metaName].Value then
+				return
+			end
+
+			ZECwareInternal.ESPTable[v.text] = ZECwareInternal.ESPTable[v.text] or {}
+
+			for _, v3 in pairs(ZECwareInternal.ESPTable[v.text]) do
+				v3.Destroy()
+			end
+
+			if v.func then
+				v.func()
+			end
+		end)
+
+		if v.descendantcheck then
+			lib:GiveSignal(workspace.DescendantAdded:Connect(function(descendant)
+				pcall(function()
+					if not Toggles[v.metaName].Value then
+						return
+					end
+
+					v.descendantcheck(descendant)
+				end)
+			end))
+		end
+	end
+end
+
+local v2346 = t8.Visuals:AddRightGroupbox("ESP Settings", "sliders")
+
+v2346:AddToggle("ESPHighlight", {
+	Text = "Enable Highlight",
+	Default = true
+})
+v2346:AddToggle("ESPDistance", {
+	Text = "Show Distance",
+	Default = true
+})
+v2346:AddSlider("ESPFillTransparency", {
+	Text = "Fill Transparency",
+	Default = 0.75,
+	Min = 0,
+	Max = 1,
+	Rounding = 0.1
+})
+v2346:AddSlider("ESPOutlineTransparency", {
+	Text = "Outline Transparency",
+	Default = 0,
+	Min = 0,
+	Max = 1,
+	Rounding = 1
+})
+v2346:AddSlider("ESPTextSize", {
+	Text = "Text Size",
+	Default = 22,
+	Min = 16,
+	Max = 26,
+	Rounding = 1
+})
+
+local Self = t8.Visuals:AddRightGroupbox("Self", "user")
+
+Self:AddToggle("FOVToggle", {
+	Text = "FOV",
+	Default = false
+})
+Self:AddSlider("FOVSlider", {
+	Text = "FOV",
+	Default = 60,
+	Min = 10,
+	Max = 120,
+	Rounding = 1
+})
 
 local fireproximityprompt_
 
@@ -17185,11 +18532,36 @@ do
 	end
 end
 
+t8.Misc:AddLeftGroupbox("Misc", "wrench"):AddButton("Reset Camera \n [Might Break your camera!]", ZECwareInternal.Functions.FixCamera)
 lib:GiveSignal(workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(function()
 	if workspace.CurrentCamera then
 		CurrentCamera = workspace.CurrentCamera
 	end
 end))
+Toggles.FOVToggle:OnChanged(function(p583)
+	if p583 then
+		ZECwareInternal.Temp.OldFOV = CurrentCamera and CurrentCamera.FieldOfView or 60
+		task.spawn(function()
+			while true do
+				local AutoRun = LocalPlayer:FindFirstChild("AutoRun")
+
+				if AutoRun and AutoRun.Value then
+					break
+				else
+					if CurrentCamera then
+						CurrentCamera.FieldOfView = Options.FOVSlider.Value
+					end
+
+					task.wait()
+
+					if not Toggles.FOVToggle.Value or lib.Unloaded then
+						return
+					end
+				end
+			end
+		end)
+	end
+end)
 
 do
 	local Player = t8.Main:AddRightGroupbox("Player", "user")
@@ -17294,7 +18666,7 @@ do
 				Toggles.SpeedToggle:SetValue(false)
 			end
 
-			voidwareInternal.Functions.Alert("TP Walk Enabled", 3)
+			ZECwareInternal.Functions.Alert("TP Walk Enabled", 3)
 			task.spawn(function()
 				local Character = LocalPlayer.Character
 				local Humanoid = Character and Character:FindFirstChildOfClass("Humanoid")
@@ -17322,7 +18694,7 @@ do
 				end
 			end)
 		else
-			voidwareInternal.Functions.Alert("TP Walk Disabled", 3)
+			ZECwareInternal.Functions.Alert("TP Walk Disabled", 3)
 		end
 	end)
 	Player:AddToggle("Noclip", {
@@ -17347,11 +18719,11 @@ do
 		Text = "Fullbright",
 		Default = false
 	}):OnChanged(function(p586)
-		voidwareInternal.Temp.FullbrightSettings = voidwareInternal.Temp.FullbrightSettings or {}
-		voidwareInternal.Temp.FullbrightConn = voidwareInternal.Temp.FullbrightConn or nil
+		ZECwareInternal.Temp.FullbrightSettings = ZECwareInternal.Temp.FullbrightSettings or {}
+		ZECwareInternal.Temp.FullbrightConn = ZECwareInternal.Temp.FullbrightConn or nil
 
 		if p586 then
-			local FullbrightSettings = voidwareInternal.Temp.FullbrightSettings
+			local FullbrightSettings = ZECwareInternal.Temp.FullbrightSettings
 
 			FullbrightSettings.Brightness = Lighting.Brightness
 			FullbrightSettings.ClockTime = Lighting.ClockTime
@@ -17366,11 +18738,11 @@ do
 			Lighting.OutdoorAmbient = Color3.fromRGB(128, 128, 128)
 			Lighting.Ambient = Color3.fromRGB(255, 255, 255)
 
-			if voidwareInternal.Temp.FullbrightConn then
-				voidwareInternal.Temp.FullbrightConn:Disconnect()
+			if ZECwareInternal.Temp.FullbrightConn then
+				ZECwareInternal.Temp.FullbrightConn:Disconnect()
 			end
 
-			voidwareInternal.Temp.FullbrightConn = Lighting.Changed:Connect(function()
+			ZECwareInternal.Temp.FullbrightConn = Lighting.Changed:Connect(function()
 				if not Toggles.FullbrightToggle.Value then
 					return
 				end
@@ -17383,15 +18755,15 @@ do
 				Lighting.Ambient = Color3.fromRGB(255, 255, 255)
 			end)
 		else
-			local FullbrightSettings = voidwareInternal.Temp.FullbrightSettings or {}
+			local FullbrightSettings = ZECwareInternal.Temp.FullbrightSettings or {}
 
 			for k, FullbrightSetting in pairs(FullbrightSettings) do
 				Lighting[k] = FullbrightSetting
 			end
 
-			if voidwareInternal.Temp.FullbrightConn then
-				voidwareInternal.Temp.FullbrightConn:Disconnect()
-				voidwareInternal.Temp.FullbrightConn = nil
+			if ZECwareInternal.Temp.FullbrightConn then
+				ZECwareInternal.Temp.FullbrightConn:Disconnect()
+				ZECwareInternal.Temp.FullbrightConn = nil
 			end
 		end
 	end)
@@ -17403,9 +18775,649 @@ do
 	end)
 end
 
+do
+	local Ambient = t8.Visuals:AddRightGroupbox("Ambient")
+	local t191 = {
+		Brightness = obj.Lighting.Brightness,
+		ColorShift_Top = obj.Lighting.ColorShift_Top,
+		ColorShift_Bottom = obj.Lighting.ColorShift_Bottom,
+		OutdoorAmbient = obj.Lighting.OutdoorAmbient,
+		ClockTime = obj.Lighting.ClockTime,
+		ExposureCompensation = obj.Lighting.ExposureCompensation,
+		ShadowSoftness = obj.Lighting.ShadowSoftness,
+		Ambient = obj.Lighting.Ambient,
+		FogColor = obj.Lighting.FogColor,
+		FogEnd = obj.Lighting.FogEnd,
+		FogStart = obj.Lighting.FogStart,
+		GlobalShadows = obj.Lighting.GlobalShadows,
+		EnvironmentDiffuseScale = obj.Lighting.EnvironmentDiffuseScale,
+		EnvironmentSpecularScale = obj.Lighting.EnvironmentSpecularScale,
+		GeographicLatitude = obj.Lighting.GeographicLatitude
+	}
+	local BlurEffect
+	local ColorCorrectionEffect
+	local Sky
+	local t192 = {}
+	local t193 = {
+		"Purple",
+		"Galaxy",
+		"BetterNight",
+		"BetterNight2",
+		"MagentaOrange",
+		"Purple2",
+		"Galaxy2",
+		"Pink",
+		"Purple3",
+		"DarkishPink",
+		"Space",
+		"Galaxy3",
+		"NetherWorld",
+		"Nebula",
+		"PurpleNight",
+		"Aesthetic",
+		"Aesthetic2",
+		"Pastel",
+		"PurpleClouds",
+		"BetterSky",
+		"BetterNight3",
+		"Orange",
+		"DarkMountains",
+		"FlamingSunset",
+		"NewYork",
+		"Aesthetic3",
+		"FakeClouds",
+		"LunarNight",
+		"PitchDark"
+	}
+	local u2379 = t193[1]
+	local t194 = {}
+	local u2381 = false
+
+	revertLighting = function()
+		for k, v in pairs(t191) do
+			pcall(function()
+				obj.Lighting[k] = v
+			end)
+		end
+	end
+	destroyObjects = function(p587)
+		for _, v in ipairs(p587) do
+			pcall(function()
+				if v and v.Destroy then
+					v:Destroy()
+				end
+			end)
+		end
+
+		table.clear(p587)
+	end
+
+	local handlers2 = {
+		Purple = function()
+			if themesky then
+				themesky.SkyboxBk = "rbxassetid://8539982183"
+				themesky.SkyboxDn = "rbxassetid://8539981943"
+				themesky.SkyboxFt = "rbxassetid://8539981721"
+				themesky.SkyboxLf = "rbxassetid://8539981424"
+				themesky.SkyboxRt = "rbxassetid://8539980766"
+				themesky.SkyboxUp = "rbxassetid://8539981085"
+				obj.Lighting.Ambient = Color3.fromRGB(170, 0, 255)
+				themesky.MoonAngularSize = 0
+				themesky.SunAngularSize = 0
+				themesky.StarCount = 3000
+			end
+		end,
+		Galaxy = function()
+			if themesky then
+				themesky.SkyboxBk = "rbxassetid://159454299"
+				themesky.SkyboxDn = "rbxassetid://159454296"
+				themesky.SkyboxFt = "rbxassetid://159454293"
+				themesky.SkyboxLf = "rbxassetid://159454293"
+				themesky.SkyboxRt = "rbxassetid://159454293"
+				themesky.SkyboxUp = "rbxassetid://159454288"
+				obj.Lighting.FogEnd = 200
+				obj.Lighting.FogStart = 0
+				themesky.SunAngularSize = 0
+				obj.Lighting.OutdoorAmbient = Color3.fromRGB(172, 18, 255)
+			end
+		end,
+		BetterNight = function()
+			if themesky then
+				themesky.SkyboxBk = "rbxassetid://155629671"
+				themesky.SkyboxDn = "rbxassetid://12064152"
+				themesky.SkyboxFt = "rbxassetid://155629677"
+				themesky.SkyboxLf = "rbxassetid://155629662"
+				themesky.SkyboxRt = "rbxassetid://155629666"
+				themesky.SkyboxUp = "rbxassetid://155629686"
+				obj.Lighting.FogColor = Color3.new(0, 20, 64)
+				themesky.SunAngularSize = 0
+			end
+		end,
+		BetterNight2 = function()
+			if themesky then
+				themesky.SkyboxBk = "rbxassetid://248431616"
+				themesky.SkyboxDn = "rbxassetid://248431677"
+				themesky.SkyboxFt = "rbxassetid://248431598"
+				themesky.SkyboxLf = "rbxassetid://248431686"
+				themesky.SkyboxRt = "rbxassetid://248431611"
+				themesky.SkyboxUp = "rbxassetid://248431605"
+				themesky.StarCount = 3000
+			end
+		end,
+		MagentaOrange = function()
+			if themesky then
+				themesky.SkyboxBk = "rbxassetid://566616113"
+				themesky.SkyboxDn = "rbxassetid://566616232"
+				themesky.SkyboxFt = "rbxassetid://566616141"
+				themesky.SkyboxLf = "rbxassetid://566616044"
+				themesky.SkyboxRt = "rbxassetid://566616082"
+				themesky.SkyboxUp = "rbxassetid://566616187"
+				themesky.StarCount = 3000
+			end
+		end,
+		Purple2 = function()
+			if themesky then
+				themesky.SkyboxBk = "rbxassetid://8107841671"
+				themesky.SkyboxDn = "rbxassetid://6444884785"
+				themesky.SkyboxFt = "rbxassetid://8107841671"
+				themesky.SkyboxLf = "rbxassetid://8107841671"
+				themesky.SkyboxRt = "rbxassetid://8107841671"
+				themesky.SkyboxUp = "rbxassetid://8107849791"
+				themesky.SunTextureId = "rbxassetid://6196665106"
+				themesky.MoonTextureId = "rbxassetid://6444320592"
+				themesky.MoonAngularSize = 0
+			end
+		end,
+		Galaxy2 = function()
+			if themesky then
+				themesky.SkyboxBk = "rbxassetid://14164368678"
+				themesky.SkyboxDn = "rbxassetid://14164386126"
+				themesky.SkyboxFt = "rbxassetid://14164389230"
+				themesky.SkyboxLf = "rbxassetid://14164398493"
+				themesky.SkyboxRt = "rbxassetid://14164402782"
+				themesky.SkyboxUp = "rbxassetid://14164405298"
+				themesky.SunTextureId = "rbxassetid://8281961896"
+				themesky.MoonTextureId = "rbxassetid://6444320592"
+				themesky.SunAngularSize = 0
+				themesky.MoonAngularSize = 0
+				obj.Lighting.OutdoorAmbient = Color3.fromRGB(172, 18, 255)
+			end
+		end,
+		Pink = function()
+			if themesky then
+				themesky.SkyboxBk = "rbxassetid://271042516"
+				themesky.SkyboxDn = "rbxassetid://271077243"
+				themesky.SkyboxFt = "rbxassetid://271042556"
+				themesky.SkyboxLf = "rbxassetid://271042310"
+				themesky.SkyboxRt = "rbxassetid://271042467"
+				themesky.SkyboxUp = "rbxassetid://271077958"
+			end
+		end,
+		Purple3 = function()
+			if themesky then
+				themesky.SkyboxBk = "rbxassetid://433274085"
+				themesky.SkyboxDn = "rbxassetid://433274194"
+				themesky.SkyboxFt = "rbxassetid://433274131"
+				themesky.SkyboxLf = "rbxassetid://433274370"
+				themesky.SkyboxRt = "rbxassetid://433274429"
+				themesky.SkyboxUp = "rbxassetid://433274285"
+				obj.Lighting.FogColor = Color3.new(170, 0, 255)
+				obj.Lighting.FogEnd = 200
+				obj.Lighting.FogStart = 0
+			end
+		end,
+		DarkishPink = function()
+			if themesky then
+				themesky.SkyboxBk = "rbxassetid://570555736"
+				themesky.SkyboxDn = "rbxassetid://570555964"
+				themesky.SkyboxFt = "rbxassetid://570555800"
+				themesky.SkyboxLf = "rbxassetid://570555840"
+				themesky.SkyboxRt = "rbxassetid://570555882"
+				themesky.SkyboxUp = "rbxassetid://570555929"
+			end
+		end,
+		Space = function()
+			themesky.MoonAngularSize = 0
+			themesky.SunAngularSize = 0
+			themesky.SkyboxBk = "rbxassetid://166509999"
+			themesky.SkyboxDn = "rbxassetid://166510057"
+			themesky.SkyboxFt = "rbxassetid://166510116"
+			themesky.SkyboxLf = "rbxassetid://166510092"
+			themesky.SkyboxRt = "rbxassetid://166510131"
+			themesky.SkyboxUp = "rbxassetid://166510114"
+		end,
+		Galaxy3 = function()
+			themesky.MoonAngularSize = 0
+			themesky.SunAngularSize = 0
+			themesky.SkyboxBk = "rbxassetid://14543264135"
+			themesky.SkyboxDn = "rbxassetid://14543358958"
+			themesky.SkyboxFt = "rbxassetid://14543257810"
+			themesky.SkyboxLf = "rbxassetid://14543275895"
+			themesky.SkyboxRt = "rbxassetid://14543280890"
+			themesky.SkyboxUp = "rbxassetid://14543371676"
+		end,
+		NetherWorld = function()
+			themesky.MoonAngularSize = 0
+			themesky.SunAngularSize = 0
+			themesky.SkyboxBk = "rbxassetid://14365019002"
+			themesky.SkyboxDn = "rbxassetid://14365023350"
+			themesky.SkyboxFt = "rbxassetid://14365018399"
+			themesky.SkyboxLf = "rbxassetid://14365018705"
+			themesky.SkyboxRt = "rbxassetid://14365018143"
+			themesky.SkyboxUp = "rbxassetid://14365019327"
+		end,
+		Nebula = function()
+			themesky.MoonAngularSize = 0
+			themesky.SunAngularSize = 0
+			themesky.SkyboxBk = "rbxassetid://5260808177"
+			themesky.SkyboxDn = "rbxassetid://5260653793"
+			themesky.SkyboxFt = "rbxassetid://5260817288"
+			themesky.SkyboxLf = "rbxassetid://5260800833"
+			themesky.SkyboxRt = "rbxassetid://5260811073"
+			themesky.SkyboxUp = "rbxassetid://5260824661"
+			obj.Lighting.Ambient = Color3.fromRGB(170, 0, 255)
+		end,
+		PurpleNight = function()
+			if themesky then
+				themesky.MoonAngularSize = 0
+				themesky.SunAngularSize = 0
+				themesky.SkyboxBk = "rbxassetid://5260808177"
+				themesky.SkyboxDn = "rbxassetid://5260653793"
+				themesky.SkyboxFt = "rbxassetid://5260817288"
+				themesky.SkyboxLf = "rbxassetid://5260800833"
+				themesky.SkyboxRt = "rbxassetid://5260800833"
+				themesky.SkyboxUp = "rbxassetid://5084576400"
+				obj.Lighting.Ambient = Color3.fromRGB(170, 0, 255)
+			end
+		end,
+		Aesthetic = function()
+			if themesky then
+				themesky.MoonAngularSize = 0
+				themesky.SunAngularSize = 0
+				themesky.SkyboxBk = "rbxassetid://1417494030"
+				themesky.SkyboxDn = "rbxassetid://1417494146"
+				themesky.SkyboxFt = "rbxassetid://1417494253"
+				themesky.SkyboxLf = "rbxassetid://1417494402"
+				themesky.SkyboxRt = "rbxassetid://1417494499"
+				themesky.SkyboxUp = "rbxassetid://1417494643"
+			end
+		end,
+		Aesthetic2 = function()
+			if themesky then
+				themesky.MoonAngularSize = 0
+				themesky.SunAngularSize = 0
+				themesky.SkyboxBk = "rbxassetid://600830446"
+				themesky.SkyboxDn = "rbxassetid://600831635"
+				themesky.SkyboxFt = "rbxassetid://600832720"
+				themesky.SkyboxLf = "rbxassetid://600886090"
+				themesky.SkyboxRt = "rbxassetid://600833862"
+				themesky.SkyboxUp = "rbxassetid://600835177"
+			end
+		end,
+		Pastel = function()
+			if themesky then
+				themesky.SunAngularSize = 0
+				themesky.MoonAngularSize = 0
+				themesky.SkyboxBk = "rbxassetid://2128458653"
+				themesky.SkyboxDn = "rbxassetid://2128462480"
+				themesky.SkyboxFt = "rbxassetid://2128458653"
+				themesky.SkyboxLf = "rbxassetid://2128462027"
+				themesky.SkyboxRt = "rbxassetid://2128462027"
+				themesky.SkyboxUp = "rbxassetid://2128462236"
+			end
+		end,
+		PurpleClouds = function()
+			if themesky then
+				themesky.SkyboxBk = "rbxassetid://570557514"
+				themesky.SkyboxDn = "rbxassetid://570557775"
+				themesky.SkyboxFt = "rbxassetid://570557559"
+				themesky.SkyboxLf = "rbxassetid://570557620"
+				themesky.SkyboxRt = "rbxassetid://570557672"
+				themesky.SkyboxUp = "rbxassetid://570557727"
+				obj.Lighting.Ambient = Color3.fromRGB(172, 18, 255)
+			end
+		end,
+		BetterSky = function()
+			if themesky then
+				themesky.SkyboxBk = "rbxassetid://591058823"
+				themesky.SkyboxDn = "rbxassetid://591059876"
+				themesky.SkyboxFt = "rbxassetid://591058104"
+				themesky.SkyboxLf = "rbxassetid://591057861"
+				themesky.SkyboxRt = "rbxassetid://591057625"
+				themesky.SkyboxUp = "rbxassetid://591059642"
+			end
+		end,
+		BetterNight3 = function()
+			if themesky then
+				themesky.MoonTextureId = "rbxassetid://1075087760"
+				themesky.SkyboxBk = "rbxassetid://2670643994"
+				themesky.SkyboxDn = "rbxassetid://2670643365"
+				themesky.SkyboxFt = "rbxassetid://2670643214"
+				themesky.SkyboxLf = "rbxassetid://2670643070"
+				themesky.SkyboxRt = "rbxassetid://2670644173"
+				themesky.SkyboxUp = "rbxassetid://2670644331"
+				themesky.MoonAngularSize = 1.5
+				themesky.StarCount = 500
+				pcall(function()
+					local ColorCorrection = Instance.new("ColorCorrection")
+
+					table.insert(themeobjects, ColorCorrection)
+					ColorCorrection.Enabled = true
+					ColorCorrection.TintColor = Color3.fromRGB(189, 179, 178)
+					ColorCorrection.Parent = game.Workspace
+
+					local BlurEffect2 = Instance.new("BlurEffect")
+
+					table.insert(themeobjects, BlurEffect2)
+					BlurEffect2.Enabled = true
+					BlurEffect2.Size = 9
+					BlurEffect2.Parent = game.Workspace
+
+					local BloomEffect = Instance.new("BloomEffect")
+
+					table.insert(themeobjects, BloomEffect)
+					BloomEffect.Enabled = true
+					BloomEffect.Intensity = 100
+					BloomEffect.Size = 56
+					BloomEffect.Threshold = 5
+					BloomEffect.Parent = game.Workspace
+				end)
+			end
+		end,
+		Orange = function()
+			if themesky then
+				themesky.SkyboxBk = "rbxassetid://150939022"
+				themesky.SkyboxDn = "rbxassetid://150939038"
+				themesky.SkyboxFt = "rbxassetid://150939047"
+				themesky.SkyboxLf = "rbxassetid://150939056"
+				themesky.SkyboxRt = "rbxassetid://150939063"
+				themesky.SkyboxUp = "rbxassetid://150939082"
+			end
+		end,
+		DarkMountains = function()
+			if themesky then
+				themesky.SkyboxBk = "rbxassetid://5098814730"
+				themesky.SkyboxDn = "rbxassetid://5098815227"
+				themesky.SkyboxFt = "rbxassetid://5098815653"
+				themesky.SkyboxLf = "rbxassetid://5098816155"
+				themesky.SkyboxRt = "rbxassetid://5098820352"
+				themesky.SkyboxUp = "rbxassetid://5098819127"
+			end
+		end,
+		FlamingSunset = function()
+			if themesky then
+				themesky.SkyboxBk = "rbxassetid://415688378"
+				themesky.SkyboxDn = "rbxassetid://415688193"
+				themesky.SkyboxFt = "rbxassetid://415688242"
+				themesky.SkyboxLf = "rbxassetid://415688310"
+				themesky.SkyboxRt = "rbxassetid://415688274"
+				themesky.SkyboxUp = "rbxassetid://415688354"
+			end
+		end,
+		NewYork = function()
+			if themesky then
+				themesky.SkyboxBk = "rbxassetid://11333973069"
+				themesky.SkyboxDn = "rbxassetid://11333969768"
+				themesky.SkyboxFt = "rbxassetid://11333964303"
+				themesky.SkyboxLf = "rbxassetid://11333971332"
+				themesky.SkyboxRt = "rbxassetid://11333982864"
+				themesky.SkyboxUp = "rbxassetid://11333967970"
+				themesky.SunAngularSize = 0
+			end
+		end,
+		Aesthetic3 = function()
+			if themesky then
+				themesky.SkyboxBk = "rbxassetid://151165214"
+				themesky.SkyboxDn = "rbxassetid://151165197"
+				themesky.SkyboxFt = "rbxassetid://151165224"
+				themesky.SkyboxLf = "rbxassetid://151165191"
+				themesky.SkyboxRt = "rbxassetid://151165206"
+				themesky.SkyboxUp = "rbxassetid://151165227"
+			end
+		end,
+		FakeClouds = function()
+			if themesky then
+				themesky.SkyboxBk = "rbxassetid://8496892810"
+				themesky.SkyboxDn = "rbxassetid://8496896250"
+				themesky.SkyboxFt = "rbxassetid://8496892810"
+				themesky.SkyboxLf = "rbxassetid://8496892810"
+				themesky.SkyboxRt = "rbxassetid://8496892810"
+				themesky.SkyboxUp = "rbxassetid://8496897504"
+				themesky.SunAngularSize = 0
+			end
+		end,
+		LunarNight = function()
+			if themesky then
+				themesky.SkyboxBk = "rbxassetid://187713366"
+				themesky.SkyboxDn = "rbxassetid://187712428"
+				themesky.SkyboxFt = "rbxassetid://187712836"
+				themesky.SkyboxLf = "rbxassetid://187713755"
+				themesky.SkyboxRt = "rbxassetid://187714525"
+				themesky.SkyboxUp = "rbxassetid://187712111"
+				themesky.SunAngularSize = 0
+				themesky.StarCount = 0
+			end
+		end,
+		PitchDark = function()
+			themesky.StarCount = 0
+			obj.Lighting.TimeOfDay = "00:00:00"
+		end
+	}
+
+	applyLightingTheme = function(p588)
+		if Sky then
+			pcall(function()
+				Sky:Destroy()
+			end)
+		end
+
+		destroyObjects(t192)
+		Sky = Instance.new("Sky")
+		Sky.Parent = obj.Lighting
+
+		if handlers2[p588] then
+			handlers2[p588]()
+		end
+	end
+	applyAestheticLighting = function()
+		local Lighting2 = obj.Lighting
+		local BloomEffect = Instance.new("BloomEffect")
+		local BlurEffect2 = Instance.new("BlurEffect")
+		local ColorCorrectionEffect2 = Instance.new("ColorCorrectionEffect")
+		local SunRaysEffect = Instance.new("SunRaysEffect")
+		local Sky2 = Instance.new("Sky")
+		local Atmosphere = Instance.new("Atmosphere")
+
+		table.insert(t194, BloomEffect)
+		table.insert(t194, BlurEffect2)
+		table.insert(t194, ColorCorrectionEffect2)
+		table.insert(t194, SunRaysEffect)
+		table.insert(t194, Sky2)
+		table.insert(t194, Atmosphere)
+		BloomEffect.Parent = Lighting2
+		BlurEffect2.Parent = Lighting2
+		ColorCorrectionEffect2.Parent = Lighting2
+		SunRaysEffect.Parent = Lighting2
+		Sky2.Parent = Lighting2
+		Atmosphere.Parent = Lighting2
+		BloomEffect.Intensity = 1
+		BloomEffect.Size = 2
+		BloomEffect.Threshold = 2
+		BlurEffect2.Size = 0
+		ColorCorrectionEffect2.Brightness = 0.1
+		ColorCorrectionEffect2.Contrast = 0
+		ColorCorrectionEffect2.Saturation = -0.3
+		ColorCorrectionEffect2.TintColor = Color3.fromRGB(107, 78, 173)
+		SunRaysEffect.Intensity = 0.03
+		SunRaysEffect.Spread = 0.727
+		Sky2.SkyboxBk = "http://www.roblox.com/asset/?id=8139677359"
+		Sky2.SkyboxDn = "http://www.roblox.com/asset/?id=8139677253"
+		Sky2.SkyboxFt = "http://www.roblox.com/asset/?id=8139677111"
+		Sky2.SkyboxLf = "http://www.roblox.com/asset/?id=8139676988"
+		Sky2.SkyboxRt = "http://www.roblox.com/asset/?id=8139676842"
+		Sky2.SkyboxUp = "http://www.roblox.com/asset/?id=8139676647"
+		Sky2.SunAngularSize = 10
+		Lighting2.Ambient = Color3.fromRGB(128, 128, 128)
+		Lighting2.Brightness = 2
+		Lighting2.ColorShift_Bottom = Color3.fromRGB(0, 0, 0)
+		Lighting2.ColorShift_Top = Color3.fromRGB(0, 0, 0)
+		Lighting2.EnvironmentDiffuseScale = 0.2
+		Lighting2.EnvironmentSpecularScale = 0.2
+		Lighting2.GlobalShadows = false
+		Lighting2.OutdoorAmbient = Color3.fromRGB(0, 0, 0)
+		Lighting2.ShadowSoftness = 0.2
+		Lighting2.ClockTime = 14
+		Lighting2.GeographicLatitude = 45
+		Lighting2.ExposureCompensation = 0.5
+	end
+	Ambient:AddToggle("RichShader", {
+		Text = "Rich Shader",
+		Default = false
+	}):AddColorPicker("ShaderColor", {
+		Text = "Shader Color",
+		Default = Color3.fromRGB(200, 200, 200)
+	})
+	Ambient:AddDropdown("LightingThemeType", {
+		Text = "Lighting Theme",
+		Values = t193,
+		Default = u2379
+	})
+	Ambient:AddToggle("LightingThemeEnabled", {
+		Text = "Enable Lighting Theme",
+		Default = false
+	})
+	Ambient:AddToggle("AestheticLightingEnabled", {
+		Text = "Aesthetic Lighting",
+		Default = false
+	})
+	Toggles.RichShader:OnChanged(function(p589)
+		if p589 then
+			if Toggles.LightingThemeEnabled.Value then
+				Toggles.LightingThemeEnabled:SetValue(false)
+			end
+
+			if Toggles.AestheticLightingEnabled.Value then
+				Toggles.AestheticLightingEnabled:SetValue(false)
+			end
+
+			task.spawn(function()
+				pcall(function()
+					BlurEffect = Instance.new("BlurEffect")
+					BlurEffect.Parent = obj.Lighting
+					BlurEffect.Size = 4
+				end)
+				pcall(function()
+					ColorCorrectionEffect = Instance.new("ColorCorrectionEffect")
+					ColorCorrectionEffect.Parent = obj.Lighting
+					ColorCorrectionEffect.Saturation = -0.2
+					ColorCorrectionEffect.TintColor = Color3.fromRGB(255, 224, 219)
+				end)
+				pcall(function()
+					obj.Lighting.ColorShift_Bottom = Options.ShaderColor.Value
+					obj.Lighting.ColorShift_Top = Options.ShaderColor.Value
+					obj.Lighting.OutdoorAmbient = Options.ShaderColor.Value
+					obj.Lighting.ClockTime = 8.7
+					obj.Lighting.FogColor = Options.ShaderColor.Value
+					obj.Lighting.FogEnd = 1000
+					obj.Lighting.FogStart = 0
+					obj.Lighting.ExposureCompensation = 0.24
+					obj.Lighting.ShadowSoftness = 0
+					obj.Lighting.Ambient = Color3.fromRGB(59, 33, 27)
+				end)
+			end)
+		else
+			pcall(function()
+				if BlurEffect and BlurEffect.Parent then
+					BlurEffect:Destroy()
+				end
+			end)
+			pcall(function()
+				if ColorCorrectionEffect and ColorCorrectionEffect.Parent then
+					ColorCorrectionEffect:Destroy()
+				end
+			end)
+			revertLighting()
+		end
+	end)
+	Options.ShaderColor:OnChanged(function(p590)
+		if Toggles.RichShader.Value then
+			pcall(function()
+				obj.Lighting.ColorShift_Bottom = p590
+				obj.Lighting.ColorShift_Top = p590
+				obj.Lighting.OutdoorAmbient = p590
+				obj.Lighting.FogColor = p590
+			end)
+		end
+	end)
+	Toggles.LightingThemeEnabled:OnChanged(function(p591)
+		if u2381 then
+			return
+		end
+
+		if p591 then
+			u2381 = true
+
+			if Toggles.RichShader.Value then
+				Toggles.RichShader:SetValue(false)
+			end
+
+			if Toggles.AestheticLightingEnabled.Value then
+				Toggles.AestheticLightingEnabled:SetValue(false)
+			end
+
+			u2381 = false
+			applyLightingTheme(Options.LightingThemeType.Value)
+		else
+			u2381 = true
+
+			if Sky then
+				pcall(function()
+					Sky:Destroy()
+				end)
+				Sky = nil
+			end
+
+			destroyObjects(t192)
+			revertLighting()
+			u2381 = false
+		end
+	end)
+	Options.LightingThemeType:OnChanged(function(p592)
+		u2379 = p592
+
+		if Toggles.LightingThemeEnabled.Value then
+			applyLightingTheme(p592)
+		end
+	end)
+	Toggles.AestheticLightingEnabled:OnChanged(function(p593)
+		if u2381 then
+			return
+		end
+
+		if p593 then
+			u2381 = true
+
+			if Toggles.RichShader.Value then
+				Toggles.RichShader:SetValue(false)
+			end
+
+			if Toggles.LightingThemeEnabled.Value then
+				Toggles.LightingThemeEnabled:SetValue(false)
+			end
+
+			u2381 = false
+			applyAestheticLighting()
+		else
+			u2381 = true
+			destroyObjects(t194)
+			revertLighting()
+			u2381 = false
+		end
+	end)
+end
 
 do
-	voidwareInternal.Functions.ToggleNoclip = function(p594)
+	ZECwareInternal.Functions.ToggleNoclip = function(p594)
 		if p594 == nil then
 			p594 = not Toggles.Noclip.Value
 		end
@@ -17417,16 +19429,16 @@ do
 end
 
 Toggles.Noclip:OnChanged(function(p595)
-	voidwareInternal.Temp.NoclipParts = voidwareInternal.Temp.NoclipParts or {}
+	ZECwareInternal.Temp.NoclipParts = ZECwareInternal.Temp.NoclipParts or {}
 
 	if p595 then
-		voidwareInternal.Functions.Alert("Noclip Enabled", 3)
+		ZECwareInternal.Functions.Alert("Noclip Enabled", 3)
 		NoclipLoop = function()
 			if LocalPlayer.Character ~= nil then
 				for _, descendant in pairs(LocalPlayer.Character:GetDescendants()) do
 					if descendant:IsA("BasePart") and descendant.CanCollide == true then
 						descendant.CanCollide = false
-						voidwareInternal.Temp.NoclipParts[descendant] = true
+						ZECwareInternal.Temp.NoclipParts[descendant] = true
 					end
 				end
 			end
@@ -17444,16 +19456,16 @@ Toggles.Noclip:OnChanged(function(p595)
 			end
 		end)
 	else
-		voidwareInternal.Functions.Alert("Noclip Disabled", 3)
+		ZECwareInternal.Functions.Alert("Noclip Disabled", 3)
 
-		if LocalPlayer.Character ~= nil and voidwareInternal.Temp.NoclipParts then
-			for k in pairs(voidwareInternal.Temp.NoclipParts) do
+		if LocalPlayer.Character ~= nil and ZECwareInternal.Temp.NoclipParts then
+			for k in pairs(ZECwareInternal.Temp.NoclipParts) do
 				if k and k:IsA("BasePart") then
 					k.CanCollide = true
 				end
 			end
 
-			voidwareInternal.Temp.NoclipParts = {}
+			ZECwareInternal.Temp.NoclipParts = {}
 		end
 	end
 end)
@@ -17474,11 +19486,11 @@ Options.SpeedSlider:OnChanged(function()
 end)
 Toggles.SpeedToggle:OnChanged(function(p596)
 	if p596 then
-		voidwareInternal.Functions.Alert("Speed Enabled", 3)
+		ZECwareInternal.Functions.Alert("Speed Enabled", 3)
 
 		if LocalPlayer.Character then
 			if LocalPlayer.Character:FindFirstChild("Humanoid") then
-				voidwareInternal.Temp.OldSpeed = LocalPlayer.Character.Humanoid.WalkSpeed
+				ZECwareInternal.Temp.OldSpeed = LocalPlayer.Character.Humanoid.WalkSpeed
 				LocalPlayer.Character.Humanoid.WalkSpeed = Options.SpeedSlider.Value
 			end
 		end
@@ -17511,12 +19523,12 @@ Toggles.SpeedToggle:OnChanged(function(p596)
 			end
 		end)
 	else
-		voidwareInternal.Functions.Alert("Speed Disabled", 3)
+		ZECwareInternal.Functions.Alert("Speed Disabled", 3)
 
 		if LocalPlayer.Character then
 			if LocalPlayer.Character:FindFirstChild("Humanoid") then
 				LocalPlayer.Character.Humanoid.WalkSpeed = 31
-				voidwareInternal.Temp.OldSpeed = nil
+				ZECwareInternal.Temp.OldSpeed = nil
 			end
 		end
 	end
@@ -17552,7 +19564,7 @@ do
 			local W = { ... }
 			local M, t = pcall(p599, R, unpack(W))
 
-			if M and t ~= voidwareInternal.hookmetamethod.APPROVED_CONSTANT then
+			if M and t ~= ZECwareInternal.hookmetamethod.APPROVED_CONSTANT then
 				return t
 			end
 
@@ -17608,7 +19620,7 @@ do
 	end
 end
 
-voidwareInternal.hookmetamethod = setmetatable({
+ZECwareInternal.hookmetamethod = setmetatable({
 	__index = setmetatable({}, _handler_mt("__index")),
 	__newindex = setmetatable({}, _handler_mt("__newindex")),
 	__namecall = setmetatable({}, _handler_mt("__namecall")),
@@ -17621,10 +19633,10 @@ voidwareInternal.hookmetamethod = setmetatable({
 		rawset(p614, p615, p616)
 	end
 })
-voidwareInternal.Functions.CleanHooks = function()
+ZECwareInternal.Functions.CleanHooks = function()
 	debug_print("Cleaning all hooks and handlers")
 
-	for k, v in pairs(voidwareInternal.hookmetamethod) do
+	for k, v in pairs(ZECwareInternal.hookmetamethod) do
 		if type(v) == "table" then
 			for k2 in pairs(v) do
 				v[k2] = nil
@@ -17632,6 +19644,57 @@ voidwareInternal.Functions.CleanHooks = function()
 		end
 
 		_uninstall_hook(k)
+	end
+end
+t8.Main:AddRightGroupbox("Security", "shield"):AddToggle("AntiAfk", {
+	Text = "Anti AFK",
+	Default = true
+})
+Toggles.AntiAfk:OnChanged(function(p617)
+	if p617 then
+		pcall(function()
+			for _, v in pairs(getconnections(LocalPlayer.Idled)) do
+				if v.Disable then
+					v:Disable()
+				elseif v.Disconnect then
+					v:Disconnect()
+				end
+			end
+		end)
+
+		local VirtualUser = obj.VirtualUser
+
+		ZECwareInternal.Temp.AntiAfkConnection = LocalPlayer.Idled:Connect(function()
+			VirtualUser:Button2Down(Vector2.new(0, 0), CurrentCamera.CFrame)
+			task.wait(1)
+			VirtualUser:Button2Up(Vector2.new(0, 0), CurrentCamera.CFrame)
+		end)
+	else
+		if not ZECwareInternal.Temp.AntiAfkConnection then
+			return
+		end
+
+		pcall(function()
+			ZECwareInternal.Temp.AntiAfkConnection:Disconnect()
+		end)
+	end
+end)
+lib:GiveSignal(LocalPlayer.CharacterAdded:Connect(function(character)
+	if not Toggles.SpeedToggle.Value then
+		return
+	end
+
+	local Humanoid = character:WaitForChild("Humanoid", 10)
+
+	if not Humanoid then
+		return
+	end
+
+	Humanoid.WalkSpeed = Options.SpeedSlider.Value
+end))
+setNoclip = function(p618)
+	if Toggles.Noclip.Value ~= p618 then
+		Toggles.Noclip:SetValue(p618)
 	end
 end
 
@@ -17643,7 +19706,7 @@ do
 		Default = false
 	}):OnChanged(function(p619)
 		if p619 then
-			if not voidwareInternal.Temp.CoordinatesGui then
+			if not ZECwareInternal.Temp.CoordinatesGui then
 				local ScreenGui = Instance.new("ScreenGui")
 
 				ScreenGui.Name = "CoordinatesGUI_By3rfe"
@@ -17667,30 +19730,30 @@ do
 
 				UICorner.CornerRadius = UDim.new(0, 5)
 				UICorner.Parent = TextLabel
-				voidwareInternal.Temp.CoordinatesGui = ScreenGui
-				voidwareInternal.Temp.CoordinatesLabel = TextLabel
+				ZECwareInternal.Temp.CoordinatesGui = ScreenGui
+				ZECwareInternal.Temp.CoordinatesLabel = TextLabel
 			end
 
-			voidwareInternal.Temp.CoordinatesGui.Enabled = true
-			voidwareInternal.Temp.CoordinatesConnection = RunService2.RenderStepped:Connect(function()
+			ZECwareInternal.Temp.CoordinatesGui.Enabled = true
+			ZECwareInternal.Temp.CoordinatesConnection = RunService2.RenderStepped:Connect(function()
 				local Character = LocalPlayer.Character
 
 				if Character and Character:FindFirstChild("HumanoidRootPart") then
 					local HumanoidRootPart = Character.HumanoidRootPart
 
-					voidwareInternal.Temp.CoordinatesLabel.Text = "X: " .. math.floor(HumanoidRootPart.Position.X) .. " | Y: " .. math.floor(HumanoidRootPart.Position.Y) .. " | Z: " .. math.floor(HumanoidRootPart.Position.Z)
+					ZECwareInternal.Temp.CoordinatesLabel.Text = "X: " .. math.floor(HumanoidRootPart.Position.X) .. " | Y: " .. math.floor(HumanoidRootPart.Position.Y) .. " | Z: " .. math.floor(HumanoidRootPart.Position.Z)
 				else
-					voidwareInternal.Temp.CoordinatesLabel.Text = "Waiting for character..."
+					ZECwareInternal.Temp.CoordinatesLabel.Text = "Waiting for character..."
 				end
 			end)
 		else
-			if voidwareInternal.Temp.CoordinatesConnection then
-				voidwareInternal.Temp.CoordinatesConnection:Disconnect()
-				voidwareInternal.Temp.CoordinatesConnection = nil
+			if ZECwareInternal.Temp.CoordinatesConnection then
+				ZECwareInternal.Temp.CoordinatesConnection:Disconnect()
+				ZECwareInternal.Temp.CoordinatesConnection = nil
 			end
 
-			if voidwareInternal.Temp.CoordinatesGui then
-				voidwareInternal.Temp.CoordinatesGui.Enabled = false
+			if ZECwareInternal.Temp.CoordinatesGui then
+				ZECwareInternal.Temp.CoordinatesGui.Enabled = false
 			end
 		end
 	end)
@@ -17708,11 +19771,11 @@ do
 		Default = false
 	}):OnChanged(function(p620)
 		if p620 then
-			voidwareInternal.Connections.StateConnection = workspace:GetAttributeChangedSignal("State"):Connect(function()
+			ZECwareInternal.Connections.StateConnection = workspace:GetAttributeChangedSignal("State"):Connect(function()
 				local attribute = workspace:GetAttribute("State")
 
 				if attribute and tostring(attribute) == "Night" then
-					voidwareInternal.Functions.Alert("Auto teleport to camp!")
+					ZECwareInternal.Functions.Alert("Auto teleport to camp!")
 					LocalPlayer.Character:PivotTo(handlers.Fire() + Vector3.new(0, 10, 0))
 				end
 			end)
@@ -17720,14 +19783,14 @@ do
 			local attribute = workspace:GetAttribute("State")
 
 			if attribute and tostring(attribute) == "Night" then
-				voidwareInternal.Functions.Alert("Auto teleport to camp!")
+				ZECwareInternal.Functions.Alert("Auto teleport to camp!")
 				LocalPlayer.Character:PivotTo(handlers.Fire() + Vector3.new(0, 10, 0))
 			end
-		elseif voidwareInternal.Connections.StateConnection then
+		elseif ZECwareInternal.Connections.StateConnection then
 			pcall(function()
-				voidwareInternal.Connections.StateConnection:Disconnect()
+				ZECwareInternal.Connections.StateConnection:Disconnect()
 			end)
-			voidwareInternal.Connections.StateConnection = nil
+			ZECwareInternal.Connections.StateConnection = nil
 		end
 	end)
 	Other:AddButton("TP to Camp", function()
@@ -17735,15 +19798,15 @@ do
 	end)
 end
 
-voidwareInternal.Temp.ActivePrompts = {}
+ZECwareInternal.Temp.ActivePrompts = {}
 lib:GiveSignal(workspace.DescendantAdded:Connect(function(descendant)
 	if descendant:IsA("ProximityPrompt") then
-		voidwareInternal.Temp.ActivePrompts[descendant] = descendant.MaxActivationDistance
+		ZECwareInternal.Temp.ActivePrompts[descendant] = descendant.MaxActivationDistance
 		descendant.Destroying:Once(function()
-			voidwareInternal.Temp.ActivePrompts = voidwareInternal.Temp.ActivePrompts or {}
+			ZECwareInternal.Temp.ActivePrompts = ZECwareInternal.Temp.ActivePrompts or {}
 
-			if voidwareInternal.Temp.ActivePrompts[descendant] then
-				voidwareInternal.Temp.ActivePrompts[descendant] = nil
+			if ZECwareInternal.Temp.ActivePrompts[descendant] then
+				ZECwareInternal.Temp.ActivePrompts[descendant] = nil
 			end
 		end)
 	end
@@ -17777,7 +19840,7 @@ end
 
 for _, player_ in pairs(Players2:GetPlayers()) do
 	if player_ ~= v103 then
-		voidwareInternal.Functions.SetupOtherPlayerConnection(player_)
+		ZECwareInternal.Functions.SetupOtherPlayerConnection(player_)
 	end
 end
 
@@ -17786,16 +19849,16 @@ lib:GiveSignal(Players2.PlayerAdded:Connect(function(player_)
 		return
 	end
 
-	voidwareInternal.Functions.SetupOtherPlayerConnection(player_)
+	ZECwareInternal.Functions.SetupOtherPlayerConnection(player_)
 end))
 
 do
 	task.spawn(function()
-		pcall(voidwareInternal.Functions.OnLoad)
+		pcall(ZECwareInternal.Functions.OnLoad)
 	end)
 end
 
-pcall(voidwareInternal.Functions.InitHooks)
+pcall(ZECwareInternal.Functions.InitHooks)
 lib:OnUnload(function()
 	BindableEvent:Fire()
 	pcall(function()
@@ -17819,19 +19882,19 @@ lib:OnUnload(function()
 		CurrentCamera:FindFirstChild("RangeCircle"):Destroy()
 	end)
 	pcall(function()
-		voidwareInternal.Temp.cleanVisualiser(true)
+		ZECwareInternal.Temp.cleanVisualiser(true)
 	end)
 	pcall(function()
-		voidwareInternal.Maid:Clean()
+		ZECwareInternal.Maid:Clean()
 	end)
 
-	for _, connection in pairs(voidwareInternal.Connections) do
+	for _, connection in pairs(ZECwareInternal.Connections) do
 		pcall(function()
 			connection:Disconnect()
 		end)
 	end
 
-	for _, v in pairs(voidwareInternal.Temp) do
+	for _, v in pairs(ZECwareInternal.Temp) do
 		pcall(function()
 			if v.Disconnect then
 				v:Disconnect()
@@ -17847,10 +19910,10 @@ lib:OnUnload(function()
 		pcall(CleanExplorationUI)
 	end
 
-	table.clear(voidwareInternal.Temp)
-	table.clear(voidwareInternal.Connections)
+	table.clear(ZECwareInternal.Temp)
+	table.clear(ZECwareInternal.Connections)
 
-	for _, v in pairs(voidwareInternal.ESPTable) do
+	for _, v in pairs(ZECwareInternal.ESPTable) do
 		for _, v3 in pairs(v) do
 			pcall(v3.Destroy)
 		end
@@ -17860,13 +19923,114 @@ lib:OnUnload(function()
 		pcall(cleanup_)
 	end
 
-	pcall(voidwareInternal.Functions.RestoreEntityHitboxes)
-	pcall(voidwareInternal.Functions.CleanAntiVoid)
+	pcall(ZECwareInternal.Functions.RestoreEntityHitboxes)
+	pcall(ZECwareInternal.Functions.CleanAntiZEC)
 	lib.Unloaded = true
-	getgenv().voidware_loaded = false
-	shared.Voidware_NightsInTheForest_Library = nil
+	getgenv().ZECware_loaded = false
+	shared.ZECware_NightsInTheForest_Library = nil
 end)
 
+local Credits = t8["UI Settings"]:AddRightGroupbox("Credits", "heart")
+
+Credits:AddLabel("erchodev#0 - script dev")
+Credits:AddLabel("Linoria - ui library")
+Credits:AddLabel("Obsidian - ui library")
+Credits:AddLabel("Wind - ui library")
+Credits:AddLabel("mspaint v2")
+Credits:AddLabel("Inf Yield")
+Credits:AddLabel("Please notify me if you need \n credits (erchodev#0 on discord)")
+
+do
+	if changedFrom == "Wind" then
+		lib.RuntimeLib:LoadThemes()
+		lib.RuntimeLib:LoadSaving()
+	else
+		local Menu = t8["UI Settings"]:AddLeftGroupbox("Menu", "menu")
+
+		Menu:AddToggle("KeybindMenuOpen", {
+			Default = false,
+			Text = "Open Keybind Menu",
+			Callback = function(p622)
+				lib.KeybindFrame.Visible = p622
+			end
+		})
+		Menu:AddToggle("ShowCustomCursor", {
+			Text = "Custom Cursor",
+			Default = true,
+			Callback = function(p623)
+				lib.ShowCustomCursor = p623
+			end
+		})
+		Menu:AddDivider()
+		Menu:AddLabel("Menu bind"):AddKeyPicker("MenuKeybind", {
+			Default = "RightShift",
+			NoUI = false,
+			Text = "Menu keybind"
+		})
+		Menu:AddButton("Join Discord Server", ZECwareInternal.Functions.JoinDiscordServer)
+		Menu:AddButton("Unload", function()
+			lib:Unload()
+		end)
+		lib.ToggleKeybind = Options.MenuKeybind
+		Toggles.KeybindMenuOpen:OnChanged(function(p624)
+			if p624 and obj.UserInputService.TouchEnabled and not obj.UserInputService.KeyboardEnabled and not obj.UserInputService.MouseEnabled then
+				ZECwareInternal.Functions.Alert("Keybind Menu Disabled on mobile", 1.5)
+				Toggles.KeybindMenuOpen:SetValue(false)
+			end
+		end)
+		t3:SetLibrary(lib)
+		t4:SetLibrary(lib)
+		t4:IgnoreThemeSettings()
+		t4:SetIgnoreIndexes({
+			"LibraryChoice",
+			"LanguageChoice"
+		})
+		t3:SetFolder("ZECware_linoria")
+		t4:SetFolder("ZECware_linoria/nights_in_the_forest")
+		t4:BuildConfigSection(t8["UI Settings"])
+		t3:ApplyToTab(t8["UI Settings"])
+		t4:LoadAutoloadConfig()
+		Information:AddButton("Save Settings", function()
+			local ok, result = pcall(function()
+				local v2438 = Options.SaveManager_ConfigList and Options.SaveManager_ConfigList.Values and #Options.SaveManager_ConfigList.Values > 0 and Options.SaveManager_ConfigList.Values[1]
+
+				if not v2438 then
+					return
+				end
+
+				Options.SaveManager_ConfigList:SetValue(v2438)
+				t4:Save(v2438)
+			end)
+
+			if ok then
+				ZECwareInternal.Functions.Alert("[Save Settings]: Successfully saved your settings ✅")
+			else
+				ZECwareInternal.Functions.Alert("[Save Settings]: Error saving your profiles :( ❌")
+
+				for i = 1, 10 do
+					warn("[SAVING | ERROR]: " .. tostring(result))
+				end
+			end
+		end)
+
+		local u2440 = false
+
+		Information:AddButton("Reset Settings", function()
+			if u2440 then
+				pcall(function()
+					writefile("ZECware_linoria/nights_in_the_forest/settings/default.json", "[]")
+				end)
+				pcall(function()
+					lib:Unload()
+				end)
+				loadstring(game:HttpGet("https://files.vapeZECware.xyz/VapeZECware/VW-Add/main/NightsInTheForest.lua", true))()
+			else
+				ZECwareInternal.Functions.Alert("[Save Settings]: Press the button again to reset your settings. This cannot be undone!", 5)
+				u2440 = true
+			end
+		end)
+	end
+end
 
 task.spawn(function()
 	pcall(function()
@@ -17894,7 +20058,7 @@ task.spawn(function()
 
 						n72 += 1
 
-						if shared.VoidDev then
+						if shared.ZECDev then
 							print("triggered: " .. tostring(n72))
 						else
 							warn("Something unexpectedly tried to set the parent of nil to NULL")
@@ -18154,8 +20318,8 @@ task.spawn(function()
 				t199[p654.UserId] = now
 				task.spawn(function()
 					game:GetService("StarterGui"):SetCore("SendNotification", {
-						Title = "SOL Whitelist",
-						Text = p654.Name .. " is using SOL!",
+						Title = "ZECware Whitelist",
+						Text = p654.Name .. " is using ZECware!",
 						Duration = 60
 					})
 
@@ -18216,7 +20380,7 @@ task.spawn(function()
 				local v2480 = p660.Hash.sha512(p659.Name .. p659.UserId .. "SelfReport")
 				local v2481 = p658:_init()
 				local v2482 = v24(function()
-					return game:GetService("HttpService"):JSONDecode(game:HttpGet("https://whitelist.vapevoidware.xyz/hashsearch?hash=" .. tostring(v2480), true))
+					return game:GetService("HttpService"):JSONDecode(game:HttpGet("https://whitelist.vapeZECware.xyz/hashsearch?hash=" .. tostring(v2480), true))
 				end, 10, function(p661, p662)
 					return p661 and p662 or {}
 				end)
@@ -18266,7 +20430,7 @@ task.spawn(function()
 				end
 
 				if p659 == Players3.LocalPlayer then
-					voidwareInternal.Events.WhitelistEvent:Fire()
+					ZECwareInternal.Events.WhitelistEvent:Fire()
 				end
 
 				applyTexture = function(p663)
@@ -18315,13 +20479,13 @@ task.spawn(function()
 					daiplayz = function()
 						applyTexture("122473810459196")
 					end,
-					voidware = function()
+					ZECware = function()
 						applyTexture("18341361652")
 					end,
 					anime = function()
 						applyTexture("18499238992")
 					end,
-					newvoidware = function()
+					newZECware = function()
 						applyTexture("18814907476")
 					end
 				}, {
@@ -18468,10 +20632,10 @@ task.spawn(function()
 				p675:BootTextConfig()
 
 				local _, v2514 = p675:Retry(function()
-					return p675.Services.HttpService:JSONDecode(game:HttpGet("https://whitelist.vapevoidware.xyz", true))
+					return p675.Services.HttpService:JSONDecode(game:HttpGet("https://whitelist.vapeZECware.xyz", true))
 				end, 5, 1)
 				local _, v2516 = p675:Retry(function()
-					return loadstring(game:HttpGet("https://files.vapevoidware.xyz/VapeVoidware/VWRewrite/main/libraries/hash.lua", true))()
+					return loadstring(game:HttpGet("https://files.vapeZECware.xyz/VapeZECware/VWRewrite/main/libraries/hash.lua", true))()
 				end, 5, 1)
 
 				table.insert(p675.CoreRegister, p675.Services.Players.PlayerAdded:Connect(function(R)
