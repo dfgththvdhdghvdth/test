@@ -239,7 +239,7 @@ Sans accès fichiers, tout fonctionne en mémoire.
 ## Notes
 
 - **Version** : `Zec.Version` (`"1.0.0"`).
-- Thème sombre Midnight + preset Crimson ; bases/accent modifiables via
+- Thème clair **Light** par défaut + preset Crimson ; fond gris clair, boîtes blanches distinctes du fond, dégradés sur les cartes. Bases sombres (Midnight, Graphite…) et accent modifiables via
   les réglages d'apparence de la fenêtre (`SetBase`, `SetAccent`...).
 - `Zec.create(environnement)` accepte un environnement explicite (table
   de globals) ; sans argument, il est construit automatiquement.
