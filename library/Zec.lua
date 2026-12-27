@@ -5749,6 +5749,7 @@ function ZecWindow.createClass(environment, zec)
 
 
 
+
 	function class._startIntro(window, options)
 		if window.IntroActive or window.Destroyed then
 			return
@@ -5756,11 +5757,10 @@ function ZecWindow.createClass(environment, zec)
 
 		local cfg = type(options.Intro) == "table" and options.Intro or {}
 		local title = tostring(cfg.Title or options.Title or "Zec")
-		local subtitle = tostring(cfg.Subtitle or options.LoadingSubtitle or "💬 discord.gg/voidware\n🌐 vapevoidware.xyz")
+		local subtitle = tostring(cfg.Subtitle or options.LoadingSubtitle or options.Subtitle or "")
 		local wait = environment.math.clamp(environment.tonumber(cfg.Duration or options.LoadingDuration) or 2.2, 0.1, 10)
 		local utility = zec.U
-		local highlight = options.LogoGlow or environment.Color3.fromRGB(255, 149, 0)
-		local logoImage = tostring(cfg.Logo or options.Logo or "rbxassetid://109622127856677")
+		local logoImage = cfg.Logo or options.Logo
 
 		local intro = utility.new("CanvasGroup", {Name = "Intro", Size = environment.UDim2.fromScale(1, 1),
 			BackgroundTransparency = 1, GroupTransparency = 0, ZIndex = 90, Parent = window.Gui})
@@ -5771,21 +5771,37 @@ function ZecWindow.createClass(environment, zec)
 		window.IntroToken = (window.IntroToken or 0) + 1
 		local token = window.IntroToken
 
-		local glow = utility.new("ImageLabel", {Name = "Glow", AnchorPoint = environment.Vector2.new(0.5, 0.5),
+		-- halo plein ecran (texture glow de la library, teinte accent ou LogoGlow)
+		local glow = zec.Tex.image(frame, "glow", {Name = "Glow", AnchorPoint = environment.Vector2.new(0.5, 0.5),
 			Position = environment.UDim2.fromScale(0.5, 0.5), Size = environment.UDim2.fromScale(1, 1),
-			BackgroundTransparency = 1, Image = "rbxassetid://18720640102", ImageColor3 = highlight,
-			ImageTransparency = 1, ZIndex = 91, Parent = frame})
+			ImageTransparency = 1, ZIndex = 91})
+		if glow then
+			if options.LogoGlow then
+				glow.ImageColor3 = options.LogoGlow
+			else
+				zec.Theme.bind(glow, "ImageColor3", "Accent")
+			end
+		end
 		window.IntroGlow = glow
 
-		local logo = utility.new("ImageLabel", {Name = "Logo", AnchorPoint = environment.Vector2.new(0.5, 0.5),
+		-- logo : image fournie (Intro.Logo / Logo), sinon tuile accent + initiale
+		local logo = utility.new("CanvasGroup", {Name = "Logo", AnchorPoint = environment.Vector2.new(0.5, 0.5),
 			Position = environment.UDim2.fromScale(0.5, 0.5), Size = environment.UDim2.fromOffset(750, 750),
-			BackgroundTransparency = 1, Image = logoImage, ImageTransparency = 1, ScaleType = environment.Enum.ScaleType.Fit,
-			ZIndex = 92, Parent = frame})
+			BackgroundTransparency = 1, GroupTransparency = 1, ZIndex = 92, Parent = frame})
+		if logoImage then
+			utility.new("ImageLabel", {Name = "Mark", BackgroundTransparency = 1, Size = environment.UDim2.fromScale(1, 1),
+				Image = tostring(logoImage), ScaleType = environment.Enum.ScaleType.Fit, ZIndex = 93, Parent = logo})
+		else
+			zec.tile(logo, {Name = "Face", Size = environment.UDim2.fromScale(1, 1), Color = "Accent", Z = 92})
+			zec.label({Parent = logo, Text = tostring(options.Initial or string.sub(title, 1, 1)), Font = zec.Font.Heavy(), Size = 64,
+				Box = environment.UDim2.fromScale(1, 1), AlignX = environment.Enum.TextXAlignment.Center, Color = "OnAccent", Z = 93})
+		end
 		window.IntroLogo = logo
 
 		local text = utility.new("TextLabel", {Name = "IntroText", AnchorPoint = environment.Vector2.new(0.5, 0),
 			Position = environment.UDim2.new(0.5, 0, 0.7, 0), Size = environment.UDim2.new(1, 0, 0, 110),
-			BackgroundTransparency = 1, Text = title .. "\n" .. subtitle, FontFace = zec.Font.Medium(), TextSize = 26,
+			BackgroundTransparency = 1, Text = subtitle ~= "" and (title .. "\n" .. subtitle) or title,
+			FontFace = zec.Font.Medium(), TextSize = 26,
 			TextColor3 = environment.Color3.new(1, 1, 1), TextTransparency = 1,
 			TextYAlignment = environment.Enum.TextYAlignment.Top, ZIndex = 93, Parent = frame})
 		window.IntroText = text
@@ -5795,10 +5811,12 @@ function ZecWindow.createClass(environment, zec)
 		environment.task.delay(0.5, function()
 			if window.IntroToken ~= token then return end
 			zec.Motion.tween(logo, environment.TweenInfo.new(0.75, environment.Enum.EasingStyle.Quint,
-				environment.Enum.EasingDirection.Out), {ImageTransparency = 0.01, Size = environment.UDim2.fromOffset(200, 200)})
+				environment.Enum.EasingDirection.Out), {GroupTransparency = 0, Size = environment.UDim2.fromOffset(200, 200)})
 			environment.task.delay(0.25, function()
 				if window.IntroToken ~= token then return end
-				zec.Motion.tween(glow, environment.TweenInfo.new(5), {ImageTransparency = 0.2})
+				if glow then
+					zec.Motion.tween(glow, environment.TweenInfo.new(5), {ImageTransparency = 0.2})
+				end
 				environment.task.delay(1.5, function()
 					if window.IntroToken ~= token then return end
 					zec.Motion.tween(text, environment.TweenInfo.new(1.5, environment.Enum.EasingStyle.Quint,
@@ -5840,7 +5858,7 @@ function ZecWindow.createClass(environment, zec)
 			zec.Motion.tween(glow, environment.TweenInfo.new(3, easing.Quint, direction.InOut), {Size = environment.UDim2.new(2, 0, 2, 0)})
 		end
 		if logo then
-			zec.Motion.tween(logo, environment.TweenInfo.new(0.75, easing.Quint, direction.InOut), {ImageTransparency = 1})
+			zec.Motion.tween(logo, environment.TweenInfo.new(0.75, easing.Quint, direction.InOut), {GroupTransparency = 1})
 		end
 		if text then
 			zec.Motion.tween(text, environment.TweenInfo.new(0.75, easing.Quint, direction.Out), {TextTransparency = 1})
