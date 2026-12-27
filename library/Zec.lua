@@ -1528,15 +1528,17 @@ function ZecTexture.specifications(environment)
 				return ((dx ^ n + dy ^ n) ^ (1 / n) - 1) * math.min(rx, ry)
 			end
 			local function field(x, y)
-				local d = superell(x, y, 72, 60, 62, 40, 3)
-				d = math.max(d, ell(x, y, 72, 52, 66, 48))
-				d = smin(d, circ(x, y, 14, 32, 12.5), 7)
-				d = smin(d, circ(x, y, 130, 32, 12.5), 7)
-				d = math.max(d, -circ(x, y, 72, -10, 36))
-				d = math.max(d, -ell(x, y, 52, 60, 7.5, 6.5))
-				d = math.max(d, -ell(x, y, 92, 60, 7.5, 6.5))
-				if y > 54 and math.abs(x - 72) < 23 then
-					local band = math.abs(math.sqrt((x - 72) ^ 2 + (y - 24) ^ 2) - 38) - 2.2
+				-- Clyde v8 : oreilles bien detachees, echancrure centrale peu profonde,
+				-- yeux ovales et petit sourire separe (corrige le sourire soude aux yeux de la v4)
+				local d = superell(x, y, 72, 62, 55, 45, 2.2)
+				d = math.max(d, ell(x, y, 72, 58, 59, 51))
+				d = smin(d, circ(x, y, 29, 32, 14), 7)
+				d = smin(d, circ(x, y, 115, 32, 14), 7)
+				d = math.max(d, -circ(x, y, 72, -6, 32))
+				d = math.max(d, -ell(x, y, 52, 64, 5.8, 8.2))
+				d = math.max(d, -ell(x, y, 92, 64, 5.8, 8.2))
+				if y > 66 and math.abs(x - 72) < 11 then
+					local band = math.abs(math.sqrt((x - 72) ^ 2 + (y - 61) ^ 2) - 13.5) - 2.0
 					d = math.max(d, -band)
 				end
 				return d
@@ -1708,7 +1710,7 @@ end
 
 function ZecTexture.create(environment, utility, refresh)
 	local texture = {
-		cache = {}, folder = "ZecUI/zec/tex", version = "v7", specs = ZecTexture.specifications(environment),
+		cache = {}, folder = "ZecUI/zec/tex", version = "v8", specs = ZecTexture.specifications(environment),
 		buckets = table.clone(TEXTURE_BUCKETS), kinds = {rim9 = 14, gloss9 = 14, tile9 = 15, plate9 = 14},
 		tracked = utility.newReg(),
 	}
