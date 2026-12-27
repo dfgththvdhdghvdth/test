@@ -2586,7 +2586,7 @@ function ZecWindow.createClass(environment, zec)
 		tween(window.SubtitleLabel, fade, {TextTransparency = collapsed and 1 or 0})
 		tween(window.FooterText, fade, {TextTransparency = collapsed and 1 or 0})
 		tween(window.FooterChip, info, {AnchorPoint = collapsed and environment.Vector2.new(0.5, 0.5) or environment.Vector2.new(1, 0.5),
-			Position = collapsed and environment.UDim2.new(0.5, 0, 0.5, 1) or environment.UDim2.new(1, -14, 0.5, 1)})
+			Position = collapsed and environment.UDim2.new(0.5, 0, 0.5, 1) or environment.UDim2.new(1, -14, 1, -25)})
 		window.FoldButton.Visible = not collapsed
 		if window.UserPanel then window.UserPanel.Visible = not collapsed end
 		window.SearchField.Parent.Visible = true
@@ -2889,17 +2889,19 @@ function ZecWindow.createClass(environment, zec)
 
 	function class._sidebarFooter(window, options)
 		local utility, theme = zec.U, zec.Theme
+		local footH = (window.SidebarCollapsed and 44 or 50) + ((not window.SidebarCollapsed and window.UserPanelOn) and 56 or 0)
+		local rowH = window.SidebarCollapsed and 44 or 50
 		local footer = utility.new("Frame", {Name = "Footer", AnchorPoint = environment.Vector2.new(0, 1), Position = environment.UDim2.fromScale(0, 1),
-			Size = environment.UDim2.new(1, 0, 0, window.SidebarCollapsed and 44 or 50), BackgroundTransparency = 1, ZIndex = 3, Parent = window.Sidebar})
+			Size = environment.UDim2.new(1, 0, 0, footH), BackgroundTransparency = 1, ZIndex = 3, Parent = window.Sidebar})
 		local line = utility.new("Frame", {Name = "Line", Position = environment.UDim2.fromOffset(14, 0), Size = environment.UDim2.new(1, -28, 0, 1),
 			BorderSizePixel = 0, BackgroundTransparency = 0.88, ZIndex = 3, Parent = footer})
 		theme.bind(line, "BackgroundColor3", "Glass")
 		local point = environment.NumberSequenceKeypoint.new
 		utility.new("UIGradient", {Transparency = environment.NumberSequence.new({point(0, 1), point(0.2, 0), point(0.8, 0), point(1, 1)}), Parent = line})
 		window.FooterText = zec.label({Parent = footer, Text = tostring(options.Footer or ""), Font = zec.Font.Medium(), Size = 11,
-			Pos = environment.UDim2.fromOffset(18, 1), Box = environment.UDim2.new(1, -96, 1, -1), Color = "Faint", Truncate = true, Z = 4, Name = "Version"})
+			Pos = environment.UDim2.fromOffset(18, footH - rowH + 1), Box = environment.UDim2.new(1, -96, 0, rowH - 2), Color = "Faint", Truncate = true, Z = 4, Name = "Version"})
 		local chip = utility.new("TextButton", {Name = "KeyChip", Text = "", AutoButtonColor = false, AnchorPoint = environment.Vector2.new(1, 0.5),
-			Position = environment.UDim2.new(1, -14, 0.5, 1), Size = environment.UDim2.fromOffset(34, 22), BackgroundTransparency = 1, ZIndex = 4, Parent = footer})
+			Position = environment.UDim2.new(1, -14, 1, -rowH / 2), Size = environment.UDim2.fromOffset(34, 22), BackgroundTransparency = 1, ZIndex = 4, Parent = footer})
 		zec.tile(chip, {Name = "Face", Size = environment.UDim2.fromScale(1, 1), Color = "Elevated", Alpha = 0.2, SliceScale = 0.45, Z = 4})
 		local rim = zec.Tex.image(chip, "rim9", {Name = "Rim", Size = environment.UDim2.fromScale(1, 1), SliceScale = 0.45, ImageTransparency = 0.6, ZIndex = 6})
 		if rim then theme.bind(rim, "ImageColor3", "Glass") end
