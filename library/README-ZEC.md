@@ -114,7 +114,7 @@ local window = zec:CreateWindow({
 window:FinishIntro()   -- passer l'intro manuellement
 ```
 
-Style Pulse : halo pulsant derrière le logo, titre/sous-titre en fondu montant, barre de progression dégradée.
+Style Voidware (99 Nights) : fond noir semi-transparent, logo géant qui se réduit en fondu (750→200), halo orange qui monte lentement, textes sous le logo, sortie en zoom du halo. Logo par défaut : l'asset Voidware — remplace-le avec `Intro.Logo` ou l'option `Logo` de la fenêtre, et la teinte du halo avec `LogoGlow`.
 
 ### Dialogs / confirmations
 
