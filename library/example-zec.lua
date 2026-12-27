@@ -10,11 +10,13 @@ local Zec = loadstring(game:HttpGet("https://raw.githubusercontent.com/dfgththvd
 local zec = Zec.create()
 print("[Zec Demo] library v" .. tostring(zec.Version) .. " chargee")
 
--- fenetre style Pulse Hub : noire, accent Crimson, sidebar 208, LeftControl
+-- fenetre claire par defaut (base Light), accent Crimson, sidebar 208, LeftControl
 local window = zec:CreateWindow({
 	Title = "Zec Demo", Subtitle = "Library Pulse Hub", Footer = "v1.0", Initial = "SOL",
 	GuiName = "ZecDemo", 
 	LogoGlow = Color3.fromRGB(255, 122, 26), Accent = Color3.fromRGB(214, 68, 88),
+	Base = "Light", -- base claire par defaut (bases sombres dispo dans l'onglet Theme)
+	-- Logo = "rbxassetid://TON_ID", -- ton image perso (ex. library/zec-logo.png uploadee sur Roblox)
 	Size = Vector2.new(812, 584), Key = Enum.KeyCode.LeftControl,
 	SidebarWidth = 208, Scale = 0.86, Density = "Compact", SearchText = "Search", Blur = false,
 	-- ecran de chargement au demarrage (textes libres, clic pour passer)
