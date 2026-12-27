@@ -898,6 +898,31 @@ function ZECTab.create(environment, hub, name, icon, context)
 		section = nil
 		columns = columnsBySub[sub] == true
 		side = 1
+		-- re-binder la tab WindUI selon le mapping du sous-onglet
+		-- (ex: Main/ESP -> Visuals) sinon les elements restent sur la
+		-- tab du bind initial et la tab cible reste vide.
+		local routes = layout and layout.map
+		if type(routes) == "table" then
+			local target
+			local specific = routes[tostring(name) .. "/" .. tostring(sub)]
+			local subPattern = routes[tostring(name) .. "/" .. tostring(sub) .. ":*"]
+			if type(specific) == "table" then
+				target = specific[1]
+			elseif type(subPattern) == "table" then
+				target = subPattern[1]
+			else
+				local okRoute, resolved = pcall(layout.novaResolve, name, sub, "*")
+				if okRoute and type(resolved) == "string" then target = resolved end
+			end
+			if target then
+				local destination = hub.NovaTabs[target]
+				if type(destination) == "table" and destination.wind and destination ~= native then
+					native = destination
+					tab.Native = native
+					stacks.left, stacks.right = nil, nil
+				end
+			end
+		end
 	end
 	function tab.Columns()
 		columns = true
