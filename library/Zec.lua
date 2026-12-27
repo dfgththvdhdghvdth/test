@@ -6036,6 +6036,182 @@ function ZecWindow.createClass(environment, zec)
 		window.CurGroup = previousGroup
 	end
 
+
+	function class._buildSystemTabs(window, options)
+		local utility, theme = zec.U, zec.Theme
+		local previousGroup = window.CurGroup
+		window:TabGroup("Système")
+		local systemGroup = window.CurGroup
+		if systemGroup then
+			systemGroup.System = true
+		end
+
+		local function dropdownOptions(list)
+			local out = {}
+			for _, name in ipairs(list) do
+				table.insert(out, {code = name, label = name})
+			end
+			return out
+		end
+		local function clamped(key, default, lo, hi)
+			return environment.math.clamp(environment.tonumber(window.State.get(key, default)) or default, lo, hi)
+		end
+
+		-- ===== onglet Theme =====
+		local themeTab = window:Tab({Name = "Theme", Icon = "palette"})
+		local appearance = themeTab:Section({Title = "Apparence"})
+		local bases = {"Midnight", "Graphite", "Amoled", "Deep Sea", "Plum", "Forest", "Halloween"}
+		appearance:Dropdown({Text = "Base", Options = dropdownOptions(bases),
+			Default = window.State.get("base", "Midnight"),
+			Callback = function(value) window:SetBase(value) end})
+
+		local presetList = {
+			{"Crimson", "d64458"}, {"Ember", "ff7a3d"}, {"Gold", "f5b94a"}, {"Mint", "3ddc97"},
+			{"Ocean", "3d9bff"}, {"Violet", "8b6cff"}, {"Rose", "ff5fa2"}, {"Ice", "7fe0ff"},
+		}
+		local presetOptions, presetHex = {}, {}
+		for _, preset in ipairs(presetList) do
+			presetHex[preset[1]] = preset[2]
+			table.insert(presetOptions, {code = preset[1], label = preset[1]})
+		end
+		local currentAccent = string.lower(tostring(window.State.get("accent", "d64458")))
+		local currentPreset = "Crimson"
+		for name, hex in pairs(presetHex) do
+			if hex == currentAccent then currentPreset = name end
+		end
+		appearance:Dropdown({Text = "Preset d'accent", Options = presetOptions, Default = currentPreset,
+			Callback = function(value)
+				if presetHex[value] then window:SetAccent(environment.Color3.fromHex(presetHex[value])) end
+			end})
+		appearance:Colorpicker({Text = "Accent personnalisé",
+			Default = environment.Color3.fromHex(window.State.get("accent", "d64458")),
+			Callback = function(color) window:SetAccent(color) end})
+		local fonts = {"Builder Sans", "Montserrat", "Nunito", "Roboto", "Ubuntu", "Titillium Web",
+			"Josefin Sans", "Jura", "Source Sans", "Oswald", "Roboto Mono", "Michroma"}
+		appearance:Dropdown({Text = "Police", Options = dropdownOptions(fonts), Default = zec.Font.name,
+			Callback = function(value) window:SetFont(value) end})
+
+		local interfaceSec = themeTab:Section({Title = "Interface"})
+		interfaceSec:Slider({Text = "Rayon des coins", Min = 0, Max = 1, Decimals = 2,
+			Default = clamped("radius", 1, 0, 1), Callback = function(value) window:SetCornerRadius(value) end})
+		interfaceSec:Slider({Text = "Échelle du texte", Min = 0.8, Max = 1.3, Decimals = 2,
+			Default = clamped("textScale", 1, 0.8, 1.3), Callback = function(value) window:SetTextScale(value) end})
+		interfaceSec:Slider({Text = "Échelle de l'interface", Min = 0.6, Max = 1.5, Decimals = 2,
+			Default = environment.math.clamp(environment.tonumber(window.UserScale) or 1, 0.6, 1.5),
+			Callback = function(value) window:SetScale(value) end})
+		interfaceSec:Slider({Text = "Opacité du fond", Min = 0.5, Max = 1, Decimals = 2,
+			Default = environment.math.clamp(environment.tonumber(window.Opacity) or 0.93, 0.5, 1),
+			Callback = function(value) window:SetOpacity(value) end})
+		interfaceSec:Dropdown({Text = "Densité", Options = {{code = "Compact", label = "Compact"}, {code = "Comfortable", label = "Confortable"}},
+			Default = window.Density or "Comfortable", Callback = function(value) window:SetDensity(value) end})
+		interfaceSec:Toggle({Text = "Flou d'arrière-plan", Default = window.State.get("blur", false) == true,
+			Callback = function(value) window:SetBlur(value) end})
+		interfaceSec:Toggle({Text = "Ajustement automatique", Default = window.State.get("autoFit", true) ~= false,
+			Callback = function(value) window:SetAutoFit(value) end})
+		interfaceSec:Toggle({Text = "Sons d'interface", Default = window.State.get("sounds", true) ~= false,
+			Callback = function(value) window:SetSounds(value) end})
+		interfaceSec:Slider({Text = "Volume des sons", Min = 0, Max = 1, Decimals = 2,
+			Default = clamped("volume", 0.5, 0, 1), Callback = function(value) window:SetVolume(value) end})
+
+		local backgroundSec = themeTab:Section({Title = "Fond et cartes"})
+		backgroundSec:Dropdown({Text = "Style de fond", Options = dropdownOptions(class.BackgroundStyles),
+			Default = window.BgStyle or "Plain", Callback = function(value) window:SetBackground(value) end})
+		backgroundSec:Slider({Text = "Intensité du fond", Min = 0, Max = 1.5, Decimals = 1,
+			Default = clamped("bgIntensity", 1, 0, 1.5), Callback = function(value) window:SetBackgroundIntensity(value) end})
+		backgroundSec:Dropdown({Text = "Style de cartes", Options = dropdownOptions(class.CardStyles),
+			Default = window.CardStyle or window.State.get("cardStyle", "Glass"),
+			Callback = function(value) window:SetCardStyle(value) end})
+
+		local sidebarSec = themeTab:Section({Title = "Sidebar"})
+		sidebarSec:Toggle({Text = "Libellés de groupes", Default = window.GroupLabels ~= false,
+			Callback = function(value) window:SetGroupLabels(value) end})
+		if window.SetWatermark then
+			sidebarSec:Toggle({Text = "Watermark", Default = window.State.get("watermark", false) == true,
+				Callback = function(value) window:SetWatermark(value) end})
+		end
+		if window.SetKeybindList then
+			sidebarSec:Toggle({Text = "Liste des touches", Default = window.State.get("keybindList", window.IsTouch == true) == true,
+				Callback = function(value) window:SetKeybindList(value) end})
+		end
+		if window.SetTooltips then
+			sidebarSec:Toggle({Text = "Bulles d'aide", Default = window.State.get("tooltips", true) ~= false,
+				Callback = function(value) window:SetTooltips(value) end})
+		end
+
+		-- ===== onglet Config =====
+		local configTab = window:Tab({Name = "Config", Icon = "settings"})
+		local profilesSec = configTab:Section({Title = "Profils de config"})
+		profilesSec:Label({Text = "Un profil enregistre les valeurs des widgets et l'apparence, sous un nom."})
+		local nameInput = profilesSec:Input({Text = "Nom du profil", Placeholder = "Ex : Legit, Rage...", Default = ""})
+
+		local listFrame = profilesSec:Container()
+		local function refreshProfiles()
+			for _, child in ipairs(listFrame:GetChildren()) do
+				if child.Name == "ProfileRow" then
+					environment.pcall(function() child:Destroy() end)
+				end
+			end
+			local names = window:ListProfiles()
+			if #names == 0 then
+				zec.label({Parent = listFrame, Name = "ProfileRow",
+					Text = "Aucun profil pour le moment. Enregistre la configuration actuelle avec le bouton ci-dessus.",
+					Font = zec.Font.Regular(), Size = 12, Color = "Muted", Wrap = true,
+					Box = environment.UDim2.new(1, -8, 0, 34), Z = 3})
+				return
+			end
+			for index, name in ipairs(names) do
+				local row = utility.new("Frame", {Name = "ProfileRow", Size = environment.UDim2.new(1, -8, 0, 36),
+					BackgroundTransparency = 1, LayoutOrder = index, ZIndex = 3, Parent = listFrame})
+				zec.tile(row, {Name = "Face", Size = environment.UDim2.fromScale(1, 1), Color = "Surface2", Alpha = 0.5, Z = 3})
+				utility.corner(row, 10)
+				zec.label({Parent = row, Text = name, Font = zec.Font.Semi(), Size = 13,
+					Pos = environment.UDim2.fromOffset(12, 0), Box = environment.UDim2.new(1, -178, 0, 36), Truncate = true, Z = 4})
+				local function rowButton(text, color, x, callback)
+					local button = utility.new("TextButton", {Name = "Action", Text = "", AutoButtonColor = false,
+						AnchorPoint = environment.Vector2.new(1, 0.5), Position = environment.UDim2.new(1, x, 0.5, 0),
+						Size = environment.UDim2.new(0, 80, 0, 28), BackgroundTransparency = 1, ZIndex = 4, Parent = row})
+					zec.label({Parent = button, Text = text, Font = zec.Font.Semi(), Size = 12, Color = color,
+						Box = environment.UDim2.fromScale(1, 1), AlignX = environment.Enum.TextXAlignment.Center, Z = 5})
+					utility.connect(button.MouseButton1Click, callback, window.Conns)
+				end
+				rowButton("Charger", "Accent", -84, function()
+					if window:LoadProfile(name) then
+						window:Notify({Title = "Profil chargé", Text = name, Kind = "success", Duration = 3})
+					end
+				end)
+				rowButton("Supprimer", "Danger", -12, function()
+					window:DeleteProfile(name)
+					refreshProfiles()
+				end)
+			end
+		end
+
+		profilesSec:Button({Text = "Enregistrer le profil", Style = "Primary", Callback = function()
+			local name = nameInput:Get()
+			if window:SaveProfile(name) then
+				refreshProfiles()
+				window:Notify({Title = "Profil enregistré", Text = tostring(name), Kind = "success", Duration = 3})
+			else
+				window:Notify({Title = "Nom invalide", Text = "Donne un nom au profil.", Kind = "error", Duration = 3})
+			end
+		end})
+		refreshProfiles()
+
+		local configSec = configTab:Section({Title = "Configuration"})
+		configSec:Button({Text = "Réinitialiser l'apparence", Callback = function()
+			window:ResetAppearance()
+			window:Notify({Title = "Apparence réinitialisée", Kind = "success", Duration = 3})
+		end})
+		configSec:Button({Text = "Détruire l'UI", Callback = function()
+			window:Confirm({Title = "Détruire l'UI ?",
+				Text = "La fenêtre sera fermée et supprimée. Recharge le script pour la rouvrir.",
+				ConfirmText = "Détruire", CancelText = "Annuler",
+				Callback = function() window:Destroy() end})
+		end})
+
+		window.CurGroup = previousGroup
+	end
+
 	function class.Open(window)
 		zec.trace("Open")
 		if window.Destroyed or window.IsOpen then
