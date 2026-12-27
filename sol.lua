@@ -377,7 +377,7 @@ function ZECWindow.create(environment, nova, layout, parent)
 	environment.getgenv().__zecNovaLangHooks = environment.getgenv().__zecNovaLangHooks or {}
 	local window = nova:CreateWindow({
 		Title = "ZEC", Subtitle = "Murder Mystery 2", Footer = "v1.1", Initial = "Z",
-		GuiName = "ZECMM2Hub", Parent = parent, Logo = "rbxassetid://102076719808486",
+		GuiName = "ZECMM2Hub", Parent = parent, 
 		LogoGlow = environment.Color3.fromRGB(255, 122, 26), Accent = environment.Color3.fromRGB(214, 68, 88),
 		Size = environment.Vector2.new(812, 584), Key = environment.Enum.KeyCode.LeftControl,
 		SidebarWidth = 208, Scale = 0.86, Density = "Compact", SearchText = "Search", Blur = false,
