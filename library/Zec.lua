@@ -1,16 +1,16 @@
 -- ============================================================================
--- NOVA - library UI extraite du script Pulse Hub (Murder Mystery 2)
--- Code de rendu original de Pulse Hub (modules NovaUtility -> NovaFoundation).
+-- ZEC - library UI extraite du script Pulse Hub (Murder Mystery 2)
+-- Code de rendu original de Pulse Hub (modules ZecUtility -> ZecFoundation).
 -- Theme sombre Midnight + preset Crimson, interface 100% identique au vrai
 -- client Pulse Hub.
 --
 -- Chargement :
---   local Nova = loadstring(game:HttpGet(
---     "https://raw.githubusercontent.com/dfgththvdhdghvdth/test/main/library/Nova.lua"))()
+--   local Zec = loadstring(game:HttpGet(
+--     "https://raw.githubusercontent.com/dfgththvdhdghvdth/test/main/library/Zec.lua"))()
 --
 -- Usage :
---   local nova = Nova.create()                       -- environnement auto
---   local window = nova:CreateWindow({ Title = "...", Accent = Color3.fromRGB(214, 68, 88),
+--   local zec = Zec.create()                       -- environnement auto
+--   local window = zec:CreateWindow({ Title = "...", Accent = Color3.fromRGB(214, 68, 88),
 --       Size = Vector2.new(812, 584), Key = Enum.KeyCode.LeftControl, ... })
 --   local tab = window:Tab({ Name = "Combat", Icon = "swords" })
 --   local section = tab:Section({ Title = "General" })
@@ -24,7 +24,7 @@
 --   window:SetWatermark(true) / window:SetWatermarkTitle("...")
 --
 -- Raccourci direct (fenetre sans passer par create) :
---   local window = Nova:CreateWindow({ ... })
+--   local window = Zec:CreateWindow({ ... })
 --
 -- API native : window:Tab / SelectTab / TabGroup / Notify / Toggle / Destroy /
 --   SetWatermark / SetWatermarkTitle / SetAccent / SetDensity / SetBlur / Search...
@@ -53,16 +53,16 @@ local function defaultEnvironment()
 		env.getgenv = function() return source end
 	end
 	if env.game == nil then
-		error("[Nova] game introuvable - utilise un executor Roblox")
+		error("[Zec] game introuvable - utilise un executor Roblox")
 	end
 	return env
 end
 
-local NovaUtility = {}
+local ZecUtility = {}
 
 local TEXT_CLASSES = {TextLabel = true, TextButton = true, TextBox = true}
 
-function NovaUtility.create(environment, windows, connections, services)
+function ZecUtility.create(environment, windows, connections, services)
 	local registries = {}
 	local detached = {}
 	local utility = {radiusMult = 1, textScale = 1}
@@ -89,7 +89,7 @@ function NovaUtility.create(environment, windows, connections, services)
 			local object, registry = entry.object, entry.registry
 
 			if registry[object] ~= nil then
-				NovaUtility._sweepEntry(environment, object, registry, parents, detached)
+				ZecUtility._sweepEntry(environment, object, registry, parents, detached)
 			end
 
 			if environment.os.clock() - started > 0.001 then
@@ -418,8 +418,8 @@ function NovaUtility.create(environment, windows, connections, services)
 	return utility
 end
 
-function NovaUtility._sweepEntry(environment, object, registry, parents, detached)
-	local ok, attached = environment.pcall(NovaUtility._isAttached, object, parents)
+function ZecUtility._sweepEntry(environment, object, registry, parents, detached)
+	local ok, attached = environment.pcall(ZecUtility._isAttached, object, parents)
 
 	if ok and attached then
 		detached[object] = nil
@@ -435,7 +435,7 @@ function NovaUtility._sweepEntry(environment, object, registry, parents, detache
 	detached[object] = true
 end
 
-function NovaUtility._isAttached(object, parents)
+function ZecUtility._isAttached(object, parents)
 	local parent = object.Parent
 
 	if parent == nil then
@@ -452,9 +452,9 @@ function NovaUtility._isAttached(object, parents)
 	return attached
 end
 
-local NovaMotion = {}
+local ZecMotion = {}
 
-function NovaMotion.create(environment, tweenService, utility)
+function ZecMotion.create(environment, tweenService, utility)
 	local easing = environment.Enum.EasingStyle
 	local direction = environment.Enum.EasingDirection
 	local tweenInfo = environment.TweenInfo.new
@@ -536,9 +536,9 @@ function NovaMotion.create(environment, tweenService, utility)
 	return motion
 end
 
-local NovaRefresh = {}
+local ZecRefresh = {}
 
-function NovaRefresh.create(environment, windows)
+function ZecRefresh.create(environment, windows)
 	local refresh = {gen = 0, names = {}, full = {}, busy = 0, budget = 0.003}
 
 	function refresh.run(name, apply, fallback)
@@ -605,9 +605,9 @@ function NovaRefresh.create(environment, windows)
 	return refresh
 end
 
-local NovaTheme = {}
+local ZecTheme = {}
 
-local NOVA_BASES = {
+local ZEC_BASES = {
 	{"Midnight", {Background = "0c0d10", Sidebar = "0f1014", Surface = "14161b", Surface2 = "1b1e25",
 		Elevated = "22252d", Line = "1f2229", Text = "eceef3", Muted = "8a8f9e", Faint = "575c69"}},
 	{"Graphite", {Background = "111214", Sidebar = "141517", Surface = "1a1b1e", Surface2 = "232427",
@@ -624,11 +624,11 @@ local NOVA_BASES = {
 		Elevated = "27221e", Line = "241f1b", Text = "f5eee6", Muted = "a39a90", Faint = "675e55"}},
 }
 
-function NovaTheme.create(environment, utility, refresh)
+function ZecTheme.create(environment, utility, refresh)
 	local fromHex = environment.Color3.fromHex
 	local bases = {}
 
-	for _, base in NOVA_BASES do
+	for _, base in ZEC_BASES do
 		table.insert(bases, {base[1], table.clone(base[2])})
 	end
 
@@ -799,9 +799,9 @@ function NovaTheme.create(environment, utility, refresh)
 end
 
 
-local NovaFont = {}
+local ZecFont = {}
 
-function NovaFont.create(environment, utility, refresh)
+function ZecFont.create(environment, utility, refresh)
 	local cache = {}
 	local font = {
 		name = "Builder Sans", id = "BuilderSans",
@@ -886,7 +886,7 @@ function NovaFont.create(environment, utility, refresh)
 	return font
 end
 
-local NovaIcons = {}
+local ZecIcons = {}
 
 do -- Keep module-private locals out of the main chunk's register budget.
 
@@ -907,7 +907,7 @@ local ICON_ALIASES = {
 	verified = "badge-check", ["file-warning"] = "file-exclamation-point",
 }
 
-function NovaIcons.create(environment)
+function ZecIcons.create(environment)
 	local icons = {module = nil, tried = false, waiting = {}}
 	local size = environment.Vector2.new(24, 24)
 
@@ -1003,11 +1003,11 @@ function NovaIcons.create(environment)
 	return icons
 end
 
-end -- NovaIcons private scope
+end -- ZecIcons private scope
 
-local NovaStore = {}
+local ZecStore = {}
 
-function NovaStore.create(environment, json)
+function ZecStore.create(environment, json)
 	local store = {}
 
 	function store.new(path)
@@ -1056,12 +1056,12 @@ function NovaStore.create(environment, json)
 					end
 
 					if environment.isfolder and environment.makefolder then
-						if not environment.isfolder("NovaUI") then
-							environment.makefolder("NovaUI")
+						if not environment.isfolder("ZecUI") then
+							environment.makefolder("ZecUI")
 						end
 
-						if not environment.isfolder("NovaUI/nova") then
-							environment.makefolder("NovaUI/nova")
+						if not environment.isfolder("ZecUI/zec") then
+							environment.makefolder("ZecUI/zec")
 						end
 					end
 
@@ -1076,11 +1076,11 @@ function NovaStore.create(environment, json)
 	return store
 end
 
-local NovaSound = {}
+local ZecSound = {}
 
-function NovaSound.create(environment)
+function ZecSound.create(environment)
 	local sound = {
-		volume = 0.5, enabled = true, cache = {}, folder = "NovaUI/nova",
+		volume = 0.5, enabled = true, cache = {}, folder = "ZecUI/zec",
 		specs = {
 			click = {dur = 0.07, tones = {{f0 = 1900, f1 = 1300, decay = 70, amp = 0.55},
 				{f0 = 3800, f1 = 2600, decay = 120, amp = 0.18}}, noise = 0.05},
@@ -1110,8 +1110,8 @@ function NovaSound.create(environment)
 			end
 
 			if environment.isfolder and environment.makefolder then
-				if not environment.isfolder("NovaUI") then
-					environment.makefolder("NovaUI")
+				if not environment.isfolder("ZecUI") then
+					environment.makefolder("ZecUI")
 				end
 
 				if not environment.isfolder(sound.folder) then
@@ -1122,8 +1122,8 @@ function NovaSound.create(environment)
 			local path = sound.folder .. "/" .. name .. ".wav"
 
 			if not (environment.isfile and environment.isfile(path)) then
-				local samples = NovaSound._samples(environment, sound.specs[name])
-				environment.writefile(path, NovaSound._wave(environment, samples))
+				local samples = ZecSound._samples(environment, sound.specs[name])
+				environment.writefile(path, ZecSound._wave(environment, samples))
 			end
 
 			return environment.getcustomasset(path)
@@ -1169,7 +1169,7 @@ function NovaSound.create(environment)
 	return sound
 end
 
-function NovaSound._samples(environment, specification)
+function ZecSound._samples(environment, specification)
 	local count = environment.math.floor(22050 * specification.dur)
 	local samples = table.create(count)
 	local phases = {}
@@ -1208,7 +1208,7 @@ function NovaSound._samples(environment, specification)
 	return samples
 end
 
-function NovaSound._wave(environment, samples)
+function ZecSound._wave(environment, samples)
 	local count = #samples
 	local header = {
 		"RIFF", environment.string.pack("<I4", 36 + count * 2), "WAVE", "fmt ",
@@ -1225,14 +1225,14 @@ function NovaSound._wave(environment, samples)
 	return table.concat(header) .. table.concat(encoded)
 end
 
-local NovaTexture = {}
+local ZecTexture = {}
 
 do -- Keep module-private locals out of the main chunk's register budget.
 
 local CRC32_TABLE
 local TEXTURE_BUCKETS = {3, 5, 7, 9, 12, 15, 19, 24, 30, 38}
 
-function NovaTexture.encode(environment, width, height, pixel)
+function ZecTexture.encode(environment, width, height, pixel)
 	local buffer = environment.buffer
 	local bit32 = environment.bit32
 	local math = environment.math
@@ -1278,12 +1278,12 @@ function NovaTexture.encode(environment, width, height, pixel)
 	local header = string.pack(">I4I4", width, height) .. "\8\6\0\0\0"
 
 	return "\137PNG\13\10\26\10"
-		.. NovaTexture._chunk(environment, "IHDR", header)
-		.. NovaTexture._chunk(environment, "IDAT", table.concat(blocks))
-		.. NovaTexture._chunk(environment, "IEND", "")
+		.. ZecTexture._chunk(environment, "IHDR", header)
+		.. ZecTexture._chunk(environment, "IDAT", table.concat(blocks))
+		.. ZecTexture._chunk(environment, "IEND", "")
 end
 
-function NovaTexture.resolve(utility, kind, radius, buckets)
+function ZecTexture.resolve(utility, kind, radius, buckets)
 	buckets = buckets or TEXTURE_BUCKETS
 	local scaled = radius * utility.radiusMult
 	local distance = math.huge
@@ -1301,12 +1301,12 @@ function NovaTexture.resolve(utility, kind, radius, buckets)
 	return kind .. "@" .. bucket, math.max(scaled / bucket, 0.3)
 end
 
-function NovaTexture._chunk(environment, kind, data)
+function ZecTexture._chunk(environment, kind, data)
 	local string = environment.string
-	return string.pack(">I4", #data) .. kind .. data .. string.pack(">I4", NovaTexture._checksum(environment, kind .. data))
+	return string.pack(">I4", #data) .. kind .. data .. string.pack(">I4", ZecTexture._checksum(environment, kind .. data))
 end
 
-function NovaTexture._checksum(environment, data)
+function ZecTexture._checksum(environment, data)
 	local bit32 = environment.bit32
 	local buffer = environment.buffer
 
@@ -1340,7 +1340,7 @@ function NovaTexture._checksum(environment, data)
 	return bit32.bxor(checksum, 4294967295)
 end
 
-function NovaTexture.specifications(environment)
+function ZecTexture.specifications(environment)
 	local math = environment.math
 	local pill = {x = 48, y = 24, width = 48, height = 24, radius = 24}
 	local shadow = {x = 48, y = 48, width = 16, height = 16, radius = 10}
@@ -1358,15 +1358,15 @@ function NovaTexture.specifications(environment)
 		end
 
 		strength = math.clamp(strength, 0, 1)
-		local edge = NovaTexture._smooth(0, 0.2, horizontal) * NovaTexture._smooth(0, 0.2, 1 - horizontal)
-			* NovaTexture._smooth(0, 0.2, vertical) * NovaTexture._smooth(0, 0.2, 1 - vertical)
+		local edge = ZecTexture._smooth(0, 0.2, horizontal) * ZecTexture._smooth(0, 0.2, 1 - horizontal)
+			* ZecTexture._smooth(0, 0.2, vertical) * ZecTexture._smooth(0, 0.2, 1 - vertical)
 		return 255, 255, 255, 255 * strength ^ 1.15 * edge
 	end
 
 	return {
 		grain = {w = 128, h = 128, tile = true, px = function()
 			return function(x, y)
-				local noise = NovaTexture._noise(x, y, 3.3) * 0.7 + NovaTexture._noise(x * 0.5, y * 0.5, 9.1) * 0.3
+				local noise = ZecTexture._noise(x, y, 3.3) * 0.7 + ZecTexture._noise(x * 0.5, y * 0.5, 9.1) * 0.3
 				return 255, 255, 255, noise * noise * 64
 			end
 		end},
@@ -1379,7 +1379,7 @@ function NovaTexture.specifications(environment)
 		vignette = {w = 256, h = 256, px = function()
 			return function(x, y)
 				local dx, dy = (x + 0.5) / 128 - 1, (y + 0.5) / 128 - 1
-				return 0, 0, 0, NovaTexture._smooth(0.45, 1.35, math.sqrt(dx * dx * 0.8 + dy * dy)) * 255
+				return 0, 0, 0, ZecTexture._smooth(0.45, 1.35, math.sqrt(dx * dx * 0.8 + dy * dy)) * 255
 			end
 		end},
 		knob = {w = 128, h = 128, px = function()
@@ -1396,18 +1396,18 @@ function NovaTexture.specifications(environment)
 		end},
 		pillfill = {w = 96, h = 48, px = function()
 			return function(x, y)
-				return 255, 255, 255, 255 * NovaTexture._coverage(NovaTexture._distance(x + 0.5, y + 0.5, pill))
+				return 255, 255, 255, 255 * ZecTexture._coverage(ZecTexture._distance(x + 0.5, y + 0.5, pill))
 			end
 		end},
 		trackshade = {w = 96, h = 48, px = function()
 			return function(x, y)
-				local distance = NovaTexture._distance(x + 0.5, y + 0.5, pill)
-				local inside, coverage, vertical = -distance, NovaTexture._coverage(distance), (y + 0.5) / 48
+				local distance = ZecTexture._distance(x + 0.5, y + 0.5, pill)
+				local inside, coverage, vertical = -distance, ZecTexture._coverage(distance), (y + 0.5) / 48
 				local gradient = math.clamp(1.15 - 1.6 * vertical, 0, 1)
-				local alpha = 0.55 * (1 - NovaTexture._smooth(0, 11, inside)) * gradient
-					+ 0.16 * (1 - NovaTexture._smooth(0, 5, inside))
+				local alpha = 0.55 * (1 - ZecTexture._smooth(0, 11, inside)) * gradient
+					+ 0.16 * (1 - ZecTexture._smooth(0, 5, inside))
 				alpha = math.clamp(alpha, 0, 0.7)
-				local shade = 0.1 * (1 - NovaTexture._smooth(0, 5, inside)) * math.clamp((vertical - 0.5) * 3, 0, 1)
+				local shade = 0.1 * (1 - ZecTexture._smooth(0, 5, inside)) * math.clamp((vertical - 0.5) * 3, 0, 1)
 				local combined = alpha + shade * (1 - alpha)
 				local color = combined > 0 and 255 * shade * (1 - alpha) / combined or 0
 				return color, color, color, 255 * combined * coverage
@@ -1425,7 +1425,7 @@ function NovaTexture.specifications(environment)
 		diag = {w = 20, h = 20, tile = true, px = function()
 			return function(x, y)
 				local position = (x + y) % 10 / 10
-				return 255, 255, 255, 255 * (1 - NovaTexture._smooth(0.12, 0.3, math.abs(position - 0.06) * 2))
+				return 255, 255, 255, 255 * (1 - ZecTexture._smooth(0.12, 0.3, math.abs(position - 0.06) * 2))
 			end
 		end},
 		crosses = {w = 32, h = 32, tile = true, px = function()
@@ -1454,35 +1454,35 @@ function NovaTexture.specifications(environment)
 		meshB = {w = 256, h = 160, px = function() return function(x, y) return meshPixel(meshB, x, y) end end},
 		shadow9 = {w = 96, h = 96, slice = environment.Rect.new(40, 40, 56, 56), px = function()
 			return function(x, y)
-				local distance = NovaTexture._distance(x + 0.5, y + 0.5, shadow)
+				local distance = ZecTexture._distance(x + 0.5, y + 0.5, shadow)
 				return 0, 0, 0, 255 * (1 / (1 + math.exp(distance / 4.6))) * 0.9
 			end
 		end},
 	}
 end
 
-function NovaTexture._smooth(minimum, maximum, value)
+function ZecTexture._smooth(minimum, maximum, value)
 	local progress = math.clamp((value - minimum) / (maximum - minimum), 0, 1)
 	return progress * progress * (3 - 2 * progress)
 end
 
-function NovaTexture._distance(x, y, shape)
+function ZecTexture._distance(x, y, shape)
 	local dx = math.abs(x - shape.x) - (shape.width - shape.radius)
 	local dy = math.abs(y - shape.y) - (shape.height - shape.radius)
 	local outsideX, outsideY = math.max(dx, 0), math.max(dy, 0)
 	return math.sqrt(outsideX * outsideX + outsideY * outsideY) + math.min(math.max(dx, dy), 0) - shape.radius
 end
 
-function NovaTexture._coverage(distance)
+function ZecTexture._coverage(distance)
 	return math.clamp(0.5 - distance, 0, 1)
 end
 
-function NovaTexture._noise(x, y, seed)
+function ZecTexture._noise(x, y, seed)
 	local value = math.sin(x * 127.1 + y * 311.7 + seed * 74.7) * 43758.5453
 	return value - math.floor(value)
 end
 
-function NovaTexture._radiusSpecification(environment, kind, radius)
+function ZecTexture._radiusSpecification(environment, kind, radius)
 	local padding = radius + 4
 	local size = math.max(64, 2 * padding + 24)
 	local center = size / 2
@@ -1492,31 +1492,31 @@ function NovaTexture._radiusSpecification(environment, kind, radius)
 
 	local renderers = {
 		rim9 = function(x, y)
-			local distance = NovaTexture._distance(x + 0.5, y + 0.5, rim)
+			local distance = ZecTexture._distance(x + 0.5, y + 0.5, rim)
 			local edge = math.clamp(1 - math.abs(distance + 0.5) / 1.05, 0, 1)
-			local vertical = 0.95 - 0.86 * NovaTexture._smooth(0, size, y + 0.5)
+			local vertical = 0.95 - 0.86 * ZecTexture._smooth(0, size, y + 0.5)
 			local horizontal = 0.75 + 0.25 * (1 - math.abs(x + 0.5 - center) / center)
 			return 255, 255, 255, 255 * edge * vertical * horizontal
 		end,
 		gloss9 = function(x, y)
-			local distance = NovaTexture._distance(x + 0.5, y + 0.5, shape)
-			local coverage = NovaTexture._coverage(distance)
-			local top = 1 - NovaTexture._smooth(0, 34 * scale, y + 0.5)
-			local edge = (1 - NovaTexture._smooth(0, 2.4, -distance)) * top
+			local distance = ZecTexture._distance(x + 0.5, y + 0.5, shape)
+			local coverage = ZecTexture._coverage(distance)
+			local top = 1 - ZecTexture._smooth(0, 34 * scale, y + 0.5)
+			local edge = (1 - ZecTexture._smooth(0, 2.4, -distance)) * top
 			return 255, 255, 255, 255 * (0.2 * top + 0.16 * edge) * coverage
 		end,
 		tile9 = function(x, y)
-			local distance = NovaTexture._distance(x + 0.5, y + 0.5, shape)
-			local coverage = NovaTexture._coverage(distance)
-			local brightness = 1 - 0.24 * NovaTexture._smooth(0, size, y + 0.5)
-			brightness = math.min(1, brightness + 0.16 * (1 - NovaTexture._smooth(0, 3.2, y + 0.5)))
-				* (1 - 0.1 * (1 - NovaTexture._smooth(0, 3, -distance)) * NovaTexture._smooth(size * 0.47, size, y + 0.5))
+			local distance = ZecTexture._distance(x + 0.5, y + 0.5, shape)
+			local coverage = ZecTexture._coverage(distance)
+			local brightness = 1 - 0.24 * ZecTexture._smooth(0, size, y + 0.5)
+			brightness = math.min(1, brightness + 0.16 * (1 - ZecTexture._smooth(0, 3.2, y + 0.5)))
+				* (1 - 0.1 * (1 - ZecTexture._smooth(0, 3, -distance)) * ZecTexture._smooth(size * 0.47, size, y + 0.5))
 			return 255 * brightness, 255 * brightness, 255 * brightness, 255 * coverage
 		end,
 		plate9 = function(x, y)
-			local distance = NovaTexture._distance(x + 0.5, y + 0.5, shape)
-			local brightness = 1 - 0.1 * NovaTexture._smooth(0, size, y + 0.5)
-			return 255 * brightness, 255 * brightness, 255 * brightness, 255 * NovaTexture._coverage(distance)
+			local distance = ZecTexture._distance(x + 0.5, y + 0.5, shape)
+			local brightness = 1 - 0.1 * ZecTexture._smooth(0, size, y + 0.5)
+			return 255 * brightness, 255 * brightness, 255 * brightness, 255 * ZecTexture._coverage(distance)
 		end,
 	}
 
@@ -1525,15 +1525,15 @@ function NovaTexture._radiusSpecification(environment, kind, radius)
 		px = function() return pixel end}
 end
 
-function NovaTexture.create(environment, utility, refresh)
+function ZecTexture.create(environment, utility, refresh)
 	local texture = {
-		cache = {}, folder = "NovaUI/nova/tex", version = "v7", specs = NovaTexture.specifications(environment),
+		cache = {}, folder = "ZecUI/zec/tex", version = "v7", specs = ZecTexture.specifications(environment),
 		buckets = table.clone(TEXTURE_BUCKETS), kinds = {rim9 = 14, gloss9 = 14, tile9 = 15, plate9 = 14},
 		tracked = utility.newReg(),
 	}
 
 	function texture.resolve(kind, radius)
-		return NovaTexture.resolve(utility, kind, radius, texture.buckets)
+		return ZecTexture.resolve(utility, kind, radius, texture.buckets)
 	end
 
 	function texture.get(name)
@@ -1548,7 +1548,7 @@ function NovaTexture.create(environment, utility, refresh)
 			local kind, radius = environment.string.match(name, "^(%a+%d)@(%d+)$")
 
 			if kind and texture.kinds[kind] then
-				specification = NovaTexture._radiusSpecification(environment, kind, environment.tonumber(radius))
+				specification = ZecTexture._radiusSpecification(environment, kind, environment.tonumber(radius))
 				texture.specs[name] = specification
 			end
 		end
@@ -1563,7 +1563,7 @@ function NovaTexture.create(environment, utility, refresh)
 			end
 
 			if environment.isfolder and environment.makefolder then
-				for _, folder in {"NovaUI", "NovaUI/nova", texture.folder} do
+				for _, folder in {"ZecUI", "ZecUI/zec", texture.folder} do
 					if not environment.isfolder(folder) then
 						environment.makefolder(folder)
 					end
@@ -1573,7 +1573,7 @@ function NovaTexture.create(environment, utility, refresh)
 			local path = texture.folder .. "/" .. environment.string.gsub(name, "@", "_r") .. "_" .. texture.version .. ".png"
 
 			if not (environment.isfile and environment.isfile(path)) then
-				environment.writefile(path, NovaTexture.encode(environment, specification.w, specification.h, specification.px()))
+				environment.writefile(path, ZecTexture.encode(environment, specification.w, specification.h, specification.px()))
 			end
 
 			return environment.getcustomasset(path)
@@ -1703,18 +1703,18 @@ function NovaTexture.create(environment, utility, refresh)
 	return texture
 end
 
-end -- NovaTexture private scope
+end -- ZecTexture private scope
 
-local NovaWidgets = {}
+local ZecWidgets = {}
 
-function NovaWidgets.install(environment, nova)
-	local utility = nova.U
-	local theme = nova.Theme
-	local font = nova.Font
-	local icons = nova.Icons
-	local textures = nova.Tex
+function ZecWidgets.install(environment, zec)
+	local utility = zec.U
+	local theme = zec.Theme
+	local font = zec.Font
+	local icons = zec.Icons
+	local textures = zec.Tex
 
-	function nova.label(options)
+	function zec.label(options)
 		local label = utility.new("TextLabel", {
 			BackgroundTransparency = 1, FontFace = options.Font or font.Medium(), TextSize = options.Size or 14,
 			Text = options.Text or "", TextXAlignment = options.AlignX or environment.Enum.TextXAlignment.Left,
@@ -1729,7 +1729,7 @@ function NovaWidgets.install(environment, nova)
 		return label
 	end
 
-	function nova.icon(options)
+	function zec.icon(options)
 		local size = options.Size or 18
 		local icon = utility.new("ImageLabel", {
 			BackgroundTransparency = 1, Size = environment.UDim2.fromOffset(size, size),
@@ -1741,7 +1741,7 @@ function NovaWidgets.install(environment, nova)
 		return icon
 	end
 
-	function nova.tile(parent, options)
+	function zec.tile(parent, options)
 		local image = textures.image(parent, options.Tex or "tile9", {
 			Name = options.Name or "Tile", Size = options.Size or environment.UDim2.fromOffset(30, 30),
 			Position = options.Pos or environment.UDim2.new(), AnchorPoint = options.Anchor or environment.Vector2.zero,
@@ -1763,7 +1763,7 @@ function NovaWidgets.install(environment, nova)
 		return frame, false
 	end
 
-	function nova.keyName(key)
+	function zec.keyName(key)
 		if environment.typeof(key) ~= "EnumItem" then return "None" end
 		if key.EnumType == environment.Enum.UserInputType then
 			if key == environment.Enum.UserInputType.MouseButton1 then return "MB1" end
@@ -1776,16 +1776,16 @@ function NovaWidgets.install(environment, nova)
 		return names[key.Name] or key.Name
 	end
 
-	function nova.keyHeld(key)
+	function zec.keyHeld(key)
 		if environment.typeof(key) ~= "EnumItem" then return false end
 		local ok, held = environment.pcall(function()
-			if key.EnumType == environment.Enum.UserInputType then return nova.Services.UserInputService:IsMouseButtonPressed(key) end
-			return nova.Services.UserInputService:IsKeyDown(key)
+			if key.EnumType == environment.Enum.UserInputType then return zec.Services.UserInputService:IsMouseButtonPressed(key) end
+			return zec.Services.UserInputService:IsKeyDown(key)
 		end)
 		return ok and held or false
 	end
 
-	function nova.bindHit(window, event, key, processed)
+	function zec.bindHit(window, event, key, processed)
 		if environment.typeof(key) ~= "EnumItem" then return false end
 		if key.EnumType == environment.Enum.UserInputType then
 			if event.UserInputType ~= key or processed then return false end
@@ -1795,7 +1795,7 @@ function NovaWidgets.install(environment, nova)
 		return event.UserInputType == environment.Enum.UserInputType.Keyboard and event.KeyCode == key
 	end
 
-	function nova.bindChip(window, parent, key, onChanged, order)
+	function zec.bindChip(window, parent, key, onChanged, order)
 		local chip = utility.new("TextButton", {Name = "Bind", Text = "", AutoButtonColor = false, BackgroundTransparency = 1,
 			Size = environment.UDim2.fromOffset(36, 26), LayoutOrder = order or 5, ZIndex = 3, Parent = parent})
 		local base = utility.new("Frame", {Name = "Base", Size = environment.UDim2.fromScale(1, 1), BorderSizePixel = 0,
@@ -1810,12 +1810,12 @@ function NovaWidgets.install(environment, nova)
 		utility.new("UIGradient", {Color = environment.ColorSequence.new(white, environment.Color3.fromRGB(196, 199, 208)), Rotation = 90, Parent = face})
 		local faceStroke = utility.stroke(face, white, 1, 0.82)
 		theme.bind(faceStroke, "Color", "Glass")
-		local label = nova.label({Parent = face, Text = "", Font = font.Semi(), Size = 12, Box = environment.UDim2.fromScale(1, 1),
+		local label = zec.label({Parent = face, Text = "", Font = font.Semi(), Size = 12, Box = environment.UDim2.fromScale(1, 1),
 			AlignX = environment.Enum.TextXAlignment.Center, Color = "Muted", Z = 5})
 		local bind = {Key = key, Chip = chip}
-		local listening, zec, hovering = false, nil, false
+		local listening, pulse, hovering = false, nil, false
 		local function update()
-			local text = environment.typeof(bind.Key) == "EnumItem" and nova.keyName(bind.Key) or "—"
+			local text = environment.typeof(bind.Key) == "EnumItem" and zec.keyName(bind.Key) or "—"
 			chip.Size = environment.UDim2.fromOffset(math.max(34, math.floor((utf8.len(text) or #text) * 7.4 + 18)), 26)
 			label.Text = text
 		end
@@ -1823,54 +1823,54 @@ function NovaWidgets.install(environment, nova)
 		local function stop()
 			listening = false
 			environment.task.defer(function() if not listening then window.Listening = false end end)
-			if zec then zec:Cancel(); zec = nil end
-			nova.paint(faceStroke, "Color", "Glass", "Quick")
-			nova.Motion.tween(faceStroke, "Quick", {Transparency = hovering and 0.6 or 0.82})
-			nova.paint(baseStroke, "Color", "Glass", "Quick")
-			nova.Motion.tween(baseStroke, "Quick", {Transparency = 0.9})
-			nova.paint(label, "TextColor3", bind.Key and "Text" or "Faint", "Quick")
+			if pulse then pulse:Cancel(); pulse = nil end
+			zec.paint(faceStroke, "Color", "Glass", "Quick")
+			zec.Motion.tween(faceStroke, "Quick", {Transparency = hovering and 0.6 or 0.82})
+			zec.paint(baseStroke, "Color", "Glass", "Quick")
+			zec.Motion.tween(baseStroke, "Quick", {Transparency = 0.9})
+			zec.paint(label, "TextColor3", bind.Key and "Text" or "Faint", "Quick")
 			update()
 		end
-		nova.paint(label, "TextColor3", bind.Key and "Text" or "Faint", environment.TweenInfo.new(0))
+		zec.paint(label, "TextColor3", bind.Key and "Text" or "Faint", environment.TweenInfo.new(0))
 		bind.Set = function(value, silent)
 			bind.Key = value
 			if listening then update() else stop() end
-			if not silent then nova.safe(onChanged, value) end
+			if not silent then zec.safe(onChanged, value) end
 		end
 		chip.MouseEnter:Connect(function()
 			hovering = true
-			if not listening then nova.Motion.tween(faceStroke, "Quick", {Transparency = 0.6}) end
+			if not listening then zec.Motion.tween(faceStroke, "Quick", {Transparency = 0.6}) end
 		end)
 		utility.leave(chip, function()
 			hovering = false
-			if not listening then nova.Motion.tween(faceStroke, "Quick", {Transparency = 0.82}) end
-			nova.Motion.tween(face, "Quick", {Position = environment.UDim2.fromOffset(0, 0), Size = environment.UDim2.new(1, 0, 0, 23)})
+			if not listening then zec.Motion.tween(faceStroke, "Quick", {Transparency = 0.82}) end
+			zec.Motion.tween(face, "Quick", {Position = environment.UDim2.fromOffset(0, 0), Size = environment.UDim2.new(1, 0, 0, 23)})
 		end)
-		chip.MouseButton1Down:Connect(function() nova.Motion.tween(face, "Quick", {Position = environment.UDim2.fromOffset(0, 2), Size = environment.UDim2.new(1, 0, 0, 21)}) end)
-		chip.MouseButton1Up:Connect(function() nova.Motion.tween(face, "PopSmall", {Position = environment.UDim2.fromOffset(0, 0), Size = environment.UDim2.new(1, 0, 0, 23)}) end)
+		chip.MouseButton1Down:Connect(function() zec.Motion.tween(face, "Quick", {Position = environment.UDim2.fromOffset(0, 2), Size = environment.UDim2.new(1, 0, 0, 21)}) end)
+		chip.MouseButton1Up:Connect(function() zec.Motion.tween(face, "PopSmall", {Position = environment.UDim2.fromOffset(0, 0), Size = environment.UDim2.new(1, 0, 0, 23)}) end)
 		chip.MouseButton2Click:Connect(function()
 			if listening or bind.Key == nil or environment.os.clock() - (bind.BoundAt or 0) < 0.3 then return end
-			nova.Sound.play("tick")
+			zec.Sound.play("tick")
 			bind.Key = nil
 			stop()
-			nova.safe(onChanged, nil)
+			zec.safe(onChanged, nil)
 		end)
 		chip.MouseButton1Click:Connect(function()
 			if listening or environment.os.clock() - (bind.BoundAt or 0) < 0.3 then return end
-			nova.Sound.play("click")
+			zec.Sound.play("click")
 			listening = true
-			label.Text = nova.tr("Press") .. " …"
+			label.Text = zec.tr("Press") .. " …"
 			chip.Size = environment.UDim2.fromOffset(66, 26)
-			nova.paint(label, "TextColor3", "Accent", "Quick")
-			nova.paint(faceStroke, "Color", "Accent", "Quick")
-			nova.paint(baseStroke, "Color", "Accent", "Quick")
-			nova.Motion.tween(baseStroke, "Quick", {Transparency = 0.55})
+			zec.paint(label, "TextColor3", "Accent", "Quick")
+			zec.paint(faceStroke, "Color", "Accent", "Quick")
+			zec.paint(baseStroke, "Color", "Accent", "Quick")
+			zec.Motion.tween(baseStroke, "Quick", {Transparency = 0.55})
 			local info = environment.TweenInfo.new(0.55, environment.Enum.EasingStyle.Sine, environment.Enum.EasingDirection.InOut, -1, true)
-			zec = nova.Services.TweenService:Create(faceStroke, info, {Transparency = 0.15})
-			zec:Play()
+			pulse = zec.Services.TweenService:Create(faceStroke, info, {Transparency = 0.15})
+			pulse:Play()
 			environment.task.defer(function() window.Listening = true end)
 		end)
-		utility.connect(nova.Services.UserInputService.InputBegan, function(event)
+		utility.connect(zec.Services.UserInputService.InputBegan, function(event)
 			if not listening or not window.Listening then return end
 			local value
 			if event.UserInputType == environment.Enum.UserInputType.Keyboard then
@@ -1878,7 +1878,7 @@ function NovaWidgets.install(environment, nova)
 				if event.KeyCode == environment.Enum.KeyCode.Backspace or event.KeyCode == environment.Enum.KeyCode.Delete then
 					bind.Key = nil
 					stop()
-					nova.safe(onChanged, nil)
+					zec.safe(onChanged, nil)
 					return
 				end
 				value = event.KeyCode
@@ -1892,14 +1892,14 @@ function NovaWidgets.install(environment, nova)
 			if value then
 				bind.Key = value
 				stop()
-				nova.Sound.play("tick")
-				nova.safe(onChanged, value)
+				zec.Sound.play("tick")
+				zec.safe(onChanged, value)
 			end
 		end, window.Conns)
 		return bind
 	end
 
-	function nova.field(parent, options)
+	function zec.field(parent, options)
 		local field = utility.new(options.Class or "Frame", {Name = options.Name or "Field", Size = options.Size,
 			BorderSizePixel = 0, LayoutOrder = options.Order or 10, ZIndex = options.Z or 2, Parent = parent})
 		if options.Class == "TextButton" then field.Text, field.AutoButtonColor = "", false end
@@ -1912,7 +1912,7 @@ function NovaWidgets.install(environment, nova)
 		return field, stroke
 	end
 
-	function nova.paint(object, property, role, preset)
+	function zec.paint(object, property, role, preset)
 		local properties = theme.registry[object]
 
 		if not properties then
@@ -1921,13 +1921,13 @@ function NovaWidgets.install(environment, nova)
 		end
 
 		properties[property] = role
-		nova.Motion.tween(object, preset or "Base", {[property] = theme.resolve(role)})
+		zec.Motion.tween(object, preset or "Base", {[property] = theme.resolve(role)})
 	end
 end
 
-local NovaSection = {}
-local NovaTab = {}
-local NovaWindow = {}
+local ZecSection = {}
+local ZecTab = {}
+local ZecWindow = {}
 
 local BACKGROUND_PATTERNS = {
 	Grid = {tex = "grid", alpha = 0.955}, Dots = {tex = "dots", alpha = 0.9},
@@ -1935,9 +1935,9 @@ local BACKGROUND_PATTERNS = {
 	Scanlines = {tex = "scan", alpha = 0.955},
 }
 
-function NovaWindow.initialize(environment, nova, options)
+function ZecWindow.initialize(environment, zec, options)
 	options = options or {}
-	local window = setmetatable({}, nova.WindowClass)
+	local window = setmetatable({}, zec.WindowClass)
 	window.Tabs = {}
 	window.TabList = {}
 	window.Groups = {}
@@ -1953,14 +1953,14 @@ function NovaWindow.initialize(environment, nova, options)
 	window.LogoAsset = options.Logo
 	window.LogoGlow = options.LogoGlow
 
-	table.insert(nova.Windows, window)
-	nova.U.startSweep()
+	table.insert(zec.Windows, window)
+	zec.U.startSweep()
 
-	local guiName = options.GuiName or "NovaUI"
-	local state = nova.Store.new(options.StateFile or "NovaUI/nova/ui_" .. guiName .. ".json")
+	local guiName = options.GuiName or "ZecUI"
+	local state = zec.Store.new(options.StateFile or "ZecUI/zec/ui_" .. guiName .. ".json")
 	window.State = state
 	window.StateDefaults = environment.type(options.StateDefaults) == "table" and options.StateDefaults or nil
-	NovaWindow._mergeDefaults(environment, nova.Services.HttpService, state, options.StateDefaults)
+	ZecWindow._mergeDefaults(environment, zec.Services.HttpService, state, options.StateDefaults)
 
 	local savedSize = state.get("size", nil)
 
@@ -1971,13 +1971,13 @@ function NovaWindow.initialize(environment, nova, options)
 		)
 	end
 
-	NovaWindow._applyTheme(environment, nova.Theme, window, state, options)
-	nova.U.setRadius(environment.tonumber(state.get("radius", options.Radius or 1)) or 1)
-	nova.Font.setFamily(state.get("font", options.Font or "Builder Sans"))
-	nova.Font.setScale(environment.tonumber(state.get("textScale", 1)) or 1)
-	nova.Sound.enabled = state.get("sounds", true) ~= false
-	nova.Sound.volume = environment.tonumber(state.get("volume", 0.5)) or 0.5
-	nova.Motion.enabled = state.get("motion", true) ~= false
+	ZecWindow._applyTheme(environment, zec.Theme, window, state, options)
+	zec.U.setRadius(environment.tonumber(state.get("radius", options.Radius or 1)) or 1)
+	zec.Font.setFamily(state.get("font", options.Font or "Builder Sans"))
+	zec.Font.setScale(environment.tonumber(state.get("textScale", 1)) or 1)
+	zec.Sound.enabled = state.get("sounds", true) ~= false
+	zec.Sound.volume = environment.tonumber(state.get("volume", 0.5)) or 0.5
+	zec.Motion.enabled = state.get("motion", true) ~= false
 
 	window.DefaultScale = environment.math.clamp(environment.tonumber(options.Scale) or 1, 0.6, 1.5)
 	window.UserScale = environment.math.clamp(environment.tonumber(state.get("scale", window.DefaultScale)) or window.DefaultScale, 0.6, 1.5)
@@ -1985,7 +1985,7 @@ function NovaWindow.initialize(environment, nova, options)
 	window.BgStyle = state.get("bgStyle", options.Background or "Aurora")
 	window.CardStyle = state.get("cardStyle", options.CardStyle or "Glass")
 	window.BgIntensity = environment.math.clamp(environment.tonumber(state.get("bgIntensity", 1)) or 1, 0, 1.5)
-	window.Opacity = environment.math.clamp(environment.tonumber(state.get("opacity", 1)) or 1, 0.5, 1)
+	window.Opacity = environment.math.clamp(environment.tonumber(state.get("opacity", 0.93)) or 0.93, 0.5, 1) -- fond legerement transparent par defaut
 	window.TooltipsOn = state.get("tooltips", true) ~= false
 	window.LauncherOn = state.get("launcher", options.Launcher ~= false) ~= false
 	window.BaseSize = window.Size
@@ -1996,10 +1996,10 @@ function NovaWindow.initialize(environment, nova, options)
 
 	local forceTouch = false
 	environment.pcall(function()
-		forceTouch = environment.getgenv().NOVA_FORCE_TOUCH == true
+		forceTouch = environment.getgenv().ZEC_FORCE_TOUCH == true
 	end)
 
-	local input = nova.Services.UserInputService
+	local input = zec.Services.UserInputService
 	window.IsTouch = forceTouch or input.TouchEnabled and not input.KeyboardEnabled
 
 	if window.IsTouch then
@@ -2016,13 +2016,13 @@ function NovaWindow.initialize(environment, nova, options)
 	return window
 end
 
-function NovaWindow.createRoot(environment, nova, window, options)
-	local utility = nova.U
-	local textures = nova.Tex
-	local guiName = options.GuiName or "NovaUI"
+function ZecWindow.createRoot(environment, zec, window, options)
+	local utility = zec.U
+	local textures = zec.Tex
+	local guiName = options.GuiName or "ZecUI"
 
-	nova.Icons.load()
-	nova.Sound.preload()
+	zec.Icons.load()
+	zec.Sound.preload()
 	textures.preload()
 
 	local gui = utility.new("ScreenGui", {
@@ -2037,7 +2037,7 @@ function NovaWindow.createRoot(environment, nova, window, options)
 	utility.protect(parking)
 	parking.Parent = gui.Parent
 	window.Parking = parking
-	nova.Sound.host = gui
+	zec.Sound.host = gui
 
 	local position = environment.UDim2.fromScale(0.5, 0.5)
 	local saved = window.State.get(window.IsTouch and "touchPos" or "winPos", nil)
@@ -2063,13 +2063,13 @@ function NovaWindow.createRoot(environment, nova, window, options)
 		Name = "Window", Size = environment.UDim2.fromScale(1, 1), BorderSizePixel = 0,
 		GroupTransparency = 1, BackgroundTransparency = 1 - window.Opacity, ZIndex = 1, Parent = root,
 	})
-	nova.Theme.bind(canvas, "BackgroundColor3", "Background")
+	zec.Theme.bind(canvas, "BackgroundColor3", "Background")
 	utility.corner(canvas, 14)
 	window.Win = canvas
 end
 
-function NovaWindow.createContent(environment, nova, window, options)
-	local utility, theme, textures = nova.U, nova.Theme, nova.Tex
+function ZecWindow.createContent(environment, zec, window, options)
+	local utility, theme, textures = zec.U, zec.Theme, zec.Tex
 	local gui, canvas = window.Gui, window.Win
 	window:_buildBackdrop()
 	window:_buildSidebar(options)
@@ -2084,9 +2084,9 @@ function NovaWindow.createContent(environment, nova, window, options)
 		Name = "Header", Size = environment.UDim2.new(1, 0, 0, 64), BackgroundTransparency = 1, Parent = main,
 	})
 	window.Header = header
-	window.HeaderTitle = nova.label({Parent = header, Text = "", Font = nova.Font.Bold(), Size = 21,
+	window.HeaderTitle = zec.label({Parent = header, Text = "", Font = zec.Font.Bold(), Size = 21,
 		Pos = environment.UDim2.fromOffset(24, 13), Box = environment.UDim2.new(1, -110, 0, 26), Truncate = true})
-	window.HeaderDesc = nova.label({Parent = header, Text = "", Font = nova.Font.Medium(), Size = 12,
+	window.HeaderDesc = zec.label({Parent = header, Text = "", Font = zec.Font.Medium(), Size = 12,
 		Pos = environment.UDim2.fromOffset(24, 39), Box = environment.UDim2.new(1, -110, 0, 14), Color = "Muted", Truncate = true})
 
 	local line = utility.new("Frame", {Name = "Line", Position = environment.UDim2.fromOffset(20, 63), Size = environment.UDim2.new(1, -40, 0, 1),
@@ -2160,7 +2160,7 @@ function NovaWindow.createContent(environment, nova, window, options)
 		theme.bind(utility.stroke(tip, environment.Color3.new(1, 1, 1), 1, 0.88), "Color", "Glass")
 	end
 	utility.pad(tip, 0, 11, 0, 11)
-	window.TipLabel = nova.label({Parent = tip, Text = "", Font = nova.Font.Medium(), Size = 12, Box = environment.UDim2.new(0, 0, 1, 0),
+	window.TipLabel = zec.label({Parent = tip, Text = "", Font = zec.Font.Medium(), Size = 12, Box = environment.UDim2.new(0, 0, 1, 0),
 		Auto = environment.Enum.AutomaticSize.X, Z = 202, Color = "Text"})
 	window.Tip = tip
 	local tipScale = utility.new("UIScale", {Parent = tip})
@@ -2173,17 +2173,17 @@ function NovaWindow.createContent(environment, nova, window, options)
 	end)
 end
 
-function NovaWindow.create(environment, nova, options)
+function ZecWindow.create(environment, zec, options)
 	options = options or {}
-	local window = NovaWindow.initialize(environment, nova, options)
-	NovaWindow.createRoot(environment, nova, window, options)
-	NovaWindow.createContent(environment, nova, window, options)
+	local window = ZecWindow.initialize(environment, zec, options)
+	ZecWindow.createRoot(environment, zec, window, options)
+	ZecWindow.createContent(environment, zec, window, options)
 	window:_launcher(options)
 	window:_input()
 	window:_autoScale()
 	environment.pcall(function() window:_buildDecor() end)
 	window:_applyBackground()
-	nova.Theme.onChange(function(role)
+	zec.Theme.onChange(function(role)
 		if role ~= "Accent" or window.CardStyle ~= "Tinted" or window.Destroyed then return end
 		for _, tab in ipairs(window.TabList) do
 			for _, section in ipairs(tab.Sections) do
@@ -2200,7 +2200,7 @@ function NovaWindow.create(environment, nova, options)
 	return window
 end
 
-function NovaWindow._mergeDefaults(environment, json, state, defaults)
+function ZecWindow._mergeDefaults(environment, json, state, defaults)
 	if environment.type(defaults) ~= "table" then
 		return
 	end
@@ -2222,7 +2222,7 @@ function NovaWindow._mergeDefaults(environment, json, state, defaults)
 	end
 end
 
-function NovaWindow._applyTheme(environment, theme, window, state, options)
+function ZecWindow._applyTheme(environment, theme, window, state, options)
 	if state.get("windLightMigration", nil) ~= true then
 		state.data.windLightMigration = true
 		state.data.base, state.data.panel = nil, nil
@@ -2263,7 +2263,7 @@ function NovaWindow._applyTheme(environment, theme, window, state, options)
 	end
 end
 
-function NovaWindow.keybindSnapshot(environment, window)
+function ZecWindow.keybindSnapshot(environment, window)
 	local entries, rows, seen = {}, {}, {}
 	local bound, activeCount = 0, 0
 
@@ -2302,7 +2302,7 @@ function NovaWindow.keybindSnapshot(environment, window)
 	return rows, activeCount, bound
 end
 
-function NovaWindow.createClass(environment, nova)
+function ZecWindow.createClass(environment, zec)
 	local class = {}
 	class.__index = class
 	class.HEADER = 64
@@ -2354,26 +2354,26 @@ function NovaWindow.createClass(environment, nova)
 			return
 		end
 
-		local tween = nova.Motion.tween
+		local tween = zec.Motion.tween
 		local preset = animated and "Base" or environment.TweenInfo.new(0)
 		if selected then
-			nova.paint(tab.Tile, tab.TileProp, "Accent", preset)
+			zec.paint(tab.Tile, tab.TileProp, "Accent", preset)
 			tween(tab.Tile, preset, {[tab.TileAlphaProp] = 0})
-			nova.paint(tab.IconImg, "ImageColor3", "OnAccent", preset)
-			nova.paint(tab.Label, "TextColor3", "Text", preset)
+			zec.paint(tab.IconImg, "ImageColor3", "OnAccent", preset)
+			zec.paint(tab.Label, "TextColor3", "Text", preset)
 			tween(tab.Bg, preset, {BackgroundTransparency = window.SidebarCollapsed and 1 or 0.42})
-			nova.paint(tab.BgStroke, "Color", "Accent", preset)
+			zec.paint(tab.BgStroke, "Color", "Accent", preset)
 			tween(tab.BgStroke, preset, {Transparency = window.SidebarCollapsed and 1 or 0.72})
 			if tab.Glow then tween(tab.Glow, preset, {ImageTransparency = 0.5}) end
 			return
 		end
 
-		nova.paint(tab.Tile, tab.TileProp, "Elevated", preset)
+		zec.paint(tab.Tile, tab.TileProp, "Elevated", preset)
 		local transparency = tab.Hover and 0.05 or 0.4
 		if window.SidebarCollapsed then transparency = 1 end
 		tween(tab.Tile, preset, {[tab.TileAlphaProp] = transparency})
-		nova.paint(tab.IconImg, "ImageColor3", tab.Hover and "Text" or "Muted", preset)
-		nova.paint(tab.Label, "TextColor3", tab.Hover and "Text" or "Muted", preset)
+		zec.paint(tab.IconImg, "ImageColor3", tab.Hover and "Text" or "Muted", preset)
+		zec.paint(tab.Label, "TextColor3", tab.Hover and "Text" or "Muted", preset)
 		tween(tab.Bg, preset, {BackgroundTransparency = tab.Hover and 0.6 or 1})
 		tween(tab.BgStroke, preset, {Transparency = 1})
 		if tab.Glow then tween(tab.Glow, preset, {ImageTransparency = 1}) end
@@ -2396,7 +2396,7 @@ function NovaWindow.createClass(environment, nova)
 
 		if not hidden then row.Visible = true end
 		local info = environment.TweenInfo.new(0.34, environment.Enum.EasingStyle.Quint, environment.Enum.EasingDirection.Out)
-		nova.Motion.tween(row, info, {Position = position, Size = size, GroupTransparency = hidden and 1 or 0})
+		zec.Motion.tween(row, info, {Position = position, Size = size, GroupTransparency = hidden and 1 or 0})
 		if hidden then
 			environment.task.delay(0.36, function()
 				if tab.RowToken == token then row.Visible = false end
@@ -2409,7 +2409,7 @@ function NovaWindow.createClass(environment, nova)
 			return
 		end
 
-		animated = nova.Motion.enabled and animated or false
+		animated = zec.Motion.enabled and animated or false
 		local collapsed = window.SidebarCollapsed
 		local height = collapsed and 36 or window.RowH
 		local labels = window.GroupLabels ~= false
@@ -2432,7 +2432,7 @@ function NovaWindow.createClass(environment, nova)
 				local size = environment.UDim2.new(1, -16, 0, captionHeight)
 				if animated then
 					local info = environment.TweenInfo.new(0.34, environment.Enum.EasingStyle.Quint, environment.Enum.EasingDirection.Out)
-					nova.Motion.tween(group.Row, info, {Position = environment.UDim2.fromOffset(8, y), Size = size})
+					zec.Motion.tween(group.Row, info, {Position = environment.UDim2.fromOffset(8, y), Size = size})
 				else
 					group.Row.Size = size
 				end
@@ -2464,8 +2464,8 @@ function NovaWindow.createClass(environment, nova)
 			for _, group in ipairs(window.Groups) do
 				if group.Row then
 					group.Label.TextTransparency, group.Chev.ImageTransparency = 1, 1
-					nova.Motion.tween(group.Label, "Base", {TextTransparency = 0})
-					nova.Motion.tween(group.Chev, "Base", {ImageTransparency = 0})
+					zec.Motion.tween(group.Label, "Base", {TextTransparency = 0})
+					zec.Motion.tween(group.Chev, "Base", {ImageTransparency = 0})
 				end
 			end
 		end
@@ -2487,7 +2487,7 @@ function NovaWindow.createClass(environment, nova)
 		groups[group.Key] = group.Collapsed or nil
 		window.State.data.groups = groups
 		window.State.save()
-		if group.Chev then nova.Motion.tween(group.Chev, "Base", {Rotation = group.Collapsed and -90 or 0}) end
+		if group.Chev then zec.Motion.tween(group.Chev, "Base", {Rotation = group.Collapsed and -90 or 0}) end
 		window:_layoutTabs(true)
 	end
 
@@ -2507,7 +2507,7 @@ function NovaWindow.createClass(environment, nova)
 			target = bottom + 6 - height
 		end
 		if math.abs(target - current) < 1 then return end
-		nova.Motion.tween(scroll, "Base", {CanvasPosition = environment.Vector2.new(0, target)})
+		zec.Motion.tween(scroll, "Base", {CanvasPosition = environment.Vector2.new(0, target)})
 	end
 
 	function class.SetDensity(window, density)
@@ -2519,9 +2519,9 @@ function NovaWindow.createClass(environment, nova)
 			for _, group in ipairs(window.Groups) do
 				for _, tab in ipairs(group.Tabs) do
 					local size = window.TileS
-					nova.Motion.tween(tab.Tile, "Base", {Size = environment.UDim2.fromOffset(size, size)})
-					nova.Motion.tween(tab.Label, "Base", {Position = environment.UDim2.fromOffset(window.LabelX, 0), Size = environment.UDim2.new(1, -(window.LabelX + 10), 1, 0)})
-					if tab.Glow then nova.Motion.tween(tab.Glow, "Base", {Position = environment.UDim2.new(0, 6 + size / 2, 0.5, 0)}) end
+					zec.Motion.tween(tab.Tile, "Base", {Size = environment.UDim2.fromOffset(size, size)})
+					zec.Motion.tween(tab.Label, "Base", {Position = environment.UDim2.fromOffset(window.LabelX, 0), Size = environment.UDim2.new(1, -(window.LabelX + 10), 1, 0)})
+					if tab.Glow then zec.Motion.tween(tab.Glow, "Base", {Position = environment.UDim2.new(0, 6 + size / 2, 0.5, 0)}) end
 				end
 			end
 		end
@@ -2529,7 +2529,7 @@ function NovaWindow.createClass(environment, nova)
 	end
 
 	function class.SetSidebarWidth(window, width, immediate)
-		nova.trace("SetSidebarWidth")
+		zec.trace("SetSidebarWidth")
 		local maximum = math.min(340, math.max(188, (window.Size and window.Size.X or 860) - 420))
 		width = math.clamp(tonumber(width) or 228, 188, maximum)
 		window.ExpandedWidth = width
@@ -2539,10 +2539,10 @@ function NovaWindow.createClass(environment, nova)
 
 		window.SidebarWidth = width
 		local info = immediate and environment.TweenInfo.new(0) or environment.TweenInfo.new(0.25, environment.Enum.EasingStyle.Quint, environment.Enum.EasingDirection.Out)
-		nova.Motion.tween(window.Sidebar, info, {Size = environment.UDim2.new(0, width, 1, 0)})
+		zec.Motion.tween(window.Sidebar, info, {Size = environment.UDim2.new(0, width, 1, 0)})
 		window.Main.Size = environment.UDim2.new(1, -width, 1, 0)
-		nova.Motion.tween(window.Main, info, {Position = environment.UDim2.fromOffset(width, 0)})
-		nova.Motion.tween(window.SidebarEdge, info, {Position = environment.UDim2.new(0, width, 0, 0)})
+		zec.Motion.tween(window.Main, info, {Position = environment.UDim2.fromOffset(width, 0)})
+		zec.Motion.tween(window.SidebarEdge, info, {Position = environment.UDim2.new(0, width, 0, 0)})
 	end
 
 	function class.SetSidebarCollapsed(window, collapsed, immediate)
@@ -2553,7 +2553,7 @@ function NovaWindow.createClass(environment, nova)
 		window.State.set("sidebarCollapsed", collapsed)
 		local width = collapsed and 64 or window.ExpandedWidth
 		window.SidebarWidth = width
-		local tween = nova.Motion.tween
+		local tween = zec.Motion.tween
 		local info = immediate and environment.TweenInfo.new(0) or environment.TweenInfo.new(0.38, environment.Enum.EasingStyle.Quint, environment.Enum.EasingDirection.Out)
 		local fade = immediate and environment.TweenInfo.new(0) or "Base"
 		tween(window.Sidebar, info, {Size = environment.UDim2.new(0, width, 1, 0)})
@@ -2619,7 +2619,7 @@ function NovaWindow.createClass(environment, nova)
 	end
 
 	function class._buildSidebar(window, options)
-		local state, utility, theme = window.State, nova.U, nova.Theme
+		local state, utility, theme = window.State, zec.U, zec.Theme
 		local collapsed = state.get("sidebarCollapsed", nil)
 		if collapsed == nil then
 			local camera = environment.workspace.CurrentCamera
@@ -2648,7 +2648,7 @@ function NovaWindow.createClass(environment, nova)
 			Position = environment.UDim2.fromOffset(window.SidebarCollapsed and 14 or 16, window.SidebarCollapsed and 10 or 14),
 			Size = environment.UDim2.fromOffset(36, 36), ZIndex = 4, Parent = brand})
 		window.LogoButton = logo
-		local glow = nova.Tex.image(logo, "glow", {Name = "Glow", AnchorPoint = environment.Vector2.new(0.5, 0.5), Position = environment.UDim2.fromScale(0.5, 0.5),
+		local glow = zec.Tex.image(logo, "glow", {Name = "Glow", AnchorPoint = environment.Vector2.new(0.5, 0.5), Position = environment.UDim2.fromScale(0.5, 0.5),
 			Size = environment.UDim2.fromOffset(96, 96), ImageTransparency = 0.6, ZIndex = 4})
 		if glow and options.Logo then glow.Visible = false end
 		if glow and not options.Logo then theme.bind(glow, "ImageColor3", "Accent") end
@@ -2656,15 +2656,15 @@ function NovaWindow.createClass(environment, nova)
 			utility.new("ImageLabel", {Name = "Mark", BackgroundTransparency = 1, Size = environment.UDim2.fromOffset(42, 42),
 				Position = environment.UDim2.fromOffset(-3, -3), Image = options.Logo, ScaleType = environment.Enum.ScaleType.Fit, ZIndex = 6, Parent = logo})
 		else
-			nova.tile(logo, {Name = "Face", Size = environment.UDim2.fromScale(1, 1), Color = "Accent", Z = 5})
-			nova.label({Parent = logo, Text = tostring(options.Initial or string.sub(options.Title or "N", 1, 1)), Font = nova.Font.Heavy(), Size = 19,
+			zec.tile(logo, {Name = "Face", Size = environment.UDim2.fromScale(1, 1), Color = "Accent", Z = 5})
+			zec.label({Parent = logo, Text = tostring(options.Initial or string.sub(options.Title or "N", 1, 1)), Font = zec.Font.Heavy(), Size = 19,
 				Box = environment.UDim2.fromScale(1, 1), AlignX = environment.Enum.TextXAlignment.Center, Color = "OnAccent", Z = 6})
 		end
 
 		local titleX = options.Logo and 66 or 60
-		window.TitleLabel = nova.label({Parent = brand, Text = options.Title or "Nova", Font = nova.Font.Bold(), Size = 17,
+		window.TitleLabel = zec.label({Parent = brand, Text = options.Title or "Zec", Font = zec.Font.Bold(), Size = 17,
 			Pos = environment.UDim2.fromOffset(titleX, 16), Box = environment.UDim2.new(1, -(titleX + 44), 0, 19), Truncate = true, Z = 4})
-		window.SubtitleLabel = nova.label({Parent = brand, Text = options.Subtitle or "", Font = nova.Font.Medium(), Size = 11,
+		window.SubtitleLabel = zec.label({Parent = brand, Text = options.Subtitle or "", Font = zec.Font.Medium(), Size = 11,
 			Pos = environment.UDim2.fromOffset(titleX, 36), Box = environment.UDim2.new(1, -(titleX + 44), 0, 14), Color = "Muted", Truncate = true, Z = 4})
 		if window.SidebarCollapsed then window.TitleLabel.TextTransparency, window.SubtitleLabel.TextTransparency = 1, 1 end
 
@@ -2676,7 +2676,7 @@ function NovaWindow.createClass(environment, nova)
 	end
 
 	function class._sidebarResize(window)
-		local utility, theme = nova.U, nova.Theme
+		local utility, theme = zec.U, zec.Theme
 		local edge = utility.new("TextButton", {Name = "SidebarEdge", Text = "", AutoButtonColor = false, BackgroundTransparency = 1,
 			AnchorPoint = environment.Vector2.new(0.5, 0), Position = environment.UDim2.new(0, window.SidebarWidth, 0, 0), Size = environment.UDim2.new(0, 10, 1, 0),
 			Visible = not window.SidebarCollapsed, ZIndex = 42, Parent = window.Win})
@@ -2688,11 +2688,11 @@ function NovaWindow.createClass(environment, nova)
 		window.SidebarEdge = edge
 		local dragging, startX, startWidth, lastClick, press = false, 0, 0, 0, nil
 		edge.MouseEnter:Connect(function()
-			if not dragging then nova.Motion.tween(line, "Quick", {BackgroundTransparency = 0.45}) end
+			if not dragging then zec.Motion.tween(line, "Quick", {BackgroundTransparency = 0.45}) end
 			window:ShowTip("Drag to resize")
 		end)
 		utility.leave(edge, function()
-			if not dragging then nova.Motion.tween(line, "Quick", {BackgroundTransparency = 1}) end
+			if not dragging then zec.Motion.tween(line, "Quick", {BackgroundTransparency = 1}) end
 			window:HideTip()
 		end)
 		edge.InputBegan:Connect(function(event)
@@ -2705,9 +2705,9 @@ function NovaWindow.createClass(environment, nova)
 			end
 			lastClick = environment.os.clock()
 			dragging, startX, startWidth, press = true, event.Position.X, window.SidebarWidth, event
-			nova.Motion.tween(line, "Quick", {BackgroundTransparency = 0.05})
+			zec.Motion.tween(line, "Quick", {BackgroundTransparency = 0.05})
 		end)
-		local input = nova.Services.UserInputService
+		local input = zec.Services.UserInputService
 		utility.connect(input.InputChanged, function(event)
 			if not dragging or not utility.sameMove(event, press) then return end
 			window:SetSidebarWidth(startWidth + (event.Position.X - startX) / math.max(window.Scale.Scale, 0.1), true)
@@ -2715,36 +2715,36 @@ function NovaWindow.createClass(environment, nova)
 		utility.connect(input.InputEnded, function(event)
 			if not dragging or not utility.sameEnd(event, press) then return end
 			dragging = false
-			nova.Motion.tween(line, "Base", {BackgroundTransparency = 1})
+			zec.Motion.tween(line, "Base", {BackgroundTransparency = 1})
 			window.State.set("sidebarWidth", math.floor(window.ExpandedWidth + 0.5))
 		end, window.Conns)
 	end
 
 	function class._sidebarFold(window)
-		local utility, theme = nova.U, nova.Theme
+		local utility, theme = zec.U, zec.Theme
 		local fold = utility.new("TextButton", {Name = "Fold", Text = "", AutoButtonColor = false, BackgroundTransparency = 1,
 			AnchorPoint = environment.Vector2.new(1, 0), Position = environment.UDim2.new(1, -12, 0, 19), Size = environment.UDim2.fromOffset(28, 28), ZIndex = 5, Parent = window.BrandFrame})
-		local face, isImage = nova.tile(fold, {Name = "Face", Size = environment.UDim2.fromScale(1, 1), Color = "Elevated", Alpha = 0.35, Z = 5})
-		local icon = nova.icon({Parent = fold, Icon = "panel-left-close", Size = 15, Pos = environment.UDim2.fromScale(0.5, 0.5),
+		local face, isImage = zec.tile(fold, {Name = "Face", Size = environment.UDim2.fromScale(1, 1), Color = "Elevated", Alpha = 0.35, Z = 5})
+		local icon = zec.icon({Parent = fold, Icon = "panel-left-close", Size = 15, Pos = environment.UDim2.fromScale(0.5, 0.5),
 			Anchor = environment.Vector2.new(0.5, 0.5), Color = "Muted", Z = 6})
 		fold.MouseEnter:Connect(function()
-			nova.Motion.tween(face, "Quick", {[isImage and "ImageColor3" or "BackgroundColor3"] = theme.resolve("Elevated")})
-			nova.Motion.tween(icon, "Quick", {ImageColor3 = theme.resolve("Text")})
+			zec.Motion.tween(face, "Quick", {[isImage and "ImageColor3" or "BackgroundColor3"] = theme.resolve("Elevated")})
+			zec.Motion.tween(icon, "Quick", {ImageColor3 = theme.resolve("Text")})
 			window:ShowTip("Collapse sidebar")
 		end)
 		utility.leave(fold, function()
-			nova.Motion.tween(icon, "Quick", {ImageColor3 = theme.resolve("Muted")})
+			zec.Motion.tween(icon, "Quick", {ImageColor3 = theme.resolve("Muted")})
 			window:HideTip()
 		end)
 		fold.MouseButton1Click:Connect(function()
-			nova.Sound.play("click")
+			zec.Sound.play("click")
 			window:HideTip()
 			window:SetSidebarCollapsed(true)
 		end)
 		window.FoldButton = fold
 		window.LogoButton.MouseButton1Click:Connect(function()
 			if window.SidebarCollapsed then
-				nova.Sound.play("click")
+				zec.Sound.play("click")
 				window:SetSidebarCollapsed(false)
 			end
 		end)
@@ -2755,7 +2755,7 @@ function NovaWindow.createClass(environment, nova)
 	end
 
 	function class._sidebarSearch(window, options)
-		local utility, theme = nova.U, nova.Theme
+		local utility, theme = zec.U, zec.Theme
 		local holder = utility.new("Frame", {Name = "SearchHolder", Position = environment.UDim2.fromOffset(0, window.SidebarCollapsed and 52 or 68),
 			Size = environment.UDim2.new(1, 0, 0, 40), BackgroundTransparency = 1, ZIndex = 3, Parent = window.Sidebar})
 		local field = utility.new("Frame", {Name = "Search", Position = environment.UDim2.fromOffset(12, 3), Size = environment.UDim2.new(1, -24, 0, 34), BorderSizePixel = 0, ZIndex = 3, Parent = holder})
@@ -2765,9 +2765,9 @@ function NovaWindow.createClass(environment, nova)
 		utility.new("UIGradient", {Color = environment.ColorSequence.new(white, environment.Color3.fromRGB(190, 193, 202)), Rotation = 90, Parent = field})
 		local stroke = utility.stroke(field, white, 1, 0.86)
 		theme.bind(stroke, "Color", "Glass")
-		nova.icon({Parent = field, Icon = "search", Size = 15, Pos = environment.UDim2.new(0, 11, 0.5, 0), Anchor = environment.Vector2.new(0, 0.5), Color = "Faint", Z = 4})
+		zec.icon({Parent = field, Icon = "search", Size = 15, Pos = environment.UDim2.new(0, 11, 0.5, 0), Anchor = environment.Vector2.new(0, 0.5), Color = "Faint", Z = 4})
 		local box = utility.new("TextBox", {Name = "Box", BackgroundTransparency = 1, Position = environment.UDim2.fromOffset(34, 0), Size = environment.UDim2.new(1, -44, 1, 0),
-			FontFace = nova.Font.Medium(), TextSize = 13, PlaceholderText = options.SearchText or "Search", Text = "", ClearTextOnFocus = false,
+			FontFace = zec.Font.Medium(), TextSize = 13, PlaceholderText = options.SearchText or "Search", Text = "", ClearTextOnFocus = false,
 			TextXAlignment = environment.Enum.TextXAlignment.Left, ZIndex = 4, Parent = field})
 		theme.bind(box, "TextColor3", "Text")
 		theme.bind(box, "PlaceholderColor3", "Faint")
@@ -2775,12 +2775,12 @@ function NovaWindow.createClass(environment, nova)
 		field.Visible = not window.SidebarCollapsed
 		window.FoldButton.Visible = not window.SidebarCollapsed
 		box.Focused:Connect(function()
-			nova.paint(stroke, "Color", "Accent", "Quick")
-			nova.Motion.tween(stroke, "Quick", {Transparency = 0.35})
+			zec.paint(stroke, "Color", "Accent", "Quick")
+			zec.Motion.tween(stroke, "Quick", {Transparency = 0.35})
 		end)
 		box.FocusLost:Connect(function()
-			nova.paint(stroke, "Color", "Glass", "Quick")
-			nova.Motion.tween(stroke, "Quick", {Transparency = 0.86})
+			zec.paint(stroke, "Color", "Glass", "Quick")
+			zec.Motion.tween(stroke, "Quick", {Transparency = 0.86})
 		end)
 		box:GetPropertyChangedSignal("Text"):Connect(function() window:Search(box.Text) end)
 		box.Focused:Connect(function()
@@ -2793,7 +2793,7 @@ function NovaWindow.createClass(environment, nova)
 			end
 			if not enter and event and event.KeyCode == environment.Enum.KeyCode.Escape then box.Text = "" end
 		end)
-		utility.connect(nova.Services.UserInputService.InputBegan, function(event)
+		utility.connect(zec.Services.UserInputService.InputBegan, function(event)
 			local popup = window.SearchPop
 			if not popup then return end
 			local key = event.KeyCode
@@ -2818,27 +2818,27 @@ function NovaWindow.createClass(environment, nova)
 		local face = utility.new("Frame", {Name = "Face", Size = environment.UDim2.fromScale(1, 1), BorderSizePixel = 0, BackgroundTransparency = 1, ZIndex = 3, Parent = tile})
 		theme.bind(face, "BackgroundColor3", "Elevated")
 		utility.corner(face, 10)
-		local icon = nova.icon({Parent = tile, Icon = "search", Size = 17, Pos = environment.UDim2.fromScale(0.5, 0.5), Anchor = environment.Vector2.new(0.5, 0.5), Color = "Muted", Z = 4})
+		local icon = zec.icon({Parent = tile, Icon = "search", Size = 17, Pos = environment.UDim2.fromScale(0.5, 0.5), Anchor = environment.Vector2.new(0.5, 0.5), Color = "Muted", Z = 4})
 		tile.MouseButton1Click:Connect(function()
-			nova.Sound.play("click")
+			zec.Sound.play("click")
 			window:SetSidebarCollapsed(false)
 			environment.task.delay(0.2, function() box:CaptureFocus() end)
 		end)
 		tile.MouseEnter:Connect(function()
-			nova.Motion.tween(face, "Quick", {BackgroundTransparency = 0.55})
-			nova.paint(icon, "ImageColor3", "Text", "Quick")
+			zec.Motion.tween(face, "Quick", {BackgroundTransparency = 0.55})
+			zec.paint(icon, "ImageColor3", "Text", "Quick")
 			window:ShowTip("Search")
 		end)
 		utility.leave(tile, function()
-			nova.Motion.tween(face, "Quick", {BackgroundTransparency = 1})
-			nova.paint(icon, "ImageColor3", "Muted", "Quick")
+			zec.Motion.tween(face, "Quick", {BackgroundTransparency = 1})
+			zec.paint(icon, "ImageColor3", "Muted", "Quick")
 			window:HideTip()
 		end)
 		window.SearchTile = tile
 	end
 
 	function class._sidebarTabs(window)
-		local utility, theme = nova.U, nova.Theme
+		local utility, theme = zec.U, zec.Theme
 		local tabTop = window.SidebarCollapsed and 92 or 112
 		local foot = window.SidebarCollapsed and 44 or 50
 		local clip = utility.new("CanvasGroup", {Name = "TabsClip", Position = environment.UDim2.fromOffset(0, tabTop),
@@ -2871,7 +2871,7 @@ function NovaWindow.createClass(environment, nova)
 	end
 
 	function class._sidebarFooter(window, options)
-		local utility, theme = nova.U, nova.Theme
+		local utility, theme = zec.U, zec.Theme
 		local footer = utility.new("Frame", {Name = "Footer", AnchorPoint = environment.Vector2.new(0, 1), Position = environment.UDim2.fromScale(0, 1),
 			Size = environment.UDim2.new(1, 0, 0, window.SidebarCollapsed and 44 or 50), BackgroundTransparency = 1, ZIndex = 3, Parent = window.Sidebar})
 		local line = utility.new("Frame", {Name = "Line", Position = environment.UDim2.fromOffset(14, 0), Size = environment.UDim2.new(1, -28, 0, 1),
@@ -2879,14 +2879,14 @@ function NovaWindow.createClass(environment, nova)
 		theme.bind(line, "BackgroundColor3", "Glass")
 		local point = environment.NumberSequenceKeypoint.new
 		utility.new("UIGradient", {Transparency = environment.NumberSequence.new({point(0, 1), point(0.2, 0), point(0.8, 0), point(1, 1)}), Parent = line})
-		window.FooterText = nova.label({Parent = footer, Text = tostring(options.Footer or ""), Font = nova.Font.Medium(), Size = 11,
+		window.FooterText = zec.label({Parent = footer, Text = tostring(options.Footer or ""), Font = zec.Font.Medium(), Size = 11,
 			Pos = environment.UDim2.fromOffset(18, 1), Box = environment.UDim2.new(1, -96, 1, -1), Color = "Faint", Truncate = true, Z = 4, Name = "Version"})
 		local chip = utility.new("TextButton", {Name = "KeyChip", Text = "", AutoButtonColor = false, AnchorPoint = environment.Vector2.new(1, 0.5),
 			Position = environment.UDim2.new(1, -14, 0.5, 1), Size = environment.UDim2.fromOffset(34, 22), BackgroundTransparency = 1, ZIndex = 4, Parent = footer})
-		nova.tile(chip, {Name = "Face", Size = environment.UDim2.fromScale(1, 1), Color = "Elevated", Alpha = 0.2, SliceScale = 0.45, Z = 4})
-		local rim = nova.Tex.image(chip, "rim9", {Name = "Rim", Size = environment.UDim2.fromScale(1, 1), SliceScale = 0.45, ImageTransparency = 0.6, ZIndex = 6})
+		zec.tile(chip, {Name = "Face", Size = environment.UDim2.fromScale(1, 1), Color = "Elevated", Alpha = 0.2, SliceScale = 0.45, Z = 4})
+		local rim = zec.Tex.image(chip, "rim9", {Name = "Rim", Size = environment.UDim2.fromScale(1, 1), SliceScale = 0.45, ImageTransparency = 0.6, ZIndex = 6})
 		if rim then theme.bind(rim, "ImageColor3", "Glass") end
-		window.FooterKey = nova.label({Parent = chip, Text = "", Font = nova.Font.Semi(), Size = 11, Box = environment.UDim2.fromScale(1, 1),
+		window.FooterKey = zec.label({Parent = chip, Text = "", Font = zec.Font.Semi(), Size = 11, Box = environment.UDim2.fromScale(1, 1),
 			AlignX = environment.Enum.TextXAlignment.Center, Color = "Muted", Z = 7, Name = "Key"})
 		window.FooterKey:GetPropertyChangedSignal("TextBounds"):Connect(function()
 			chip.Size = environment.UDim2.fromOffset(math.max(30, math.ceil(window.FooterKey.TextBounds.X) + 18), 22)
@@ -2894,7 +2894,7 @@ function NovaWindow.createClass(environment, nova)
 		window.FooterChip, window.Footer = chip, footer
 		chip.Visible = not window.IsTouch
 		window:_sidebarKey(chip, rim)
-		local input = nova.Services.UserInputService
+		local input = zec.Services.UserInputService
 		utility.connect(input.InputChanged, function(event)
 			if utility.sameMove(event, window.PressInput) then window:_reorderMove() end
 		end, window.Conns)
@@ -2904,19 +2904,19 @@ function NovaWindow.createClass(environment, nova)
 	end
 
 	function class._sidebarKey(window, chip, rim)
-		local listening, zec, lastStop = false, nil, 0
+		local listening, pulse, lastStop = false, nil, 0
 		local function stop()
 			listening = false
 			lastStop = environment.os.clock()
-			if zec then
-				zec:Cancel()
-				zec = nil
+			if pulse then
+				pulse:Cancel()
+				pulse = nil
 			end
 			if rim then
-				nova.paint(rim, "ImageColor3", "Glass", "Quick")
-				nova.Motion.tween(rim, "Quick", {ImageTransparency = 0.6})
+				zec.paint(rim, "ImageColor3", "Glass", "Quick")
+				zec.Motion.tween(rim, "Quick", {ImageTransparency = 0.6})
 			end
-			nova.paint(window.FooterKey, "TextColor3", "Muted", "Quick")
+			zec.paint(window.FooterKey, "TextColor3", "Muted", "Quick")
 			window:_syncFooter()
 			environment.task.defer(function()
 				if not listening then window.Listening = false end
@@ -2924,32 +2924,32 @@ function NovaWindow.createClass(environment, nova)
 		end
 		chip.MouseEnter:Connect(function()
 			if listening then return end
-			nova.paint(window.FooterKey, "TextColor3", "Text", "Quick")
-			if rim then nova.Motion.tween(rim, "Quick", {ImageTransparency = 0.35}) end
+			zec.paint(window.FooterKey, "TextColor3", "Text", "Quick")
+			if rim then zec.Motion.tween(rim, "Quick", {ImageTransparency = 0.35}) end
 		end)
-		nova.U.leave(chip, function()
+		zec.U.leave(chip, function()
 			if listening then return end
-			nova.paint(window.FooterKey, "TextColor3", "Muted", "Quick")
-			if rim then nova.Motion.tween(rim, "Quick", {ImageTransparency = 0.6}) end
+			zec.paint(window.FooterKey, "TextColor3", "Muted", "Quick")
+			if rim then zec.Motion.tween(rim, "Quick", {ImageTransparency = 0.6}) end
 		end)
 		chip.MouseButton1Click:Connect(function()
 			if listening or environment.os.clock() - lastStop < 0.3 then return end
-			nova.Sound.play("click")
+			zec.Sound.play("click")
 			listening = true
 			window.FooterKey.Text = "…"
-			nova.paint(window.FooterKey, "TextColor3", "Accent", "Quick")
+			zec.paint(window.FooterKey, "TextColor3", "Accent", "Quick")
 			if rim then
-				nova.paint(rim, "ImageColor3", "Accent", "Quick")
+				zec.paint(rim, "ImageColor3", "Accent", "Quick")
 				rim.ImageTransparency = 0.5
 				local info = environment.TweenInfo.new(0.55, environment.Enum.EasingStyle.Sine, environment.Enum.EasingDirection.InOut, -1, true)
-				zec = nova.Services.TweenService:Create(rim, info, {ImageTransparency = 0.05})
-				zec:Play()
+				pulse = zec.Services.TweenService:Create(rim, info, {ImageTransparency = 0.05})
+				pulse:Play()
 			end
 			environment.task.defer(function()
 				if listening then window.Listening = true end
 			end)
 		end)
-		nova.U.connect(nova.Services.UserInputService.InputBegan, function(event)
+		zec.U.connect(zec.Services.UserInputService.InputBegan, function(event)
 			if not listening or not window.Listening then return end
 			if event.UserInputType == environment.Enum.UserInputType.Keyboard then
 				local key = event.KeyCode
@@ -2958,18 +2958,18 @@ function NovaWindow.createClass(environment, nova)
 					return
 				end
 				window:SetKey(key)
-				nova.Sound.play("tick")
+				zec.Sound.play("tick")
 				stop()
 				return
 			end
-			if nova.U.isClick(event) or event.UserInputType == environment.Enum.UserInputType.MouseButton2 then stop() end
+			if zec.U.isClick(event) or event.UserInputType == environment.Enum.UserInputType.MouseButton2 then stop() end
 		end, window.Conns)
 	end
 
 	function class.Tab(window, options)
 		if type(options) == "string" then options = {Name = options} end
 		options = options or {}
-		local tab = setmetatable({}, nova.TabClass)
+		local tab = setmetatable({}, zec.TabClass)
 		tab.Window = window
 		tab.Name = options.Name or "Tab " .. (#window.TabList + 1)
 		tab.Title = options.Title or tab.Name
@@ -2980,15 +2980,15 @@ function NovaWindow.createClass(environment, nova)
 		window.Tabs[tab.Name] = tab
 		table.insert(window.TabList, tab)
 		window:_addTabRow(tab, options)
-		tab.Frame = nova.U.new("CanvasGroup", {Name = tab.Name, Size = environment.UDim2.fromScale(1, 1), BackgroundTransparency = 1,
+		tab.Frame = zec.U.new("CanvasGroup", {Name = tab.Name, Size = environment.UDim2.fromScale(1, 1), BackgroundTransparency = 1,
 			Visible = false, Parent = window.Parking or window.Body})
-		tab.RefreshGen = nova.Refresh.gen
-		tab.PageHost = nova.U.new("Frame", {Name = "Pages", Size = environment.UDim2.fromScale(1, 1), BackgroundTransparency = 1, Parent = tab.Frame})
+		tab.RefreshGen = zec.Refresh.gen
+		tab.PageHost = zec.U.new("Frame", {Name = "Pages", Size = environment.UDim2.fromScale(1, 1), BackgroundTransparency = 1, Parent = tab.Frame})
 		return tab
 	end
 
 	function class.SelectTab(window, tab)
-		nova.trace("SelectTab")
+		zec.trace("SelectTab")
 		if type(tab) == "string" then tab = window.Tabs[tab] end
 		if not tab or tab == window.Current then return end
 		local previous = window.Current
@@ -2998,13 +2998,13 @@ function NovaWindow.createClass(environment, nova)
 		if previous then
 			window:_styleTab(previous, false, true)
 			local frame = previous.Frame
-			nova.Motion.tween(frame, "Quick", {GroupTransparency = 1, Position = environment.UDim2.fromOffset(-14, 0)})
+			zec.Motion.tween(frame, "Quick", {GroupTransparency = 1, Position = environment.UDim2.fromOffset(-14, 0)})
 			environment.task.delay(0.16, function()
 				if window.Current ~= previous then
 					frame.Visible = false
 					if window.Parking then
 						frame.Parent = window.Parking
-						previous.RefreshGen = nova.Refresh.gen
+						previous.RefreshGen = zec.Refresh.gen
 					end
 				end
 			end)
@@ -3014,15 +3014,15 @@ function NovaWindow.createClass(environment, nova)
 		local frame = tab.Frame
 		if frame.Parent ~= window.Body then
 			frame.Parent = window.Body
-			if tab.RefreshGen ~= nova.Refresh.gen then
-				nova.Refresh.sync(frame)
-				tab.RefreshGen = nova.Refresh.gen
+			if tab.RefreshGen ~= zec.Refresh.gen then
+				zec.Refresh.sync(frame)
+				tab.RefreshGen = zec.Refresh.gen
 			end
 		end
 		frame.Visible = true
 		frame.GroupTransparency = 1
 		frame.Position = environment.UDim2.fromOffset(18, 0)
-		nova.Motion.tween(frame, "Base", {GroupTransparency = 0, Position = environment.UDim2.fromOffset(0, 0)})
+		zec.Motion.tween(frame, "Base", {GroupTransparency = 0, Position = environment.UDim2.fromOffset(0, 0)})
 		environment.task.delay(0.2, function()
 			if window.Current == tab then tab:_balanceActive() end
 		end)
@@ -3035,15 +3035,15 @@ function NovaWindow.createClass(environment, nova)
 		name = tostring(name or "")
 		local saved = window.State.get("groups", {})
 		local group = {Key = name, Tabs = {}, Collapsed = type(saved) == "table" and saved[name] == true}
-		local utility, theme = nova.U, nova.Theme
+		local utility, theme = zec.U, zec.Theme
 		local row = utility.new("Frame", {Name = "Group_" .. name, Size = environment.UDim2.new(1, -16, 0, window.CapH),
 			Position = environment.UDim2.fromOffset(8, 0), BackgroundTransparency = 1, Parent = window.TabCanvas})
 		local hit = utility.new("TextButton", {Name = "Hit", Text = "", AutoButtonColor = false, BackgroundTransparency = 1,
 			Size = environment.UDim2.fromScale(1, 1), ZIndex = 4, Parent = row})
 		group.Row = row
-		group.Label = nova.label({Parent = row, Text = name, Font = nova.Font.Bold(), Size = 11, Pos = environment.UDim2.fromOffset(10, 2),
+		group.Label = zec.label({Parent = row, Text = name, Font = zec.Font.Bold(), Size = 11, Pos = environment.UDim2.fromOffset(10, 2),
 			Box = environment.UDim2.new(1, -36, 1, -2), Color = "Faint", Z = 2, Name = "Caption"})
-		group.Chev = nova.icon({Parent = row, Icon = "chevron-down", Size = 13, Pos = environment.UDim2.new(1, -10, 0.5, 1),
+		group.Chev = zec.icon({Parent = row, Icon = "chevron-down", Size = 13, Pos = environment.UDim2.new(1, -10, 0.5, 1),
 			Anchor = environment.Vector2.new(1, 0.5), Color = "Faint", Z = 2})
 		group.Line = utility.new("Frame", {Name = "Divider", AnchorPoint = environment.Vector2.new(0.5, 0.5), Position = environment.UDim2.fromScale(0.5, 0.5),
 			Size = environment.UDim2.fromOffset(22, 2), BorderSizePixel = 0, BackgroundTransparency = 1, Parent = row})
@@ -3051,16 +3051,16 @@ function NovaWindow.createClass(environment, nova)
 		utility.corner(group.Line, environment.UDim.new(1, 0))
 		if group.Collapsed then group.Chev.Rotation = -90 end
 		hit.MouseEnter:Connect(function()
-			nova.paint(group.Label, "TextColor3", "Muted", "Quick")
-			nova.paint(group.Chev, "ImageColor3", "Muted", "Quick")
+			zec.paint(group.Label, "TextColor3", "Muted", "Quick")
+			zec.paint(group.Chev, "ImageColor3", "Muted", "Quick")
 		end)
 		utility.leave(hit, function()
-			nova.paint(group.Label, "TextColor3", "Faint", "Quick")
-			nova.paint(group.Chev, "ImageColor3", "Faint", "Quick")
+			zec.paint(group.Label, "TextColor3", "Faint", "Quick")
+			zec.paint(group.Chev, "ImageColor3", "Faint", "Quick")
 		end)
 		hit.MouseButton1Click:Connect(function()
 			if window.SidebarCollapsed then return end
-			nova.Sound.play("tick")
+			zec.Sound.play("tick")
 			window:SetGroupCollapsed(group, not group.Collapsed)
 		end)
 		table.insert(window.Groups, group)
@@ -3080,7 +3080,7 @@ function NovaWindow.createClass(environment, nova)
 		local group = window:_ensureGroup()
 		tab.Group = group
 		local collapsed = window.SidebarCollapsed
-		local utility, theme = nova.U, nova.Theme
+		local utility, theme = zec.U, zec.Theme
 		local row = utility.new("CanvasGroup", {Name = tab.Name, Size = environment.UDim2.new(1, -16, 0, collapsed and 36 or window.RowH),
 			Position = environment.UDim2.fromOffset(8, 0), BackgroundTransparency = 1, Parent = window.TabCanvas})
 		tab.Row = row
@@ -3097,18 +3097,18 @@ function NovaWindow.createClass(environment, nova)
 		tab.StrokeGrad = utility.new("UIGradient", {Transparency = environment.NumberSequence.new({point(0, 0), point(0.4, 0.35), point(0.85, 1), point(1, 1)}), Enabled = not collapsed, Parent = stroke})
 		local size = collapsed and 32 or window.TileS
 		local x = collapsed and 8 or 6
-		local glow = nova.Tex.image(row, "glow", {Name = "Glow", AnchorPoint = environment.Vector2.new(0.5, 0.5),
+		local glow = zec.Tex.image(row, "glow", {Name = "Glow", AnchorPoint = environment.Vector2.new(0.5, 0.5),
 			Position = environment.UDim2.new(0, x + size / 2, 0.5, 0), Size = environment.UDim2.new(0, 72, 1, 0), ImageTransparency = 1, ZIndex = 1})
 		if glow then theme.bind(glow, "ImageColor3", "Accent") end
 		tab.Glow = glow
-		local tile, isImage = nova.tile(row, {Name = "Tile", Size = environment.UDim2.fromOffset(size, size), Pos = environment.UDim2.new(0, x, 0.5, 0),
+		local tile, isImage = zec.tile(row, {Name = "Tile", Size = environment.UDim2.fromOffset(size, size), Pos = environment.UDim2.new(0, x, 0.5, 0),
 			Anchor = environment.Vector2.new(0, 0.5), Color = "Elevated", Alpha = collapsed and 1 or 0.4, Z = 2})
 		tab.Tile = tile
 		tab.TileProp = isImage and "ImageColor3" or "BackgroundColor3"
 		tab.TileAlphaProp = isImage and "ImageTransparency" or "BackgroundTransparency"
-		tab.IconImg = nova.icon({Parent = tile, Icon = options.Icon, Size = collapsed and 17 or 16, Pos = environment.UDim2.fromScale(0.5, 0.5),
+		tab.IconImg = zec.icon({Parent = tile, Icon = options.Icon, Size = collapsed and 17 or 16, Pos = environment.UDim2.fromScale(0.5, 0.5),
 			Anchor = environment.Vector2.new(0.5, 0.5), Color = "Muted", Z = 3})
-		tab.Label = nova.label({Parent = row, Text = tab.Name, Font = nova.Font.Semi(), Size = 14, Pos = environment.UDim2.fromOffset(window.LabelX, 0),
+		tab.Label = zec.label({Parent = row, Text = tab.Name, Font = zec.Font.Semi(), Size = 14, Pos = environment.UDim2.fromOffset(window.LabelX, 0),
 			Box = environment.UDim2.new(1, -(window.LabelX + 10), 1, 0), Color = "Muted", Truncate = true, Z = 2})
 		if collapsed then tab.Label.TextTransparency = 1 end
 		if options.Badge then
@@ -3118,7 +3118,7 @@ function NovaWindow.createClass(environment, nova)
 				Size = environment.UDim2.fromOffset(width, 18), BorderSizePixel = 0, ZIndex = 3, Parent = row})
 			theme.bind(badge, "BackgroundColor3", "Accent")
 			utility.corner(badge, environment.UDim.new(1, 0))
-			tab.BadgeLabel = nova.label({Parent = badge, Text = text, Font = nova.Font.Bold(), Size = 10, Box = environment.UDim2.fromScale(1, 1),
+			tab.BadgeLabel = zec.label({Parent = badge, Text = text, Font = zec.Font.Bold(), Size = 10, Box = environment.UDim2.fromScale(1, 1),
 				AlignX = environment.Enum.TextXAlignment.Center, Color = "OnAccent", Z = 4})
 			tab.Badge, tab.BadgeWidth = badge, width
 			tab.BadgeRing = utility.stroke(badge, environment.Color3.new(1, 1, 1), 2, collapsed and 0 or 1)
@@ -3152,7 +3152,7 @@ function NovaWindow.createClass(environment, nova)
 	end
 
 	function class._tabRowInput(window, tab)
-		local hit, utility = tab.Hit, nova.U
+		local hit, utility = tab.Hit, zec.U
 		local function tileTransparency(hover)
 			if window.SidebarCollapsed then return 1 end
 			return hover and 0.05 or 0.4
@@ -3161,12 +3161,12 @@ function NovaWindow.createClass(environment, nova)
 			tab.Hover = true
 			if window.DraggingTab then return end
 			if window.Current ~= tab then
-				nova.Motion.tween(tab.Bg, "Quick", {BackgroundTransparency = 0.6})
-				nova.paint(tab.Label, "TextColor3", "Text", "Quick")
-				nova.Motion.tween(tab.Tile, "Quick", {[tab.TileAlphaProp] = tileTransparency(true)})
-				nova.paint(tab.IconImg, "ImageColor3", "Text", "Quick")
+				zec.Motion.tween(tab.Bg, "Quick", {BackgroundTransparency = 0.6})
+				zec.paint(tab.Label, "TextColor3", "Text", "Quick")
+				zec.Motion.tween(tab.Tile, "Quick", {[tab.TileAlphaProp] = tileTransparency(true)})
+				zec.paint(tab.IconImg, "ImageColor3", "Text", "Quick")
 			end
-			nova.Sound.play("hover", 0.4)
+			zec.Sound.play("hover", 0.4)
 			if window.SidebarCollapsed then window:ShowTip(tab.Name) end
 		end)
 		utility.leave(hit, function()
@@ -3174,10 +3174,10 @@ function NovaWindow.createClass(environment, nova)
 			window:HideTip()
 			if window.DraggingTab == tab then return end
 			if window.Current ~= tab then
-				nova.Motion.tween(tab.Bg, "Quick", {BackgroundTransparency = 1})
-				nova.paint(tab.Label, "TextColor3", "Muted", "Quick")
-				nova.Motion.tween(tab.Tile, "Quick", {[tab.TileAlphaProp] = tileTransparency(false)})
-				nova.paint(tab.IconImg, "ImageColor3", "Muted", "Quick")
+				zec.Motion.tween(tab.Bg, "Quick", {BackgroundTransparency = 1})
+				zec.paint(tab.Label, "TextColor3", "Muted", "Quick")
+				zec.Motion.tween(tab.Tile, "Quick", {[tab.TileAlphaProp] = tileTransparency(false)})
+				zec.paint(tab.IconImg, "ImageColor3", "Muted", "Quick")
 			end
 		end)
 		hit.InputBegan:Connect(function(event)
@@ -3189,7 +3189,7 @@ function NovaWindow.createClass(environment, nova)
 		end)
 		hit.MouseButton1Click:Connect(function()
 			if window.DraggingTab or environment.os.clock() - (window.LastDragEnd or 0) < 0.3 then return end
-			if window.Current ~= tab then nova.Sound.play("click", 0.8) end
+			if window.Current ~= tab then zec.Sound.play("click", 0.8) end
 			window:SelectTab(tab)
 		end)
 	end
@@ -3200,7 +3200,7 @@ function NovaWindow.createClass(environment, nova)
 		local style, card = window.CardStyle or "Glass", section.Card
 		if not card then return end
 		local white = environment.Color3.new(1, 1, 1)
-		local accent = nova.Theme.resolve("Accent")
+		local accent = zec.Theme.resolve("Accent")
 		local first, second, transparency, gloss, grain = white, environment.Color3.fromRGB(208, 210, 218), 0.03, 0.9, 0.94
 		if style == "Flat" then
 			card.BackgroundTransparency = 0
@@ -3222,7 +3222,7 @@ function NovaWindow.createClass(environment, nova)
 	end
 
 	function class.SetCardStyle(window, style)
-		nova.trace("SetCardStyle")
+		zec.trace("SetCardStyle")
 		if not table.find(class.CardStyles, style) then return end
 		window.CardStyle = style
 		window.State.set("cardStyle", style)
@@ -3237,24 +3237,24 @@ function NovaWindow.createClass(environment, nova)
 	end
 
 	function class._initCards(window)
-		local input = nova.Services.UserInputService
-		nova.U.connect(input.InputChanged, function(event)
-			if window.CardPress and nova.U.sameMove(event, window.CardPress.input) then window:_cardMove() end
+		local input = zec.Services.UserInputService
+		zec.U.connect(input.InputChanged, function(event)
+			if window.CardPress and zec.U.sameMove(event, window.CardPress.input) then window:_cardMove() end
 		end, window.Conns)
-		nova.U.connect(input.InputEnded, function(event)
-			if nova.U.sameEnd(event, window.CardPress and window.CardPress.input) then window:_cardEnd() end
+		zec.U.connect(input.InputEnded, function(event)
+			if zec.U.sameEnd(event, window.CardPress and window.CardPress.input) then window:_cardEnd() end
 		end, window.Conns)
 	end
 
 	function class._cardPress(window, section, input)
-		window.CardPress = {sec = section, at = nova.U.at(input), t = environment.os.clock(), input = input}
+		window.CardPress = {sec = section, at = zec.U.at(input), t = environment.os.clock(), input = input}
 		if section.Floating then section.Wrap.ZIndex = window:_nextZ() end
 	end
 
 	function class._cardMove(window)
 		local press = window.CardPress
 		if not press then return end
-		local section, position = press.sec, nova.U.at(press.input)
+		local section, position = press.sec, zec.U.at(press.input)
 		local scale = math.max(window.FloatScale.Scale, 0.1)
 		if not window.CardDrag then
 			local distance = (position - press.at).Magnitude
@@ -3266,12 +3266,12 @@ function NovaWindow.createClass(environment, nova)
 				end
 				if distance < 12 or environment.os.clock() - press.t < 0.08 then return end
 				window:FloatSection(section, (section.Card.AbsolutePosition - window.FloatLayer.AbsolutePosition) / scale)
-				nova.Sound.play("click", 0.8)
+				zec.Sound.play("click", 0.8)
 			end
 			local origin = (section.Wrap.AbsolutePosition - window.FloatLayer.AbsolutePosition) / scale
 			window.CardDrag = {sec = section, grab = (position - window.FloatLayer.AbsolutePosition) / scale - origin, fresh = not section.WasFloating}
 			window:HideTip()
-			nova.Motion.tween(section.Shadow, "Quick", {ImageTransparency = 0.25})
+			zec.Motion.tween(section.Shadow, "Quick", {ImageTransparency = 0.25})
 		end
 		local drag = window.CardDrag
 		local target = (position - window.FloatLayer.AbsolutePosition) / scale - drag.grab
@@ -3284,8 +3284,8 @@ function NovaWindow.createClass(environment, nova)
 			local near = window.IsOpen and section.Tab == window.Current and (slot - card).Magnitude < 110 * scale
 			if near ~= section.NearSlot then
 				section.NearSlot = near
-				nova.Motion.tween(section.SlotStroke, "Quick", {Transparency = near and 0.2 or 0.86})
-				if section.SlotGlow then nova.Motion.tween(section.SlotGlow, "Quick", {ImageTransparency = near and 0.7 or 1}) end
+				zec.Motion.tween(section.SlotStroke, "Quick", {Transparency = near and 0.2 or 0.86})
+				if section.SlotGlow then zec.Motion.tween(section.SlotGlow, "Quick", {ImageTransparency = near and 0.7 or 1}) end
 			end
 		end
 	end
@@ -3297,7 +3297,7 @@ function NovaWindow.createClass(environment, nova)
 		window.CardDrag = nil
 		window.LastCardDrag = environment.os.clock()
 		local section = drag.sec
-		nova.Motion.tween(section.Shadow, "Base", {ImageTransparency = 0.3})
+		zec.Motion.tween(section.Shadow, "Base", {ImageTransparency = 0.3})
 		if section.NearSlot then
 			section.NearSlot = false
 			window:DockSection(section)
@@ -3311,9 +3311,9 @@ function NovaWindow.createClass(environment, nova)
 	end
 
 	function class.FloatSection(window, section, position)
-		nova.trace("FloatSection")
+		zec.trace("FloatSection")
 		if section.Floating or window.Destroyed then return end
-		local wrap, utility, theme = section.Wrap, nova.U, nova.Theme
+		local wrap, utility, theme = section.Wrap, zec.U, zec.Theme
 		local scale = math.max(window.FloatScale.Scale, 0.1)
 		local size = wrap.AbsoluteSize / scale
 		local slot = utility.new("Frame", {Name = "Slot", Size = environment.UDim2.new(1, 0, 0, math.max(44, size.Y)),
@@ -3324,12 +3324,12 @@ function NovaWindow.createClass(environment, nova)
 		utility.corner(ghost, 14)
 		section.SlotStroke = utility.stroke(ghost, environment.Color3.new(1, 1, 1), 1, 0.86)
 		theme.bind(section.SlotStroke, "Color", "Accent")
-		section.SlotGlow = nova.Tex.image(slot, "glow", {Name = "Glow", AnchorPoint = environment.Vector2.new(0.5, 0.5),
+		section.SlotGlow = zec.Tex.image(slot, "glow", {Name = "Glow", AnchorPoint = environment.Vector2.new(0.5, 0.5),
 			Position = environment.UDim2.fromScale(0.5, 0.5), Size = environment.UDim2.new(1, 60, 1, 60), ImageTransparency = 1})
 		if section.SlotGlow then theme.bind(section.SlotGlow, "ImageColor3", "Accent") end
-		nova.icon({Parent = ghost, Icon = "picture-in-picture-2", Size = 20, Pos = environment.UDim2.fromScale(0.5, 0.42),
+		zec.icon({Parent = ghost, Icon = "picture-in-picture-2", Size = 20, Pos = environment.UDim2.fromScale(0.5, 0.42),
 			Anchor = environment.Vector2.new(0.5, 0.5), Color = "Faint"})
-		local caption = nova.label({Parent = ghost, Text = nova.tr("Floating · drag back to dock"), Font = nova.Font.Medium(), Size = 12,
+		local caption = zec.label({Parent = ghost, Text = zec.tr("Floating · drag back to dock"), Font = zec.Font.Medium(), Size = 12,
 			Pos = environment.UDim2.fromScale(0, 0.42), Box = environment.UDim2.new(1, 0, 0, 16), AlignX = environment.Enum.TextXAlignment.Center, Color = "Faint"})
 		caption.Position = environment.UDim2.new(0, 0, 0.42, 16)
 		section.Slot = slot
@@ -3344,20 +3344,20 @@ function NovaWindow.createClass(environment, nova)
 		if section.Rim then section.Rim.ImageTransparency = 0.3 end
 		local dock = utility.new("TextButton", {Name = "Dock", Text = "", AutoButtonColor = false, BackgroundTransparency = 1,
 			Size = environment.UDim2.fromOffset(24, 24), LayoutOrder = 9, ZIndex = 7, Parent = section.Accessory})
-		nova.tile(dock, {Name = "Face", Size = environment.UDim2.fromScale(1, 1), Color = "Elevated", Alpha = 0.3, Z = 7})
-		local icon = nova.icon({Parent = dock, Icon = "undo-2", Size = 13, Pos = environment.UDim2.fromScale(0.5, 0.5),
+		zec.tile(dock, {Name = "Face", Size = environment.UDim2.fromScale(1, 1), Color = "Elevated", Alpha = 0.3, Z = 7})
+		local icon = zec.icon({Parent = dock, Icon = "undo-2", Size = 13, Pos = environment.UDim2.fromScale(0.5, 0.5),
 			Anchor = environment.Vector2.new(0.5, 0.5), Color = "Muted", Z = 8})
 		dock.MouseEnter:Connect(function()
-			nova.paint(icon, "ImageColor3", "Text", "Quick")
+			zec.paint(icon, "ImageColor3", "Text", "Quick")
 			window:ShowTip("Return to window")
 		end)
 		utility.leave(dock, function()
-			nova.paint(icon, "ImageColor3", "Muted", "Quick")
+			zec.paint(icon, "ImageColor3", "Muted", "Quick")
 			window:HideTip()
 		end)
 		dock.MouseButton1Click:Connect(function()
 			window:HideTip()
-			nova.Sound.play("click")
+			zec.Sound.play("click")
 			window:DockSection(section)
 		end)
 		section.DockButton = dock
@@ -3371,7 +3371,7 @@ function NovaWindow.createClass(environment, nova)
 	end
 
 	function class.FloatTab(window, tab, position)
-		nova.trace("FloatTab")
+		zec.trace("FloatTab")
 		if type(tab) == "string" then tab = window.Tabs[tab] end
 		if not tab or window.Destroyed then return end
 		local scale = math.max(window.FloatScale.Scale, 0.1)
@@ -3381,9 +3381,9 @@ function NovaWindow.createClass(environment, nova)
 		if parked then
 			tab.Frame.Visible = false
 			tab.Frame.Parent = window.Body
-			if tab.RefreshGen ~= nova.Refresh.gen then
-				nova.Refresh.sync(tab.Frame)
-				tab.RefreshGen = nova.Refresh.gen
+			if tab.RefreshGen ~= zec.Refresh.gen then
+				zec.Refresh.sync(tab.Frame)
+				tab.RefreshGen = zec.Refresh.gen
 			end
 		end
 		local x, y = origin.X, origin.Y
@@ -3403,7 +3403,7 @@ function NovaWindow.createClass(environment, nova)
 	end
 
 	function class.DockTab(window, tab)
-		nova.trace("DockTab")
+		zec.trace("DockTab")
 		if type(tab) == "string" then tab = window.Tabs[tab] end
 		if not tab then return end
 		for _, section in ipairs(tab.Sections) do
@@ -3423,27 +3423,27 @@ function NovaWindow.createClass(environment, nova)
 		end
 		local empty = total > 0 and floating == total
 		if empty and not tab.EmptyState then
-			local utility, theme = nova.U, nova.Theme
+			local utility, theme = zec.U, zec.Theme
 			local frame = utility.new("Frame", {Name = "Popped", AnchorPoint = environment.Vector2.new(0.5, 0.5), Position = environment.UDim2.fromScale(0.5, 0.45),
 				Size = environment.UDim2.fromOffset(240, 150), BackgroundTransparency = 1, ZIndex = 3, Parent = tab.PageHost})
-			local glow = nova.Tex.image(frame, "glow", {AnchorPoint = environment.Vector2.new(0.5, 0.5), Position = environment.UDim2.fromScale(0.5, 0.35),
+			local glow = zec.Tex.image(frame, "glow", {AnchorPoint = environment.Vector2.new(0.5, 0.5), Position = environment.UDim2.fromScale(0.5, 0.35),
 				Size = environment.UDim2.fromOffset(200, 200), ImageTransparency = 0.86, ZIndex = 2})
 			if glow then theme.bind(glow, "ImageColor3", "Accent") end
-			nova.icon({Parent = frame, Icon = "picture-in-picture-2", Size = 30, Pos = environment.UDim2.new(0.5, 0, 0, 28),
+			zec.icon({Parent = frame, Icon = "picture-in-picture-2", Size = 30, Pos = environment.UDim2.new(0.5, 0, 0, 28),
 				Anchor = environment.Vector2.new(0.5, 0.5), Color = "Faint", Z = 4})
-			nova.label({Parent = frame, Text = nova.tr("Panels are floating"), Font = nova.Font.Semi(), Size = 14, Pos = environment.UDim2.fromOffset(0, 56),
+			zec.label({Parent = frame, Text = zec.tr("Panels are floating"), Font = zec.Font.Semi(), Size = 14, Pos = environment.UDim2.fromOffset(0, 56),
 				Box = environment.UDim2.new(1, 0, 0, 20), AlignX = environment.Enum.TextXAlignment.Center, Color = "Muted", Z = 4, Name = "Caption"})
 			local dock = utility.new("TextButton", {Name = "DockAll", Text = "", AutoButtonColor = false, BackgroundTransparency = 1,
 				AnchorPoint = environment.Vector2.new(0.5, 0), Position = environment.UDim2.new(0.5, 0, 0, 92), Size = environment.UDim2.fromOffset(150, 34), ZIndex = 4, Parent = frame})
-			nova.tile(dock, {Name = "Face", Size = environment.UDim2.fromScale(1, 1), Color = "Accent", SliceScale = 0.6, Z = 4})
-			local rim = nova.Tex.image(dock, "rim9", {Size = environment.UDim2.fromScale(1, 1), SliceScale = 0.64, ImageTransparency = 0.6, ZIndex = 6})
+			zec.tile(dock, {Name = "Face", Size = environment.UDim2.fromScale(1, 1), Color = "Accent", SliceScale = 0.6, Z = 4})
+			local rim = zec.Tex.image(dock, "rim9", {Size = environment.UDim2.fromScale(1, 1), SliceScale = 0.64, ImageTransparency = 0.6, ZIndex = 6})
 			if rim then theme.bind(rim, "ImageColor3", "Glass") end
-			nova.label({Parent = dock, Text = nova.tr("Dock all"), Font = nova.Font.Semi(), Size = 13, Box = environment.UDim2.fromScale(1, 1),
+			zec.label({Parent = dock, Text = zec.tr("Dock all"), Font = zec.Font.Semi(), Size = 13, Box = environment.UDim2.fromScale(1, 1),
 				AlignX = environment.Enum.TextXAlignment.Center, Color = "OnAccent", Z = 7, Name = "Caption"})
 			local scale = utility.new("UIScale", {Parent = dock})
-			dock.MouseEnter:Connect(function() nova.Motion.tween(scale, "Quick", {Scale = 1.05}) end)
-			utility.leave(dock, function() nova.Motion.tween(scale, "Quick", {Scale = 1}) end)
-			dock.MouseButton1Click:Connect(function() nova.Sound.play("click"); window:DockTab(tab) end)
+			dock.MouseEnter:Connect(function() zec.Motion.tween(scale, "Quick", {Scale = 1.05}) end)
+			utility.leave(dock, function() zec.Motion.tween(scale, "Quick", {Scale = 1}) end)
+			dock.MouseButton1Click:Connect(function() zec.Sound.play("click"); window:DockTab(tab) end)
 			tab.EmptyState = frame
 		end
 		if tab.EmptyState then tab.EmptyState.Visible = empty end
@@ -3453,7 +3453,7 @@ function NovaWindow.createClass(environment, nova)
 	end
 
 	function class.DockSection(window, section)
-		nova.trace("DockSection")
+		zec.trace("DockSection")
 		if not section.Floating then return end
 		section.Floating = false
 		local index = table.find(window.Floats, section)
@@ -3469,7 +3469,7 @@ function NovaWindow.createClass(environment, nova)
 		wrap.Size = environment.UDim2.new(1, 0, 0, wrap.AbsoluteSize.Y / math.max(window.Scale.Scale, 0.1))
 		wrap.ZIndex = 1
 		if section.DockButton then section.DockButton:Destroy(); section.DockButton = nil end
-		if section.Shadow then nova.Motion.tween(section.Shadow, "Base", {ImageTransparency = 0.62}) end
+		if section.Shadow then zec.Motion.tween(section.Shadow, "Base", {ImageTransparency = 0.62}) end
 		if section.Rim then section.Rim.ImageTransparency = 0.5 end
 		environment.task.defer(function() if section._sync then section._sync() end end)
 		section:_refreshVisibility()
@@ -3483,14 +3483,14 @@ function NovaWindow.createClass(environment, nova)
 	end
 
 	function class._reorderPosition(window)
-		return (nova.U.at(window.PressInput).Y - window.TabCanvas.AbsolutePosition.Y) / math.max(window.Scale.Scale, 0.1)
+		return (zec.U.at(window.PressInput).Y - window.TabCanvas.AbsolutePosition.Y) / math.max(window.Scale.Scale, 0.1)
 	end
 
 	function class._reorderMove(window)
 		local tab = window.PressTab
 		if not tab and not window.DraggingTab then return end
 		if not window.DraggingTab then
-			local position = nova.U.at(window.PressInput)
+			local position = zec.U.at(window.PressInput)
 			if window.IsTouch and environment.os.clock() - (window.PressTime or 0) < 0.35 then
 				if (position - window.PressAt).Magnitude >= 9 then window.PressTab = nil end
 				return
@@ -3500,11 +3500,11 @@ function NovaWindow.createClass(environment, nova)
 			window.DragOffset = window:_reorderPosition() - (tab.TargetY or 0)
 			tab.Row.ZIndex = 10
 			window:HideTip()
-			nova.Motion.tween(tab.Bg, "Quick", {BackgroundTransparency = 0.25})
-			nova.paint(tab.BgStroke, "Color", "Accent", "Quick")
-			nova.Motion.tween(tab.BgStroke, "Quick", {Transparency = 0.35})
-			if tab.Glow then nova.Motion.tween(tab.Glow, "Quick", {ImageTransparency = 0.5}) end
-			nova.Sound.play("tick")
+			zec.Motion.tween(tab.Bg, "Quick", {BackgroundTransparency = 0.25})
+			zec.paint(tab.BgStroke, "Color", "Accent", "Quick")
+			zec.Motion.tween(tab.BgStroke, "Quick", {Transparency = 0.35})
+			if tab.Glow then zec.Motion.tween(tab.Glow, "Quick", {ImageTransparency = 0.5}) end
+			zec.Sound.play("tick")
 		end
 
 		tab = window.DraggingTab
@@ -3529,33 +3529,33 @@ function NovaWindow.createClass(environment, nova)
 			table.remove(group.Tabs, current)
 			table.insert(group.Tabs, target, tab)
 			window:_layoutTabs(true)
-			nova.Sound.play("tick", 0.6)
+			zec.Sound.play("tick", 0.6)
 		end
 	end
 
 	function class._tabPopFeedback(window, tab)
-		local position = nova.U.at(window.PressInput)
+		local position = zec.U.at(window.PressInput)
 		local edge = window.Sidebar.AbsolutePosition.X + window.Sidebar.AbsoluteSize.X
 		local intent = position.X > edge + 46 * math.max(window.Scale.Scale, 0.1) and #tab.Sections > 0
 		if not window.TabGhost then
-			local utility, theme = nova.U, nova.Theme
+			local utility, theme = zec.U, zec.Theme
 			local frame = utility.new("CanvasGroup", {Name = "TabGhost", AnchorPoint = environment.Vector2.new(0.5, 0.5), Size = environment.UDim2.fromOffset(160, 44),
 				BorderSizePixel = 0, GroupTransparency = 1, Visible = false, ZIndex = 400, Parent = window.FloatLayer})
 			theme.bind(frame, "BackgroundColor3", "Elevated")
 			utility.corner(frame, 14)
-			local rim = nova.Tex.image(frame, "rim9", {Size = environment.UDim2.fromScale(1, 1), SliceScale = 1, ImageTransparency = 0.3, ZIndex = 402})
+			local rim = zec.Tex.image(frame, "rim9", {Size = environment.UDim2.fromScale(1, 1), SliceScale = 1, ImageTransparency = 0.3, ZIndex = 402})
 			if rim then
 				theme.bind(rim, "ImageColor3", "Accent")
 			else
 				theme.bind(utility.stroke(frame, environment.Color3.new(1, 1, 1), 1, 0.4), "Color", "Accent")
 			end
-			local shadow = nova.Tex.image(window.FloatLayer, "shadow9", {Name = "TabGhostShadow", AnchorPoint = environment.Vector2.new(0.5, 0.5),
+			local shadow = zec.Tex.image(window.FloatLayer, "shadow9", {Name = "TabGhostShadow", AnchorPoint = environment.Vector2.new(0.5, 0.5),
 				Size = environment.UDim2.fromOffset(220, 100), SliceScale = 1, ImageTransparency = 1, Visible = false, ZIndex = 399})
-			nova.tile(frame, {Name = "Tile", Size = environment.UDim2.fromOffset(28, 28), Pos = environment.UDim2.fromOffset(8, 8), Color = "Accent", Z = 401})
+			zec.tile(frame, {Name = "Tile", Size = environment.UDim2.fromOffset(28, 28), Pos = environment.UDim2.fromOffset(8, 8), Color = "Accent", Z = 401})
 			window.TabGhost = {Frame = frame, Shadow = shadow,
-				Icon = nova.icon({Parent = frame, Icon = "layout-panel-top", Size = 15, Pos = environment.UDim2.fromOffset(22, 22),
+				Icon = zec.icon({Parent = frame, Icon = "layout-panel-top", Size = 15, Pos = environment.UDim2.fromOffset(22, 22),
 					Anchor = environment.Vector2.new(0.5, 0.5), Color = "OnAccent", Z = 403}),
-				Label = nova.label({Parent = frame, Text = "", Font = nova.Font.Semi(), Size = 13, Pos = environment.UDim2.fromOffset(44, 0),
+				Label = zec.label({Parent = frame, Text = "", Font = zec.Font.Semi(), Size = 13, Pos = environment.UDim2.fromOffset(44, 0),
 					Box = environment.UDim2.new(1, -52, 1, 0), Truncate = true, Z = 403})}
 		end
 
@@ -3573,11 +3573,11 @@ function NovaWindow.createClass(environment, nova)
 		if intent then
 			ghost.Frame.Visible = true
 			if ghost.Shadow then ghost.Shadow.Visible = true end
-			nova.Sound.play("click", 0.7)
+			zec.Sound.play("click", 0.7)
 		end
-		nova.Motion.tween(ghost.Frame, "Base", {GroupTransparency = intent and 0 or 1})
-		if ghost.Shadow then nova.Motion.tween(ghost.Shadow, "Base", {ImageTransparency = intent and 0.45 or 1}) end
-		nova.Motion.tween(tab.Row, "Quick", {GroupTransparency = intent and 0.45 or 0})
+		zec.Motion.tween(ghost.Frame, "Base", {GroupTransparency = intent and 0 or 1})
+		if ghost.Shadow then zec.Motion.tween(ghost.Shadow, "Base", {ImageTransparency = intent and 0.45 or 1}) end
+		zec.Motion.tween(tab.Row, "Quick", {GroupTransparency = intent and 0.45 or 0})
 		if not intent then
 			environment.task.delay(0.2, function()
 				if not window.TabPopIntent then
@@ -3598,15 +3598,15 @@ function NovaWindow.createClass(environment, nova)
 			window.TabPopIntent = false
 			local ghost = window.TabGhost
 			if ghost then
-				nova.Motion.tween(ghost.Frame, "Quick", {GroupTransparency = 1})
-				if ghost.Shadow then nova.Motion.tween(ghost.Shadow, "Quick", {ImageTransparency = 1}) end
+				zec.Motion.tween(ghost.Frame, "Quick", {GroupTransparency = 1})
+				if ghost.Shadow then zec.Motion.tween(ghost.Shadow, "Quick", {ImageTransparency = 1}) end
 				environment.task.delay(0.2, function()
 					ghost.Frame.Visible = false
 					if ghost.Shadow then ghost.Shadow.Visible = false end
 				end)
 			end
-			nova.Motion.tween(tab.Row, "Quick", {GroupTransparency = 0})
-			local position = (nova.U.at(window.PressInput) - window.FloatLayer.AbsolutePosition) / math.max(window.FloatScale.Scale, 0.1)
+			zec.Motion.tween(tab.Row, "Quick", {GroupTransparency = 0})
+			local position = (zec.U.at(window.PressInput) - window.FloatLayer.AbsolutePosition) / math.max(window.FloatScale.Scale, 0.1)
 			window:FloatTab(tab, position - environment.Vector2.new(80, 20))
 		end
 		tab.Row.ZIndex = 1
@@ -3624,7 +3624,7 @@ function NovaWindow.createClass(environment, nova)
 	end
 
 	function class._buildBackdrop(window)
-		local utility, textures, theme = nova.U, nova.Tex, nova.Theme
+		local utility, textures, theme = zec.U, zec.Tex, zec.Theme
 		local backdrop = utility.new("Frame", {
 			Name = "Backdrop", Size = environment.UDim2.fromScale(1, 1),
 			BackgroundTransparency = 1, ZIndex = 0, Parent = window.Win,
@@ -3731,7 +3731,7 @@ function NovaWindow.createClass(environment, nova)
 			environment.task.wait(0.08)
 			local isHalloween = window.BgStyle == "Halloween"
 
-			if not window.IsOpen or not nova.Motion.enabled or (window.BgStyle ~= "Aurora" and not isHalloween) then
+			if not window.IsOpen or not zec.Motion.enabled or (window.BgStyle ~= "Aurora" and not isHalloween) then
 				continue
 			end
 
@@ -3781,7 +3781,7 @@ function NovaWindow.createClass(environment, nova)
 			bat.Rotation = isRightward and -8 or 8
 			bat.ImageTransparency = 0.3
 			bat.Visible = true
-			nova.Motion.tween(bat, environment.TweenInfo.new(7.5, environment.Enum.EasingStyle.Linear), {
+			zec.Motion.tween(bat, environment.TweenInfo.new(7.5, environment.Enum.EasingStyle.Linear), {
 				Position = environment.UDim2.fromOffset(isRightward and width + 80 + offset or -80 - offset,
 					top + vertical - 50 - environment.math.random() * 30),
 			})
@@ -3793,7 +3793,7 @@ function NovaWindow.createClass(environment, nova)
 			end)
 		end
 
-		window.HwFlap = nova.Services.RunService.RenderStepped:Connect(function()
+		window.HwFlap = zec.Services.RunService.RenderStepped:Connect(function()
 			local elapsed = environment.os.clock() - started
 
 			if elapsed > 7.8 or window.Destroyed or window.BgStyle ~= "Halloween" then
@@ -3817,8 +3817,8 @@ function NovaWindow.createClass(environment, nova)
 	end
 
 	function class._buildDecor(window)
-		local art, decor, utility = class.HalloweenArt, {bats = {}}, nova.U
-		local glow = nova.Tex.get("glow") or ""
+		local art, decor, utility = class.HalloweenArt, {bats = {}}, zec.U
+		local glow = zec.Tex.get("glow") or ""
 		local function image(properties, parent)
 			properties.BackgroundTransparency = 1
 			properties.BorderSizePixel = 0
@@ -3848,10 +3848,10 @@ function NovaWindow.createClass(environment, nova)
 			if started then return end
 			started = true
 			local info = environment.TweenInfo.new(3.4, environment.Enum.EasingStyle.Sine, environment.Enum.EasingDirection.InOut, -1, true)
-			nova.Motion.tween(decor.moonGlow, info, {ImageTransparency = 0.88, Size = environment.UDim2.fromOffset(104, 104)})
+			zec.Motion.tween(decor.moonGlow, info, {ImageTransparency = 0.88, Size = environment.UDim2.fromOffset(104, 104)})
 		end
 		local start, pumpkin = environment.os.clock(), 0.66
-		window.HwDecorConn = nova.Services.RunService.RenderStepped:Connect(function(delta)
+		window.HwDecorConn = zec.Services.RunService.RenderStepped:Connect(function(delta)
 			if window.Destroyed then
 				if window.HwDecorConn then window.HwDecorConn:Disconnect(); window.HwDecorConn = nil end
 				return
@@ -3859,7 +3859,7 @@ function NovaWindow.createClass(environment, nova)
 			if not window.IsOpen or not decor.back.Visible then return end
 			local sideVisible = not window.SidebarCollapsed
 			if decor.side.Visible ~= sideVisible then decor.side.Visible = sideVisible end
-			if not nova.Motion.enabled then return end
+			if not zec.Motion.enabled then return end
 			local elapsed, factor = environment.os.clock() - start, math.clamp(delta * 12, 0, 1)
 			local noise = math.noise(elapsed * 2.7, 0.31) + math.noise(elapsed * 7.3, 1.7) * 0.4
 			pumpkin += (0.62 - noise * 0.2 - pumpkin) * factor
@@ -3911,7 +3911,7 @@ function NovaWindow.createClass(environment, nova)
 		if layers.auraB then
 			local value = isAurora and (isHalloween and 0.92 or 0.9)
 			layers.auraB.ImageTransparency = transparency(value or 0.94)
-			layers.auraB.ImageColor3 = isHalloween and class.HalloweenEmber or nova.Theme.tokens.Accent
+			layers.auraB.ImageColor3 = isHalloween and class.HalloweenEmber or zec.Theme.tokens.Accent
 		end
 
 		if window.HwDrift then
@@ -3958,11 +3958,11 @@ function NovaWindow.createClass(environment, nova)
 
 		pattern.Size = environment.UDim2.fromScale(1, 1)
 		pattern.Position = environment.UDim2.fromOffset(0, 0)
-		pattern.ImageColor3 = nova.Theme.tokens.Glass or pattern.ImageColor3
-		local asset = nova.Tex.get(settings.tex)
+		pattern.ImageColor3 = zec.Theme.tokens.Glass or pattern.ImageColor3
+		local asset = zec.Tex.get(settings.tex)
 
 		if asset then
-			local specification = nova.Tex.specs[settings.tex]
+			local specification = zec.Tex.specs[settings.tex]
 			pattern.Image = asset
 			pattern.ScaleType = environment.Enum.ScaleType.Tile
 			pattern.TileSize = environment.UDim2.fromOffset(specification.w, specification.h)
@@ -3971,7 +3971,7 @@ function NovaWindow.createClass(environment, nova)
 	end
 
 	function class.SetBackground(window, style)
-		nova.trace("SetBackground")
+		zec.trace("SetBackground")
 
 		for _, candidate in environment.ipairs(class.BackgroundStyles) do
 			if candidate == style then
@@ -3984,14 +3984,14 @@ function NovaWindow.createClass(environment, nova)
 	end
 
 	function class.SetBackgroundIntensity(window, value)
-		nova.trace("SetBackgroundIntensity")
+		zec.trace("SetBackgroundIntensity")
 		window.BgIntensity = environment.math.clamp(environment.tonumber(value) or 1, 0, 1.5)
 		window.State.set("bgIntensity", window.BgIntensity)
 		window:_applyBackground()
 	end
 
 	function class.SetOpacity(window, value)
-		nova.trace("SetOpacity")
+		zec.trace("SetOpacity")
 		window.Opacity = environment.math.clamp(environment.tonumber(value) or 1, 0.5, 1)
 		window.State.set("opacity", window.Opacity)
 		window.Win.BackgroundTransparency = 1 - window.Opacity
@@ -4002,41 +4002,41 @@ function NovaWindow.createClass(environment, nova)
 	end
 
 	function class.SetCornerRadius(window, value)
-		nova.trace("SetCornerRadius")
+		zec.trace("SetCornerRadius")
 		local radius = environment.math.clamp(environment.tonumber(value) or 1, 0, 2)
 		window.State.set("radius", radius)
-		nova.U.setRadius(radius)
-		nova.Tex.setRadius()
+		zec.U.setRadius(radius)
+		zec.Tex.setRadius()
 	end
 
 	function class.SetFont(window, value)
-		nova.trace("SetFont")
+		zec.trace("SetFont")
 
-		if nova.Font.setFamily(value) then
-			window.State.set("font", nova.Font.name)
+		if zec.Font.setFamily(value) then
+			window.State.set("font", zec.Font.name)
 		end
 	end
 
 	function class.SetTextScale(window, value)
-		nova.trace("SetTextScale")
+		zec.trace("SetTextScale")
 		local scale = environment.math.clamp(environment.tonumber(value) or 1, 0.8, 1.3)
 		window.State.set("textScale", scale)
-		nova.Font.setScale(scale)
+		zec.Font.setScale(scale)
 	end
 
 	function class.SetSounds(window, value)
-		nova.Sound.enabled = value and true or false
-		window.State.set("sounds", nova.Sound.enabled)
+		zec.Sound.enabled = value and true or false
+		window.State.set("sounds", zec.Sound.enabled)
 	end
 
 	function class.SetVolume(window, value)
-		nova.Sound.volume = environment.math.clamp(environment.tonumber(value) or 0.5, 0, 1)
-		window.State.set("volume", nova.Sound.volume)
+		zec.Sound.volume = environment.math.clamp(environment.tonumber(value) or 0.5, 0, 1)
+		window.State.set("volume", zec.Sound.volume)
 	end
 
 	function class.SetMotion(window, value)
-		nova.Motion.enabled = value and true or false
-		window.State.set("motion", nova.Motion.enabled)
+		zec.Motion.enabled = value and true or false
+		window.State.set("motion", zec.Motion.enabled)
 	end
 
 	function class.SetTooltips(window, value)
@@ -4058,19 +4058,19 @@ function NovaWindow.createClass(environment, nova)
 	end
 
 	function class.SetAccent(window, color)
-		nova.trace("SetAccent")
+		zec.trace("SetAccent")
 
 		if environment.typeof(color) ~= "Color3" then
 			return
 		end
 
-		nova.Theme.set("Accent", color)
+		zec.Theme.set("Accent", color)
 		window.State.set("accent", color:ToHex())
 	end
 
 	function class.SetBase(window, base)
-		nova.trace("SetBase")
-		if nova.Theme.setBase(base) then
+		zec.trace("SetBase")
+		if zec.Theme.setBase(base) then
 			window.State.set("base", base)
 			window.State.set("panel", nil)
 			window.PanelColor = nil
@@ -4078,12 +4078,12 @@ function NovaWindow.createClass(environment, nova)
 	end
 
 	function class.IsHalloween(window)
-		return nova.Theme.base == "Halloween" and window.BgStyle == "Halloween"
+		return zec.Theme.base == "Halloween" and window.BgStyle == "Halloween"
 	end
 
 	function class.SetHalloween(window, enabled)
-		nova.trace("SetHalloween")
-		local state, theme = window.State, nova.Theme
+		zec.trace("SetHalloween")
+		local state, theme = window.State, zec.Theme
 		if enabled then
 			if not window:IsHalloween() then
 				state.set("preHw", {base = theme.base ~= "Halloween" and theme.base or nil,
@@ -4107,18 +4107,18 @@ function NovaWindow.createClass(environment, nova)
 	end
 
 	function class.SetPanelColor(window, color)
-		nova.trace("SetPanelColor")
+		zec.trace("SetPanelColor")
 		if environment.typeof(color) ~= "Color3" then return end
 		window.PanelColor = color
 		window.State.set("panel", color:ToHex())
-		nova.Theme.base = "Custom"
+		zec.Theme.base = "Custom"
 		if window._panelQueued then return end
 		window._panelQueued = true
 		environment.task.delay(0.06, function()
 			window._panelQueued = false
 			if window.PanelColor and not window.Destroyed then
-				nova.Theme.setMany(nova.Theme.panelFrom(window.PanelColor))
-				nova.Theme.base = "Custom"
+				zec.Theme.setMany(zec.Theme.panelFrom(window.PanelColor))
+				zec.Theme.base = "Custom"
 			end
 		end)
 	end
@@ -4145,7 +4145,7 @@ function NovaWindow.createClass(environment, nova)
 			if defaults.cardStyle then window:SetCardStyle(defaults.cardStyle) end
 			if defaults.density then window:SetDensity(defaults.density) end
 			window:SetSidebarWidth(tonumber(defaults.sidebarWidth) or window.DefaultSidebarWidth)
-			window:SetOpacity(tonumber(defaults.opacity) or 1)
+			window:SetOpacity(tonumber(defaults.opacity) or 0.93)
 			if defaults.groupLabels ~= nil and window.SetGroupLabels then window:SetGroupLabels(defaults.groupLabels) end
 			if window.SetTooltips then window:SetTooltips(defaults.tooltips ~= false) end
 			if defaults.launcher ~= nil and window.SetLauncher then window:SetLauncher(defaults.launcher) end
@@ -4153,8 +4153,8 @@ function NovaWindow.createClass(environment, nova)
 			if window.OnReset then environment.pcall(window.OnReset) end
 			return
 		end
-		nova.Theme.setBase("Wind Light")
-		nova.Theme.set("Accent", nova.Theme.Presets.Ocean)
+		zec.Theme.setBase("Wind Light")
+		zec.Theme.set("Accent", zec.Theme.Presets.Ocean)
 		window:SetCornerRadius(1)
 		window:SetFont("Builder Sans")
 		window:SetTextScale(1)
@@ -4166,14 +4166,14 @@ function NovaWindow.createClass(environment, nova)
 		window:SetCardStyle("Glass")
 		window:SetDensity("Comfortable")
 		window:SetSidebarWidth(window.DefaultSidebarWidth)
-		window:SetOpacity(1)
+		window:SetOpacity(0.93)
 		for _, key in ipairs({"accent", "radius", "font", "textScale", "scale", "blur", "bgStyle", "bgIntensity", "opacity"}) do window.State.data[key] = nil end
 		window.State.save()
 		if window.OnReset then environment.pcall(window.OnReset) end
 	end
 
 	function class._buildClose(window, header)
-		local utility, textures, theme = nova.U, nova.Tex, nova.Theme
+		local utility, textures, theme = zec.U, zec.Tex, zec.Theme
 		local button = utility.new("TextButton", {
 			Name = "Close", Text = "", AutoButtonColor = false, BackgroundTransparency = 1,
 			AnchorPoint = environment.Vector2.new(1, 0.5), Position = environment.UDim2.new(1, -20, 0, 31),
@@ -4189,7 +4189,7 @@ function NovaWindow.createClass(environment, nova)
 			theme.bind(glow, "ImageColor3", "Danger")
 		end
 
-		local face, isImage = nova.tile(button, {
+		local face, isImage = zec.tile(button, {
 			Name = "Face", Size = environment.UDim2.fromScale(1, 1), Color = "Elevated", Alpha = 0.05, SliceScale = 0.6, Z = 5,
 		})
 		local rim = textures.image(button, "rim9", {
@@ -4200,12 +4200,12 @@ function NovaWindow.createClass(environment, nova)
 			theme.bind(rim, "ImageColor3", "Glass")
 		end
 
-		local icon = nova.icon({
+		local icon = zec.icon({
 			Parent = button, Icon = "x", Size = 16, Pos = environment.UDim2.fromScale(0.5, 0.5),
 			Anchor = environment.Vector2.new(0.5, 0.5), Color = "Muted", Z = 8,
 		})
 		local colorProperty = isImage and "ImageColor3" or "BackgroundColor3"
-		local tween = nova.Motion.tween
+		local tween = zec.Motion.tween
 
 		button.MouseEnter:Connect(function()
 			tween(face, "Quick", {[colorProperty] = theme.resolve("Danger")})
@@ -4216,7 +4216,7 @@ function NovaWindow.createClass(environment, nova)
 			end
 
 			tween(scale, "Quick", {Scale = 1.06})
-			nova.Sound.play("hover", 0.6)
+			zec.Sound.play("hover", 0.6)
 			window:ShowTip("Close")
 		end)
 
@@ -4239,7 +4239,7 @@ function NovaWindow.createClass(environment, nova)
 			tween(scale, "PopSmall", {Scale = 1.06})
 		end)
 		button.MouseButton1Click:Connect(function()
-			nova.Sound.play("click")
+			zec.Sound.play("click")
 			window:HideTip()
 			window:Close()
 		end)
@@ -4262,7 +4262,7 @@ function NovaWindow.createClass(environment, nova)
 			hitPad.MouseButton1Down:Connect(function() tween(scale, "Quick", {Scale = 0.9}) end)
 			hitPad.MouseButton1Up:Connect(function() tween(scale, "PopSmall", {Scale = 1}) end)
 			hitPad.MouseButton1Click:Connect(function()
-				nova.Sound.play("click")
+				zec.Sound.play("click")
 				window:HideTip()
 				window:Close()
 			end)
@@ -4290,7 +4290,7 @@ function NovaWindow.createClass(environment, nova)
 		local buttonSize = window.IsTouch and 42 or 34
 		local spacing = buttonSize + 8
 		local margin = window.IsTouch and 16 or 20
-		local utility, textures, theme = nova.U, nova.Tex, nova.Theme
+		local utility, textures, theme = zec.U, zec.Tex, zec.Theme
 		local hoverColor = options.HoverColor or theme.resolve("Accent")
 		local button = utility.new("TextButton", {
 			Name = options.Name or "HeaderButton", Text = "", AutoButtonColor = false, BackgroundTransparency = 1,
@@ -4308,7 +4308,7 @@ function NovaWindow.createClass(environment, nova)
 			glow.ImageColor3 = hoverColor
 		end
 
-		local face, isImage = nova.tile(button, {
+		local face, isImage = zec.tile(button, {
 			Name = "Face", Size = environment.UDim2.fromScale(1, 1), Color = "Elevated", Alpha = 0.05, SliceScale = 0.6, Z = 5,
 		})
 		local rim = textures.image(button, "rim9", {
@@ -4339,7 +4339,7 @@ function NovaWindow.createClass(environment, nova)
 		end
 
 		if not options.Image then
-			icon = nova.icon({
+			icon = zec.icon({
 				Parent = button, Icon = options.Icon or "circle", Size = window.IsTouch and 19 or 16,
 				Pos = environment.UDim2.fromScale(0.5, 0.5), Anchor = environment.Vector2.new(0.5, 0.5),
 				Color = "Muted", Z = 8,
@@ -4348,7 +4348,7 @@ function NovaWindow.createClass(environment, nova)
 
 		local colorProperty = isImage and "ImageColor3" or "BackgroundColor3"
 		local isHovered = false
-		local tween = nova.Motion.tween
+		local tween = zec.Motion.tween
 
 		button.MouseEnter:Connect(function()
 			isHovered = true
@@ -4360,7 +4360,7 @@ function NovaWindow.createClass(environment, nova)
 			end
 
 			tween(scale, "Quick", {Scale = 1.06})
-			nova.Sound.play("hover", 0.6)
+			zec.Sound.play("hover", 0.6)
 
 			if options.Tip then
 				window:ShowTip(options.Tip)
@@ -4383,7 +4383,7 @@ function NovaWindow.createClass(environment, nova)
 		button.MouseButton1Down:Connect(function() tween(scale, "Quick", {Scale = 0.9}) end)
 		button.MouseButton1Up:Connect(function() tween(scale, "PopSmall", {Scale = 1.06}) end)
 		button.MouseButton1Click:Connect(function()
-			nova.Sound.play("click")
+			zec.Sound.play("click")
 			window:HideTip()
 
 			if options.Callback then
@@ -4426,7 +4426,7 @@ function NovaWindow.createClass(environment, nova)
 			return
 		end
 
-		local margin = math.floor(14 * (nova.U.radiusMult or 1) * math.max(window.Scale.Scale, 0.1) * 0.3 + 0.5) + 2
+		local margin = math.floor(14 * (zec.U.radiusMult or 1) * math.max(window.Scale.Scale, 0.1) * 0.3 + 0.5) + 2
 		local inset = environment.Vector2.zero
 		if window.Gui and not window.Gui.IgnoreGuiInset then
 			environment.pcall(function()
@@ -4452,7 +4452,7 @@ function NovaWindow.createClass(environment, nova)
 	end
 
 	function class._blur(window, enabled)
-		local runService = nova.Services.RunService
+		local runService = zec.Services.RunService
 		window.AcrylicToken = (window.AcrylicToken or 0) + 1
 		local token = window.AcrylicToken
 
@@ -4463,15 +4463,15 @@ function NovaWindow.createClass(environment, nova)
 			end
 
 			if not (window.AcrylicDof and window.AcrylicDof.Parent) then
-				window.AcrylicDof = nova.U.new("DepthOfFieldEffect", {
-					Name = "NovaDepth", FarIntensity = 0, FocusDistance = 51.6, InFocusRadius = 50, NearIntensity = 0,
-					Parent = nova.Services.Lighting,
+				window.AcrylicDof = zec.U.new("DepthOfFieldEffect", {
+					Name = "ZecDepth", FarIntensity = 0, FocusDistance = 51.6, InFocusRadius = 50, NearIntensity = 0,
+					Parent = zec.Services.Lighting,
 				})
 			end
 
 			if not (window.AcrylicPart and window.AcrylicPart.Parent) then
 				local part = environment.Instance.new("Part")
-				part.Name = "NovaGlass"
+				part.Name = "ZecGlass"
 				part.Material = environment.Enum.Material.Glass
 				part.Transparency = 0.98
 				part.Color = environment.Color3.new(0, 0, 0)
@@ -4492,7 +4492,7 @@ function NovaWindow.createClass(environment, nova)
 			end
 
 			if not window.AcrylicBound then
-				window.AcrylicBound = "NovaAcrylic_" .. tostring(window.Gui and window.Gui.Name or "Nova")
+				window.AcrylicBound = "ZecAcrylic_" .. tostring(window.Gui and window.Gui.Name or "Zec")
 				environment.pcall(function()
 					runService:UnbindFromRenderStep(window.AcrylicBound)
 				end)
@@ -4501,12 +4501,12 @@ function NovaWindow.createClass(environment, nova)
 				end)
 			end
 
-			nova.Motion.tween(window.AcrylicDof, "Slow", {NearIntensity = 1})
+			zec.Motion.tween(window.AcrylicDof, "Slow", {NearIntensity = 1})
 			return
 		end
 
 		if window.AcrylicDof then
-			nova.Motion.tween(window.AcrylicDof, "Quick", {NearIntensity = 0})
+			zec.Motion.tween(window.AcrylicDof, "Quick", {NearIntensity = 0})
 		end
 
 		local function cleanup()
@@ -4547,7 +4547,7 @@ function NovaWindow.createClass(environment, nova)
 	end
 
 	function class.SetBlur(window, enabled)
-		nova.trace("SetBlur")
+		zec.trace("SetBlur")
 		window.BlurEnabled = enabled and true or false
 		window.State.set("blur", window.BlurEnabled)
 		if window.IsOpen then
@@ -4556,7 +4556,7 @@ function NovaWindow.createClass(environment, nova)
 	end
 
 	function class._launcher(window, options)
-		local utility, textures, theme = nova.U, nova.Tex, nova.Theme
+		local utility, textures, theme = zec.U, zec.Tex, zec.Theme
 		local saved = window.State.get("launcherPos", nil)
 		local position = environment.UDim2.fromOffset(16, 70)
 		if type(saved) == "table" and tonumber(saved[1]) and tonumber(saved[2]) then
@@ -4617,12 +4617,12 @@ function NovaWindow.createClass(environment, nova)
 				Size = environment.UDim2.fromOffset(34, 34), Image = options.Logo, ScaleType = environment.Enum.ScaleType.Fit, ZIndex = 29, Parent = logo,
 			})
 		else
-			nova.tile(logo, {Name = "Face", Size = environment.UDim2.fromScale(1, 1), Color = "Accent", SliceScale = 0.5, Z = 28})
-			nova.label({Parent = logo, Text = tostring(options.Initial or string.sub(options.Title or "N", 1, 1)), Font = nova.Font.Heavy(), Size = 15,
+			zec.tile(logo, {Name = "Face", Size = environment.UDim2.fromScale(1, 1), Color = "Accent", SliceScale = 0.5, Z = 28})
+			zec.label({Parent = logo, Text = tostring(options.Initial or string.sub(options.Title or "N", 1, 1)), Font = zec.Font.Heavy(), Size = 15,
 				Box = environment.UDim2.fromScale(1, 1), AlignX = environment.Enum.TextXAlignment.Center, Color = "OnAccent", Z = 30})
 		end
 
-		local title = nova.label({Parent = row, Text = tostring(options.Title or "Nova"), Font = nova.Font.Bold(), Size = 14,
+		local title = zec.label({Parent = row, Text = tostring(options.Title or "Zec"), Font = zec.Font.Bold(), Size = 14,
 			Box = environment.UDim2.new(0, 0, 1, 0), Auto = environment.Enum.AutomaticSize.X, Z = 29, Name = "Title"})
 		title.LayoutOrder = 2
 		local key
@@ -4633,7 +4633,7 @@ function NovaWindow.createClass(environment, nova)
 			utility.corner(keyFrame, 6)
 			utility.pad(keyFrame, 0, 7, 0, 7)
 			theme.bind(utility.stroke(keyFrame, environment.Color3.new(1, 1, 1), 1, 0.88), "Color", "Glass")
-			key = nova.label({Parent = keyFrame, Text = nova.keyName and nova.keyName(window.Key) or window.Key.Name, Font = nova.Font.Semi(), Size = 11,
+			key = zec.label({Parent = keyFrame, Text = zec.keyName and zec.keyName(window.Key) or window.Key.Name, Font = zec.Font.Semi(), Size = 11,
 				Box = environment.UDim2.new(0, 0, 1, 0), Auto = environment.Enum.AutomaticSize.X, Color = "Muted", Z = 30})
 		end
 
@@ -4643,7 +4643,7 @@ function NovaWindow.createClass(environment, nova)
 		utility.corner(orb, environment.UDim.new(1, 0))
 		local orbStroke = utility.stroke(orb, environment.Color3.new(1, 1, 1), 1, 0.85)
 		theme.bind(orbStroke, "Color", "Glass")
-		local chevron = nova.icon({Parent = orb, Icon = "chevron-down", Size = 15, Pos = environment.UDim2.fromScale(0.5, 0.5),
+		local chevron = zec.icon({Parent = orb, Icon = "chevron-down", Size = 15, Pos = environment.UDim2.fromScale(0.5, 0.5),
 			Anchor = environment.Vector2.new(0.5, 0.5), Color = "Muted", Z = 30})
 		window.LauncherParts = {btn = button, card = card, orb = orb, orbStroke = orbStroke, chev = chevron, glow = glow,
 			rim = rim, key = key, scale = scale, shadow = shadow}
@@ -4690,8 +4690,8 @@ function NovaWindow.createClass(environment, nova)
 	end
 
 	function class._launcherInput(window, button, title)
-		local utility, parts = nova.U, window.LauncherParts
-		local tween = nova.Motion.tween
+		local utility, parts = zec.U, window.LauncherParts
+		local tween = zec.Motion.tween
 		local easing = environment.Enum.EasingStyle
 		local direction = environment.Enum.EasingDirection
 		local press = environment.TweenInfo.new(0.1, easing.Quad, direction.Out)
@@ -4708,7 +4708,7 @@ function NovaWindow.createClass(environment, nova)
 			moved = false
 			tween(parts.scale, press, {Scale = window.LauncherBase * 0.95})
 		end)
-		utility.connect(nova.Services.UserInputService.InputChanged, function(event)
+		utility.connect(zec.Services.UserInputService.InputChanged, function(event)
 			if not dragging or not utility.sameMove(event, input) then
 				return
 			end
@@ -4724,7 +4724,7 @@ function NovaWindow.createClass(environment, nova)
 				button.Position = environment.UDim2.fromOffset(x, y)
 			end
 		end, window.Conns)
-		utility.connect(nova.Services.UserInputService.InputEnded, function(event)
+		utility.connect(zec.Services.UserInputService.InputEnded, function(event)
 			if not dragging or not utility.sameEnd(event, input) then
 				return
 			end
@@ -4736,21 +4736,21 @@ function NovaWindow.createClass(environment, nova)
 				return
 			end
 
-			nova.Sound.play("click")
+			zec.Sound.play("click")
 			window:Toggle()
 		end, window.Conns)
 		button.MouseEnter:Connect(function()
 			if parts.rim then tween(parts.rim, "Quick", {ImageTransparency = 0.2}) end
 			if parts.shadow then tween(parts.shadow, "Quick", {ImageTransparency = 0.35}) end
 			if not dragging then tween(parts.scale, "Quick", {Scale = window.LauncherBase * 1.03}) end
-			nova.paint(title, "TextColor3", "Text", "Quick")
-			if not window.IsOpen then nova.paint(parts.chev, "ImageColor3", "Text", "Quick") end
+			zec.paint(title, "TextColor3", "Text", "Quick")
+			if not window.IsOpen then zec.paint(parts.chev, "ImageColor3", "Text", "Quick") end
 		end)
 		utility.leave(button, function()
 			if parts.rim then tween(parts.rim, "Quick", {ImageTransparency = 0.45}) end
 			if parts.shadow then tween(parts.shadow, "Quick", {ImageTransparency = 0.5}) end
 			if not dragging then tween(parts.scale, release, {Scale = window.LauncherBase}) end
-			if not window.IsOpen then nova.paint(parts.chev, "ImageColor3", "Muted", "Quick") end
+			if not window.IsOpen then zec.paint(parts.chev, "ImageColor3", "Muted", "Quick") end
 		end)
 
 		return function() return dragging end
@@ -4802,13 +4802,13 @@ function NovaWindow.createClass(environment, nova)
 		local easing = environment.Enum.EasingStyle
 		local direction = environment.Enum.EasingDirection
 		local info = instant and environment.TweenInfo.new(0) or environment.TweenInfo.new(0.35, easing.Quint, direction.Out)
-		local tween = nova.Motion.tween
+		local tween = zec.Motion.tween
 
 		tween(parts.chev, info, {Rotation = isOpen and 180 or 0})
-		nova.paint(parts.chev, "ImageColor3", isOpen and "Accent" or "Muted", info)
-		nova.paint(parts.orb, "BackgroundColor3", isOpen and "Accent" or "Elevated", info)
+		zec.paint(parts.chev, "ImageColor3", isOpen and "Accent" or "Muted", info)
+		zec.paint(parts.orb, "BackgroundColor3", isOpen and "Accent" or "Elevated", info)
 		tween(parts.orb, info, {BackgroundTransparency = isOpen and 0.8 or 0.35})
-		nova.paint(parts.orbStroke, "Color", isOpen and "Accent" or "Glass", info)
+		zec.paint(parts.orbStroke, "Color", isOpen and "Accent" or "Glass", info)
 		tween(parts.orbStroke, info, {Transparency = isOpen and 0.45 or 0.85})
 
 		if parts.glow then
@@ -4817,8 +4817,8 @@ function NovaWindow.createClass(environment, nova)
 	end
 
 	function class._input(window)
-		local input = nova.Services.UserInputService
-		nova.U.connect(input.InputBegan, function(event)
+		local input = zec.Services.UserInputService
+		zec.U.connect(input.InputBegan, function(event)
 			if window.Destroyed or window.Listening then
 				return
 			end
@@ -4827,7 +4827,7 @@ function NovaWindow.createClass(environment, nova)
 				window:Toggle()
 			end
 		end, window.Conns)
-		nova.U.connect(nova.Services.RunService.RenderStepped, function()
+		zec.U.connect(zec.Services.RunService.RenderStepped, function()
 			if not window.Tip.Visible then
 				return
 			end
@@ -4842,7 +4842,7 @@ function NovaWindow.createClass(environment, nova)
 	end
 
 	function class._syncFooter(window)
-		local key = nova.keyName and nova.keyName(window.Key) or window.Key.Name
+		local key = zec.keyName and zec.keyName(window.Key) or window.Key.Name
 		if window.FooterKey then
 			window.FooterKey.Text = key
 		end
@@ -4866,8 +4866,8 @@ function NovaWindow.createClass(environment, nova)
 		}
 		local kind = kinds[string.lower(tostring(options.Kind or options.Type or "info"))] or kinds.info
 		local duration = math.max(tonumber(options.Duration) or 4, 0.5)
-		local utility, theme, textures = nova.U, nova.Theme, nova.Tex
-		local new, tween = utility.new, nova.Motion.tween
+		local utility, theme, textures = zec.U, zec.Theme, zec.Tex
+		local new, tween = utility.new, zec.Motion.tween
 		local udim, vector, enum = environment.UDim2, environment.Vector2, environment.Enum
 		local white = environment.Color3.new(1, 1, 1)
 		local enter = environment.TweenInfo.new(0.38, enum.EasingStyle.Quint, enum.EasingDirection.Out)
@@ -4901,16 +4901,16 @@ function NovaWindow.createClass(environment, nova)
 		theme.bind(badge, "BackgroundColor3", kind.token)
 		utility.corner(badge, environment.UDim.new(1, 0))
 		theme.bind(utility.stroke(badge, white, 1, 0.62), "Color", kind.token)
-		nova.icon({Parent = badge, Icon = options.Icon or kind.icon, Size = 15, Pos = udim.fromScale(0.5, 0.5),
+		zec.icon({Parent = badge, Icon = options.Icon or kind.icon, Size = 15, Pos = udim.fromScale(0.5, 0.5),
 			Anchor = vector.new(0.5, 0.5), Color = kind.token, Z = 4})
 		local body = new("Frame", {Name = "Body", AnchorPoint = vector.new(0, 0.5), Position = udim.new(0, 54, 0.5, 0),
 			Size = udim.new(1, -86, 0, 0), AutomaticSize = enum.AutomaticSize.Y, BackgroundTransparency = 1, ZIndex = 3, Parent = card})
 		utility.pad(body, 11, 0, 11, 0)
 		utility.list(body, 2)
-		nova.label({Parent = body, Text = options.Title or nova.tr("Notification"), Font = nova.Font.Semi(), Size = 14,
+		zec.label({Parent = body, Text = options.Title or zec.tr("Notification"), Font = zec.Font.Semi(), Size = 14,
 			Box = udim.new(1, 0, 0, 17), Truncate = true, Z = 4, Name = "Title"})
 		if options.Text and options.Text ~= "" then
-			nova.label({Parent = body, Text = options.Text, Font = nova.Font.Regular(), Size = 12, Box = udim.new(1, 0, 0, 0),
+			zec.label({Parent = body, Text = options.Text, Font = zec.Font.Regular(), Size = 12, Box = udim.new(1, 0, 0, 0),
 				Auto = enum.AutomaticSize.Y, Wrap = true, Rich = true, Color = "Muted", Z = 4, Name = "Text"}).LayoutOrder = 1
 		end
 		local close = new("TextButton", {Name = "Close", Text = "", AutoButtonColor = false, BackgroundTransparency = 1,
@@ -4918,7 +4918,7 @@ function NovaWindow.createClass(environment, nova)
 		local face = new("Frame", {Name = "Face", Size = udim.fromScale(1, 1), BorderSizePixel = 0, BackgroundTransparency = 1, ZIndex = 11, Parent = close})
 		theme.bind(face, "BackgroundColor3", "Elevated")
 		utility.corner(face, 7)
-		local closeIcon = nova.icon({Parent = close, Icon = "x", Size = 12, Pos = udim.fromScale(0.5, 0.5), Anchor = vector.new(0.5, 0.5), Color = "Muted", Z = 12})
+		local closeIcon = zec.icon({Parent = close, Icon = "x", Size = 12, Pos = udim.fromScale(0.5, 0.5), Anchor = vector.new(0.5, 0.5), Color = "Muted", Z = 12})
 		closeIcon.ImageTransparency = 1
 		local timer = new("Frame", {Name = "Timer", AnchorPoint = vector.new(0, 1), Position = udim.fromScale(0, 1),
 			Size = udim.new(1, 0, 0, 2), BorderSizePixel = 0, BackgroundTransparency = 0.35, ZIndex = 8, Parent = card})
@@ -4986,7 +4986,7 @@ function NovaWindow.createClass(environment, nova)
 			end
 			dismiss()
 		end)
-		if options.Sound ~= false then nova.Sound.play("notify") end
+		if options.Sound ~= false then zec.Sound.play("notify") end
 		return {Dismiss = dismiss}
 	end
 
@@ -5028,7 +5028,7 @@ function NovaWindow.createClass(environment, nova)
 		if kind == environment.Enum.UserInputType.Keyboard then
 			if input.KeyCode == environment.Enum.KeyCode.Escape then window:_kbCancel(); window:_kbRebuild(); return end
 			if input.KeyCode == environment.Enum.KeyCode.Backspace or input.KeyCode == environment.Enum.KeyCode.Delete then
-				nova.Sound.play("tick")
+				zec.Sound.play("tick")
 				pcall(row.entry.set, nil)
 				window:_kbCancel()
 				window:_kbRebuild()
@@ -5048,27 +5048,27 @@ function NovaWindow.createClass(environment, nova)
 		end
 		if not key then return end
 
-		nova.Sound.play("tick")
+		zec.Sound.play("tick")
 		pcall(row.entry.set, key)
 		window:_kbCancel()
 		window:_kbRebuild()
 	end
 
 	function class._kbRow(window, entry)
-		local utility = nova.U
+		local utility = zec.U
 		local row = {entry = entry}
 		row.frame = utility.new("TextButton", {Name = "Entry", Text = "", AutoButtonColor = false, Size = environment.UDim2.new(1, 0, 0, 26),
 			BackgroundColor3 = environment.Color3.new(1, 1, 1), BackgroundTransparency = 0.92, BorderSizePixel = 0, ZIndex = 8, Parent = window.KeybindList})
 		utility.corner(row.frame, 10)
 		row.label = utility.new("TextLabel", {Name = "Name", Text = "", BackgroundTransparency = 1, Position = environment.UDim2.fromOffset(9, 0),
-			Size = environment.UDim2.new(1, -86, 1, 0), FontFace = nova.Font.Semi(), TextSize = 11, TextXAlignment = environment.Enum.TextXAlignment.Left,
+			Size = environment.UDim2.new(1, -86, 1, 0), FontFace = zec.Font.Semi(), TextSize = 11, TextXAlignment = environment.Enum.TextXAlignment.Left,
 			TextTruncate = environment.Enum.TextTruncate.AtEnd, ZIndex = 9, Parent = row.frame})
 		row.switch = utility.new("TextLabel", {Name = "Switch", Text = "", BackgroundTransparency = 1, AnchorPoint = environment.Vector2.new(1, 0.5),
-			Position = environment.UDim2.new(1, -8, 0.5, 0), Size = environment.UDim2.fromOffset(20, 18), FontFace = nova.Font.Bold(), TextSize = 10,
+			Position = environment.UDim2.new(1, -8, 0.5, 0), Size = environment.UDim2.fromOffset(20, 18), FontFace = zec.Font.Bold(), TextSize = 10,
 			ZIndex = 9, Parent = row.frame})
 		row.keyButton = utility.new("TextButton", {Name = "Key", Text = "—", AutoButtonColor = false, AnchorPoint = environment.Vector2.new(1, 0.5),
 			Position = environment.UDim2.new(1, -30, 0.5, 0), Size = environment.UDim2.fromOffset(48, 18), BackgroundColor3 = environment.Color3.new(1, 1, 1),
-			BackgroundTransparency = 0.88, BorderSizePixel = 0, FontFace = nova.Font.Bold(), TextSize = 10, TextColor3 = environment.Color3.new(1, 1, 1),
+			BackgroundTransparency = 0.88, BorderSizePixel = 0, FontFace = zec.Font.Bold(), TextSize = 10, TextColor3 = environment.Color3.new(1, 1, 1),
 			ZIndex = 10, Parent = row.frame})
 		utility.corner(row.keyButton, 4)
 		row.keyButton.Visible = not window.IsTouch
@@ -5079,12 +5079,12 @@ function NovaWindow.createClass(environment, nova)
 		end)
 		row.keyButton.MouseButton1Click:Connect(function()
 			if type(entry.set) ~= "function" or window.KbCap == row or environment.os.clock() - (window.KbBoundAt or 0) < 0.3 then return end
-			nova.Sound.play("click")
+			zec.Sound.play("click")
 			window:_kbCapture(row)
 		end)
 		row.keyButton.MouseButton2Click:Connect(function()
 			if type(entry.set) ~= "function" or window.KbCap or environment.os.clock() - (window.KbBoundAt or 0) < 0.3 then return end
-			nova.Sound.play("tick")
+			zec.Sound.play("tick")
 			pcall(entry.set, nil)
 			window:_kbRebuild()
 		end)
@@ -5094,7 +5094,7 @@ function NovaWindow.createClass(environment, nova)
 	function class._kbRebuild(window, immediate)
 		if not window.KeybindFrame or window.Destroyed then return end
 
-		local rows, onCount, bindCount = NovaWindow.keybindSnapshot(environment, window)
+		local rows, onCount, bindCount = ZecWindow.keybindSnapshot(environment, window)
 		local present = {}
 		for _, item in rows do
 			local row = window.KbRows[item.entry]
@@ -5106,13 +5106,13 @@ function NovaWindow.createClass(environment, nova)
 			if row.on ~= item.on then
 				row.on = item.on
 				row.label.TextColor3 = item.on and environment.Color3.new(1, 1, 1) or environment.Color3.fromRGB(200, 203, 214)
-				row.frame.BackgroundColor3 = item.on and nova.Theme.resolve("Accent") or environment.Color3.new(1, 1, 1)
+				row.frame.BackgroundColor3 = item.on and zec.Theme.resolve("Accent") or environment.Color3.new(1, 1, 1)
 				row.frame.BackgroundTransparency = item.on and 0.2 or 0.92
 				row.switch.Text = type(item.entry.toggle) == "function" and (item.on and "●" or "○") or ""
-				row.switch.TextColor3 = item.on and nova.Theme.resolve("Accent") or environment.Color3.fromRGB(200, 203, 214)
+				row.switch.TextColor3 = item.on and zec.Theme.resolve("Accent") or environment.Color3.fromRGB(200, 203, 214)
 			end
 			if window.KbCap ~= row then
-				local text = item.key and nova.keyName(item.key) or "—"
+				local text = item.key and zec.keyName(item.key) or "—"
 				if row.keyButton.Text ~= text then row.keyButton.Text = text end
 			end
 		end
@@ -5133,11 +5133,11 @@ function NovaWindow.createClass(environment, nova)
 		window.KbHeight = height
 		local size = environment.UDim2.fromOffset(190, height)
 		if immediate or not window.KeybindFrame.Visible then window.KeybindFrame.Size = size; return end
-		nova.Motion.tween(window.KeybindFrame, "Base", {Size = size})
+		zec.Motion.tween(window.KeybindFrame, "Base", {Size = size})
 	end
 
 	function class._overlayBehavior(window, frame, handle, positionKey)
-		local utility, input = nova.U, nova.Services.UserInputService
+		local utility, input = zec.U, zec.Services.UserInputService
 		local scale = utility.new("UIScale", {Parent = frame})
 		local function clamp()
 			local camera = environment.workspace.CurrentCamera
@@ -5175,7 +5175,7 @@ function NovaWindow.createClass(environment, nova)
 	end
 
 	function class._buildKeybindList(window)
-		local utility, input = nova.U, nova.Services.UserInputService
+		local utility, input = zec.U, zec.Services.UserInputService
 		local saved = window.State.get("keybindPos", nil)
 		local x, y = 16, 190
 		if type(saved) == "table" and tonumber(saved[1]) and tonumber(saved[2]) then x, y = tonumber(saved[1]), tonumber(saved[2]) end
@@ -5183,45 +5183,45 @@ function NovaWindow.createClass(environment, nova)
 			BackgroundTransparency = 1, Visible = false, ZIndex = 6, Parent = window.Gui})
 		local card = utility.new("Frame", {Name = "Card", Size = environment.UDim2.fromScale(1, 1), BorderSizePixel = 0,
 			BackgroundTransparency = 0.04, ClipsDescendants = true, ZIndex = 6, Parent = frame})
-		nova.Theme.bind(card, "BackgroundColor3", "Surface")
+		zec.Theme.bind(card, "BackgroundColor3", "Surface")
 		utility.corner(card, 11)
 		local head = utility.new("Frame", {Name = "Head", Active = true, Size = environment.UDim2.new(1, 0, 0, 32), BackgroundTransparency = 1, ZIndex = 7, Parent = card})
-		utility.new("TextLabel", {Name = "Title", Text = nova.tr("Keybinds"), BackgroundTransparency = 1, Position = environment.UDim2.fromOffset(11, 0),
+		utility.new("TextLabel", {Name = "Title", Text = zec.tr("Keybinds"), BackgroundTransparency = 1, Position = environment.UDim2.fromOffset(11, 0),
 			Size = environment.UDim2.new(1, -95, 1, 0), TextColor3 = environment.Color3.new(1, 1, 1), TextXAlignment = environment.Enum.TextXAlignment.Left,
-			FontFace = nova.Font.Bold(), TextSize = 13, ZIndex = 8, Parent = head})
+			FontFace = zec.Font.Bold(), TextSize = 13, ZIndex = 8, Parent = head})
 		local count = utility.new("TextLabel", {Name = "Count", Text = "0/0", BackgroundTransparency = 1, Position = environment.UDim2.new(1, -100, 0, 0),
-			Size = environment.UDim2.fromOffset(40, 32), TextColor3 = environment.Color3.new(1, 1, 1), FontFace = nova.Font.Bold(), TextSize = 10, ZIndex = 8, Parent = head})
+			Size = environment.UDim2.fromOffset(40, 32), TextColor3 = environment.Color3.new(1, 1, 1), FontFace = zec.Font.Bold(), TextSize = 10, ZIndex = 8, Parent = head})
 		local edit = utility.new("TextButton", {Name = "Edit", Text = "✎", AutoButtonColor = false, BackgroundTransparency = 1,
 			Position = environment.UDim2.new(1, -55, 0, 0), Size = environment.UDim2.fromOffset(22, 32), TextColor3 = environment.Color3.new(1, 1, 1),
-			FontFace = nova.Font.Bold(), TextSize = 14, Visible = not window.IsTouch, ZIndex = 9, Parent = head})
+			FontFace = zec.Font.Bold(), TextSize = 14, Visible = not window.IsTouch, ZIndex = 9, Parent = head})
 		local fold = utility.new("TextButton", {Name = "Fold", Text = "⌃", AutoButtonColor = false, BackgroundTransparency = 1,
 			Position = environment.UDim2.new(1, -30, 0, 0), Size = environment.UDim2.fromOffset(22, 32), TextColor3 = environment.Color3.new(1, 1, 1),
-			FontFace = nova.Font.Bold(), TextSize = 14, ZIndex = 9, Parent = head})
+			FontFace = zec.Font.Bold(), TextSize = 14, ZIndex = 9, Parent = head})
 		local list = utility.new("ScrollingFrame", {Name = "List", Position = environment.UDim2.fromOffset(0, 32), Size = environment.UDim2.new(1, 0, 1, -32),
 			BackgroundTransparency = 1, ScrollBarThickness = 2, ScrollingDirection = environment.Enum.ScrollingDirection.Y,
 			CanvasSize = environment.UDim2.new(), AutomaticCanvasSize = environment.Enum.AutomaticSize.Y, ZIndex = 7, Parent = card})
 		utility.list(list, 3)
 		utility.pad(list, 5, 6, 6, 5)
 		local empty = utility.new("TextLabel", {Name = "Empty", Text = "—", Size = environment.UDim2.new(1, 0, 0, 18), BackgroundTransparency = 1,
-			FontFace = nova.Font.Medium(), TextSize = 11, TextColor3 = environment.Color3.fromRGB(155, 158, 168), LayoutOrder = 1000000, ZIndex = 8, Parent = list})
+			FontFace = zec.Font.Medium(), TextSize = 11, TextColor3 = environment.Color3.fromRGB(155, 158, 168), LayoutOrder = 1000000, ZIndex = 8, Parent = list})
 		window.KeybindFrame, window.KeybindList, window.KbRows = frame, list, {}
 		window.KbEmpty, window.KbCountLabel = empty, count
 		window.KbEdit, window.KbFold = false, window.State.get("keybindFold", false) == true
 		fold.Text = window.KbFold and "⌄" or "⌃"
-		nova.Theme.onChange(function(role)
+		zec.Theme.onChange(function(role)
 			if role ~= "Accent" or window.Destroyed then return end
 			for _, row in window.KbRows do row.on = nil end
 			window:_kbDirty()
 		end)
 		edit.MouseButton1Click:Connect(function()
-			nova.Sound.play("click")
+			zec.Sound.play("click")
 			window:_kbCancel()
 			window.KbEdit = not window.KbEdit
 			if window.KbEdit and window.KbFold then window.KbFold = false; window.State.set("keybindFold", false); fold.Text = "⌃" end
 			window:_kbRebuild()
 		end)
 		fold.MouseButton1Click:Connect(function()
-			nova.Sound.play("tick")
+			zec.Sound.play("tick")
 			window:_kbCancel()
 			window.KbFold = not window.KbFold
 			if window.KbFold then window.KbEdit = false end
@@ -5233,7 +5233,7 @@ function NovaWindow.createClass(environment, nova)
 		window:_overlayBehavior(frame, head, "keybindPos")
 		utility.connect(input.InputBegan, function(event) window:_kbInput(event) end, window.Conns)
 		local elapsed = 0
-		utility.connect(nova.Services.RunService.Heartbeat, function(delta)
+		utility.connect(zec.Services.RunService.Heartbeat, function(delta)
 			if window.Destroyed or not frame.Visible then return end
 			elapsed += delta
 			if elapsed < 0.08 then return end
@@ -5270,11 +5270,11 @@ function NovaWindow.createClass(environment, nova)
 		label.Size = environment.UDim2.new(0, 0, 1, 0)
 		label.AutomaticSize = environment.Enum.AutomaticSize.X
 		label.TextXAlignment = environment.Enum.TextXAlignment.Left
-		label.Text = tostring(window.TitleLabel and window.TitleLabel.Text or "Nova")
+		label.Text = tostring(window.TitleLabel and window.TitleLabel.Text or "Zec")
 	end
 
 	function class._buildWatermark(window)
-		local utility, theme = nova.U, nova.Theme
+		local utility, theme = zec.U, zec.Theme
 		local saved = window.State.get("watermarkPos", nil)
 		local x, y = 16, 16
 		if type(saved) == "table" and tonumber(saved[1]) and tonumber(saved[2]) then x, y = tonumber(saved[1]), tonumber(saved[2]) end
@@ -5295,11 +5295,11 @@ function NovaWindow.createClass(environment, nova)
 				ScaleType = environment.Enum.ScaleType.Fit, ZIndex = 8, Parent = logo})
 		end
 		if not window.LogoAsset then
-			nova.label({Parent = logo, Text = tostring(window.Initial or "N"), Font = nova.Font.Heavy(), Size = 11,
+			zec.label({Parent = logo, Text = tostring(window.Initial or "N"), Font = zec.Font.Heavy(), Size = 11,
 				Box = environment.UDim2.fromScale(1, 1), AlignX = environment.Enum.TextXAlignment.Center, Color = "OnAccent", Z = 9})
 		end
-		local title = nova.label({Parent = row, Name = "Title", Text = tostring(window.TitleLabel and window.TitleLabel.Text or "Nova"),
-			Font = nova.Font.Bold(), Size = 13, Box = environment.UDim2.new(0, 0, 1, 0), Auto = environment.Enum.AutomaticSize.X, Z = 8})
+		local title = zec.label({Parent = row, Name = "Title", Text = tostring(window.TitleLabel and window.TitleLabel.Text or "Zec"),
+			Font = zec.Font.Bold(), Size = 13, Box = environment.UDim2.new(0, 0, 1, 0), Auto = environment.Enum.AutomaticSize.X, Z = 8})
 		title.LayoutOrder = 2
 		window.WatermarkTitle = title
 		if window.WatermarkTitleText then window:SetWatermarkTitle(window.WatermarkTitleText) end
@@ -5313,12 +5313,12 @@ function NovaWindow.createClass(environment, nova)
 			local group = utility.new("Frame", {Name = "Stat", Size = environment.UDim2.new(0, 0, 1, 0), AutomaticSize = environment.Enum.AutomaticSize.X,
 				BackgroundTransparency = 1, LayoutOrder = order, ZIndex = 8, Parent = row})
 			utility.list(group, 5, environment.Enum.FillDirection.Horizontal, environment.Enum.HorizontalAlignment.Left, environment.Enum.VerticalAlignment.Center)
-			local picture = nova.icon({Parent = group, Icon = icon, Size = 14, Color = "Muted", Z = 8})
+			local picture = zec.icon({Parent = group, Icon = icon, Size = 14, Color = "Muted", Z = 8})
 			picture.LayoutOrder = 1
-			local value = nova.label({Parent = group, Name = "Value", Text = "--", Font = nova.Font.Bold(), Size = 13,
+			local value = zec.label({Parent = group, Name = "Value", Text = "--", Font = zec.Font.Bold(), Size = 13,
 				Box = environment.UDim2.new(0, width, 1, 0), AlignX = environment.Enum.TextXAlignment.Right, Color = "Text", Z = 8})
 			value.LayoutOrder = 2
-			local label = nova.label({Parent = group, Name = "Suffix", Text = suffix, Font = nova.Font.Medium(), Size = 10,
+			local label = zec.label({Parent = group, Name = "Suffix", Text = suffix, Font = zec.Font.Medium(), Size = 10,
 				Box = environment.UDim2.new(0, 0, 1, 0), Auto = environment.Enum.AutomaticSize.X, Color = "Faint", Z = 8})
 			label.LayoutOrder = 3
 			return {icon = picture, value = value}
@@ -5337,7 +5337,7 @@ function NovaWindow.createClass(environment, nova)
 		end
 
 		local frames, started = 0, environment.os.clock()
-		utility.connect(nova.Services.RunService.RenderStepped, function()
+		utility.connect(zec.Services.RunService.RenderStepped, function()
 			local now = environment.os.clock()
 			if not frame.Visible then frames, started = 0, now; return end
 			frames += 1
@@ -5350,11 +5350,11 @@ function NovaWindow.createClass(environment, nova)
 			local fpsTone = value >= 55 and "Success" or (value >= 30 and "Warning" or "Danger")
 			if fps.tone ~= fpsTone then
 				fps.tone = fpsTone
-				nova.paint(fps.icon, "ImageColor3", fpsTone, "Base")
-				nova.paint(fps.value, "TextColor3", fpsTone, "Base")
+				zec.paint(fps.icon, "ImageColor3", fpsTone, "Base")
+				zec.paint(fps.value, "TextColor3", fpsTone, "Base")
 			end
 			local latency
-			pcall(function() latency = nova.Services.Players.LocalPlayer:GetNetworkPing() * 1000 end)
+			pcall(function() latency = zec.Services.Players.LocalPlayer:GetNetworkPing() * 1000 end)
 			if not latency then pcall(function() latency = environment.game:GetService("Stats").Network.ServerStatsItem["Data Ping"]:GetValue() end) end
 			if not latency then ping.value.Text = "--"; return end
 
@@ -5363,8 +5363,8 @@ function NovaWindow.createClass(environment, nova)
 			local pingTone = value <= 90 and "Success" or (value <= 180 and "Warning" or "Danger")
 			if ping.tone ~= pingTone then
 				ping.tone = pingTone
-				nova.paint(ping.icon, "ImageColor3", pingTone, "Base")
-				nova.paint(ping.value, "TextColor3", pingTone, "Base")
+				zec.paint(ping.icon, "ImageColor3", pingTone, "Base")
+				zec.paint(ping.value, "TextColor3", pingTone, "Base")
 			end
 		end, window.Conns)
 	end
@@ -5419,12 +5419,12 @@ function NovaWindow.createClass(environment, nova)
 				return
 			end
 
-			window.TipLabel.Text = nova.tr(text)
+			window.TipLabel.Text = zec.tr(text)
 			window.Tip.Visible = true
 			window.Tip.BackgroundTransparency = 1
 			window.TipLabel.TextTransparency = 1
-			nova.Motion.tween(window.Tip, "Quick", {BackgroundTransparency = 0})
-			nova.Motion.tween(window.TipLabel, "Quick", {TextTransparency = 0})
+			zec.Motion.tween(window.Tip, "Quick", {BackgroundTransparency = 0})
+			zec.Motion.tween(window.TipLabel, "Quick", {TextTransparency = 0})
 		end)
 	end
 
@@ -5435,7 +5435,7 @@ function NovaWindow.createClass(environment, nova)
 
 	function class._launcherPoint(window)
 		local launcher = window.Launcher
-		if not launcher or not launcher.Visible or not launcher.Parent or not nova.Motion.enabled then
+		if not launcher or not launcher.Visible or not launcher.Parent or not zec.Motion.enabled then
 			return nil
 		end
 
@@ -5472,7 +5472,7 @@ function NovaWindow.createClass(environment, nova)
 	end
 
 	function class.Open(window)
-		nova.trace("Open")
+		zec.trace("Open")
 		if window.Destroyed or window.IsOpen then
 			return
 		end
@@ -5491,7 +5491,7 @@ function NovaWindow.createClass(environment, nova)
 		end
 
 		local scale = window.AutoScale * window.UserScale
-		local tween = nova.Motion.tween
+		local tween = zec.Motion.tween
 		local easing = environment.Enum.EasingStyle
 		local direction = environment.Enum.EasingDirection
 		local fade = environment.TweenInfo.new(0.28, easing.Quad, direction.Out)
@@ -5531,7 +5531,7 @@ function NovaWindow.createClass(environment, nova)
 
 		window:_blur(true)
 		window:_launcherState(true)
-		nova.Sound.play("open")
+		zec.Sound.play("open")
 
 		if not window.Current and window.TabList[1] then
 			window:SelectTab(window.TabList[1])
@@ -5543,7 +5543,7 @@ function NovaWindow.createClass(environment, nova)
 	end
 
 	function class.Close(window)
-		nova.trace("Close")
+		zec.trace("Close")
 		if window.Destroyed or not window.IsOpen then
 			return
 		end
@@ -5562,7 +5562,7 @@ function NovaWindow.createClass(environment, nova)
 		local scale = window.AutoScale * window.UserScale
 		local launcher = window.GenieAnim and window:_launcherPoint() or nil
 		local duration = 0.2
-		local tween = nova.Motion.tween
+		local tween = zec.Motion.tween
 		local easing = environment.Enum.EasingStyle
 		local direction = environment.Enum.EasingDirection
 
@@ -5600,7 +5600,7 @@ function NovaWindow.createClass(environment, nova)
 
 		window:_blur(false)
 		window:_launcherState(false)
-		nova.Sound.play("close")
+		zec.Sound.play("close")
 		environment.task.delay(duration, function()
 			if window.IsOpen or window.OpenToken ~= token then
 				return
@@ -5622,7 +5622,7 @@ function NovaWindow.createClass(environment, nova)
 	end
 
 	function class.RegistryCount(window)
-		return nova.U.regCount()
+		return zec.U.regCount()
 	end
 
 	function class.Toggle(window)
@@ -5664,7 +5664,7 @@ function NovaWindow.createClass(environment, nova)
 	end
 
 	function class.OpenPopup(window, popup)
-		nova.trace("OpenPopup")
+		zec.trace("OpenPopup")
 		window:ClosePopups()
 		table.insert(window.Popups, popup)
 		window.Catcher.Visible = true
@@ -5675,7 +5675,7 @@ function NovaWindow.createClass(environment, nova)
 			return false
 		end
 
-		local mouse = nova.U.mouse()
+		local mouse = zec.U.mouse()
 		local function contains(object)
 			if not object or not object.Visible then
 				return false
@@ -5703,8 +5703,8 @@ function NovaWindow.createClass(environment, nova)
 	end
 
 	function class.PopupShell(window, width, height)
-		local utility = nova.U
-		local textures = nova.Tex
+		local utility = zec.U
+		local textures = zec.Tex
 		local frame = utility.new("Frame", {
 			Name = "PopupFrame", BackgroundTransparency = 1, Size = environment.UDim2.fromOffset(width, height),
 			ZIndex = 2, Parent = window.PopLayer,
@@ -5718,7 +5718,7 @@ function NovaWindow.createClass(environment, nova)
 			Name = "Popup", AnchorPoint = environment.Vector2.new(0.5, 0.5), Position = environment.UDim2.fromScale(0.5, 0.5),
 			Size = environment.UDim2.fromScale(1, 1), BorderSizePixel = 0, GroupTransparency = 1, ZIndex = 2, Parent = frame,
 		})
-		nova.Theme.bind(popup, "BackgroundColor3", "Elevated")
+		zec.Theme.bind(popup, "BackgroundColor3", "Elevated")
 		utility.corner(popup, 12)
 		textures.image(popup, "gloss9", {Size = environment.UDim2.fromScale(1, 1), SliceScale = 0.86,
 			ImageTransparency = 0.88, ZIndex = 2})
@@ -5727,12 +5727,12 @@ function NovaWindow.createClass(environment, nova)
 			ImageTransparency = 0.45, ZIndex = 300})
 
 		if rim then
-			nova.Theme.bind(rim, "ImageColor3", "Glass")
+			zec.Theme.bind(rim, "ImageColor3", "Glass")
 		end
 
 		if not rim then
 			local stroke = utility.stroke(popup, environment.Color3.new(1, 1, 1), 1, 0.85)
-			nova.Theme.bind(stroke, "Color", "Glass")
+			zec.Theme.bind(stroke, "Color", "Glass")
 		end
 
 		return frame, popup, utility.new("UIScale", {Scale = 0.92, Parent = popup})
@@ -5767,20 +5767,20 @@ function NovaWindow.createClass(environment, nova)
 		local easing, direction = environment.Enum.EasingStyle, environment.Enum.EasingDirection
 		local grow = environment.TweenInfo.new(0.32, easing.Quint, direction.Out)
 		local fade = environment.TweenInfo.new(0.2, easing.Quad, direction.Out)
-		nova.Motion.tween(popup, grow, {Size = environment.UDim2.fromScale(1, 1)})
-		nova.Motion.tween(popup, fade, {GroupTransparency = 0})
+		zec.Motion.tween(popup, grow, {Size = environment.UDim2.fromScale(1, 1)})
+		zec.Motion.tween(popup, fade, {GroupTransparency = 0})
 		local shadow = frame:FindFirstChild("Shadow")
 		if shadow then
 			shadow.ImageTransparency = 1
-			nova.Motion.tween(shadow, grow, {ImageTransparency = 0.4})
+			zec.Motion.tween(shadow, grow, {ImageTransparency = 0.4})
 		end
 	end
 
 	function class.PopupConceal(window, frame, popup)
 		local info = environment.TweenInfo.new(0.16, environment.Enum.EasingStyle.Quad, environment.Enum.EasingDirection.In)
-		nova.Motion.tween(popup, info, {Size = environment.UDim2.new(1, 0, 0, 0), GroupTransparency = 1})
+		zec.Motion.tween(popup, info, {Size = environment.UDim2.new(1, 0, 0, 0), GroupTransparency = 1})
 		local shadow = frame:FindFirstChild("Shadow")
-		if shadow then nova.Motion.tween(shadow, info, {ImageTransparency = 1}) end
+		if shadow then zec.Motion.tween(shadow, info, {ImageTransparency = 1}) end
 	end
 
 	function class.PopupOrigin(window, popup, x, y)
@@ -5793,9 +5793,9 @@ function NovaWindow.createClass(environment, nova)
 		local text = tostring(options.Text or "")
 		local textHeight = 0
 		if text ~= "" then
-			local fontSize = math.ceil(13 * (tonumber(nova.U.textScale) or 1))
+			local fontSize = math.ceil(13 * (tonumber(zec.U.textScale) or 1))
 			local ok, measured = environment.pcall(function()
-				return nova.Services.TextService:GetTextSize(text, fontSize, environment.Enum.Font.GothamMedium, environment.Vector2.new(235.7142857142857, 1000))
+				return zec.Services.TextService:GetTextSize(text, fontSize, environment.Enum.Font.GothamMedium, environment.Vector2.new(235.7142857142857, 1000))
 			end)
 			textHeight = (ok and measured and measured.Y or 40) + 6
 		end
@@ -5806,18 +5806,18 @@ function NovaWindow.createClass(environment, nova)
 		frame.Position = environment.UDim2.fromOffset(x, y)
 		window:PopupReveal(frame, popup, scale, above == 1)
 		local danger = options.Danger == true
-		local utility, theme = nova.U, nova.Theme
+		local utility, theme = zec.U, zec.Theme
 		local badge = utility.new("Frame", {Name = "Badge", Position = environment.UDim2.fromOffset(14, 14), Size = environment.UDim2.fromOffset(28, 28),
 			BorderSizePixel = 0, BackgroundTransparency = 0.8, ZIndex = 61, Parent = popup})
 		theme.bind(badge, "BackgroundColor3", danger and "Danger" or "Accent")
 		utility.corner(badge, 9)
-		nova.icon({Parent = badge, Icon = options.Icon or (danger and "triangle-alert" or "info"), Size = 15, Pos = environment.UDim2.fromScale(0.5, 0.5),
+		zec.icon({Parent = badge, Icon = options.Icon or (danger and "triangle-alert" or "info"), Size = 15, Pos = environment.UDim2.fromScale(0.5, 0.5),
 			Anchor = environment.Vector2.new(0.5, 0.5), Color = danger and "Danger" or "Accent", Z = 62})
-		nova.label({Parent = popup, Text = tostring(options.Title or "Are you sure?"), Font = nova.Font.Semi(), Size = 15,
+		zec.label({Parent = popup, Text = tostring(options.Title or "Are you sure?"), Font = zec.Font.Semi(), Size = 15,
 			Pos = environment.UDim2.fromOffset(50, 15), Box = environment.UDim2.new(1, -64, 0, 26), Truncate = true, Color = "Text", Z = 61})
 		local description
 		if textHeight > 0 then
-			description = nova.label({Parent = popup, Text = text, Font = nova.Font.Medium(), Size = 13, Pos = environment.UDim2.fromOffset(16, 50),
+			description = zec.label({Parent = popup, Text = text, Font = zec.Font.Medium(), Size = 13, Pos = environment.UDim2.fromOffset(16, 50),
 				Box = environment.UDim2.new(1, -32, 0, textHeight), Wrap = true, AlignY = environment.Enum.TextYAlignment.Top, Color = "Muted", Z = 61})
 		end
 		local closed = false
@@ -5833,19 +5833,19 @@ function NovaWindow.createClass(environment, nova)
 			utility.corner(button, 9)
 			theme.bind(utility.stroke(button, environment.Color3.new(1, 1, 1), 1, accept and 0.78 or 0.88), "Color", "Glass")
 			local color = accept and (danger and function() return environment.Color3.new(1, 1, 1) end or "OnAccent") or "Text"
-			nova.label({Parent = button, Text = label, Font = nova.Font.Semi(), Size = 14, Box = environment.UDim2.fromScale(1, 1),
+			zec.label({Parent = button, Text = label, Font = zec.Font.Semi(), Size = 14, Box = environment.UDim2.fromScale(1, 1),
 				AlignX = environment.Enum.TextXAlignment.Center, Color = color, Z = 62})
 			local buttonScale = utility.new("UIScale", {Parent = button})
 			button.MouseEnter:Connect(function()
-				nova.Motion.tween(button, "Quick", {BackgroundTransparency = 0.14})
-				nova.Sound.play("hover", 0.6)
+				zec.Motion.tween(button, "Quick", {BackgroundTransparency = 0.14})
+				zec.Sound.play("hover", 0.6)
 			end)
 			utility.leave(button, function()
-				nova.Motion.tween(button, "Quick", {BackgroundTransparency = 0})
-				nova.Motion.tween(buttonScale, "Quick", {Scale = 1})
+				zec.Motion.tween(button, "Quick", {BackgroundTransparency = 0})
+				zec.Motion.tween(buttonScale, "Quick", {Scale = 1})
 			end)
-			button.MouseButton1Down:Connect(function() nova.Motion.tween(buttonScale, "Quick", {Scale = 0.97}) end)
-			button.MouseButton1Up:Connect(function() nova.Motion.tween(buttonScale, "Quick", {Scale = 1}) end)
+			button.MouseButton1Down:Connect(function() zec.Motion.tween(buttonScale, "Quick", {Scale = 0.97}) end)
+			button.MouseButton1Up:Connect(function() zec.Motion.tween(buttonScale, "Quick", {Scale = 1}) end)
 			return button
 		end
 		local cancel = makeButton(tostring(options.Cancel or "Cancel"), 16, 128, false)
@@ -5865,11 +5865,11 @@ function NovaWindow.createClass(environment, nova)
 			end)
 		end
 		cancel.MouseButton1Click:Connect(function()
-			nova.Sound.play("click")
+			zec.Sound.play("click")
 			close()
 		end)
 		accept.MouseButton1Click:Connect(function()
-			nova.Sound.play("click")
+			zec.Sound.play("click")
 			close()
 			if type(callback) == "function" then environment.task.defer(callback, accept) end
 		end)
@@ -5916,7 +5916,7 @@ function NovaWindow.createClass(environment, nova)
 		for _, tab in ipairs(window.TabList) do
 			local tabTitle = stripMarkup(tab.Label and tab.Label.Text or tab.Name)
 			local tabHay = searchText(tabTitle .. " " .. tostring(tab.Name))
-			table.insert(results, {kind = "tab", tab = tab, title = tabTitle, path = nova.tr("Tab"), hay = tabHay, titleL = searchText(tabTitle)})
+			table.insert(results, {kind = "tab", tab = tab, title = tabTitle, path = zec.tr("Tab"), hay = tabHay, titleL = searchText(tabTitle)})
 			if tab.SubDefs and tab.SubButtons then
 				for _, sub in ipairs(tab.SubDefs) do
 					local button = tab.SubButtons[sub.key]
@@ -6013,13 +6013,13 @@ function NovaWindow.createClass(environment, nova)
 		if window.SearchPop then return window.SearchPop end
 		local frame, shell, scale = window:PopupShell(360, height)
 		frame.Name = "SearchResults"
-		local list = nova.U.new("ScrollingFrame", {Name = "List", Position = environment.UDim2.fromOffset(0, 5), Size = environment.UDim2.new(1, 0, 1, -10),
+		local list = zec.U.new("ScrollingFrame", {Name = "List", Position = environment.UDim2.fromOffset(0, 5), Size = environment.UDim2.new(1, 0, 1, -10),
 			BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 2, CanvasSize = environment.UDim2.new(), AutomaticCanvasSize = environment.Enum.AutomaticSize.Y,
 			ScrollingDirection = environment.Enum.ScrollingDirection.Y, ZIndex = 61, Parent = shell})
-		nova.Theme.bind(list, "ScrollBarImageColor3", "Faint")
-		nova.U.list(list, 2)
-		nova.U.pad(list, 0, 5, 0, 5)
-		local empty = nova.label({Parent = shell, Text = nova.tr("Nothing found"), Font = nova.Font.Medium(), Size = 13, Color = "Muted",
+		zec.Theme.bind(list, "ScrollBarImageColor3", "Faint")
+		zec.U.list(list, 2)
+		zec.U.pad(list, 0, 5, 0, 5)
+		local empty = zec.label({Parent = shell, Text = zec.tr("Nothing found"), Font = zec.Font.Medium(), Size = 13, Color = "Muted",
 			AlignX = environment.Enum.TextXAlignment.Center, Box = environment.UDim2.fromScale(1, 1), Z = 62})
 		empty.Visible = false
 		local popup = {Frame = frame, Shell = shell, List = list, Empty = empty, Rows = {}, Items = {}, Sel = 1, H = height}
@@ -6036,7 +6036,7 @@ function NovaWindow.createClass(environment, nova)
 		if not popup or #popup.Rows == 0 then return end
 		index = math.clamp(index, 1, #popup.Rows)
 		popup.Sel = index
-		for position, row in ipairs(popup.Rows) do nova.Motion.tween(row, "Quick", {BackgroundTransparency = position == index and 0.84 or 1}) end
+		for position, row in ipairs(popup.Rows) do zec.Motion.tween(row, "Quick", {BackgroundTransparency = position == index and 0.84 or 1}) end
 		local scroll, scale = popup.List, math.max(window.PopScale.Scale, 0.1)
 		local y = (index - 1) * 48
 		local height, current = scroll.AbsoluteWindowSize.Y / scale, scroll.CanvasPosition.Y
@@ -6053,21 +6053,21 @@ function NovaWindow.createClass(environment, nova)
 		for _, row in ipairs(popup.Rows) do row:Destroy() end
 		popup.Rows, popup.Items = {}, results
 		popup.Empty.Visible = #results == 0
-		local color = nova.Theme.resolve("Accent"):ToHex()
+		local color = zec.Theme.resolve("Accent"):ToHex()
 		for index, result in ipairs(results) do
-			local row = nova.U.new("TextButton", {Name = "Result", Text = "", AutoButtonColor = false, Size = environment.UDim2.new(1, 0, 0, 46),
+			local row = zec.U.new("TextButton", {Name = "Result", Text = "", AutoButtonColor = false, Size = environment.UDim2.new(1, 0, 0, 46),
 				BackgroundTransparency = 1, BorderSizePixel = 0, LayoutOrder = index, ZIndex = 62, Parent = popup.List})
-			nova.Theme.bind(row, "BackgroundColor3", "Accent")
-			nova.U.corner(row, 9)
-			local tile = nova.U.new("Frame", {Name = "Tile", AnchorPoint = environment.Vector2.new(0, 0.5), Position = environment.UDim2.new(0, 8, 0.5, 0),
+			zec.Theme.bind(row, "BackgroundColor3", "Accent")
+			zec.U.corner(row, 9)
+			local tile = zec.U.new("Frame", {Name = "Tile", AnchorPoint = environment.Vector2.new(0, 0.5), Position = environment.UDim2.new(0, 8, 0.5, 0),
 				Size = environment.UDim2.fromOffset(30, 30), BorderSizePixel = 0, BackgroundTransparency = 0.82, ZIndex = 63, Parent = row})
-			nova.Theme.bind(tile, "BackgroundColor3", "Accent")
-			nova.U.corner(tile, 9)
-			nova.icon({Parent = tile, Icon = result.tab.Icon or "search", Size = 15, Pos = environment.UDim2.fromScale(0.5, 0.5),
+			zec.Theme.bind(tile, "BackgroundColor3", "Accent")
+			zec.U.corner(tile, 9)
+			zec.icon({Parent = tile, Icon = result.tab.Icon or "search", Size = 15, Pos = environment.UDim2.fromScale(0.5, 0.5),
 				Anchor = environment.Vector2.new(0.5, 0.5), Color = "Accent", Z = 64})
-			nova.label({Parent = row, Text = highlight(result.title, query, color), Rich = true, Font = nova.Font.Semi(), Size = 13,
+			zec.label({Parent = row, Text = highlight(result.title, query, color), Rich = true, Font = zec.Font.Semi(), Size = 13,
 				Pos = environment.UDim2.fromOffset(48, 6), Box = environment.UDim2.new(1, -58, 0, 18), Truncate = true, Z = 63})
-			nova.label({Parent = row, Text = escapeMarkup(result.path), Rich = true, Font = nova.Font.Medium(), Size = 11, Color = "Muted",
+			zec.label({Parent = row, Text = escapeMarkup(result.path), Rich = true, Font = zec.Font.Medium(), Size = 11, Color = "Muted",
 				Pos = environment.UDim2.fromOffset(48, 24), Box = environment.UDim2.new(1, -58, 0, 15), Truncate = true, Z = 63})
 			row.MouseEnter:Connect(function() if popup.Sel ~= index then window:_searchSelect(index) end end)
 			row.MouseButton1Click:Connect(function() window:_searchJump(result) end)
@@ -6077,7 +6077,7 @@ function NovaWindow.createClass(environment, nova)
 		if popup.H ~= height then
 			popup.H = height
 			local info = environment.TweenInfo.new(0.2, environment.Enum.EasingStyle.Quint, environment.Enum.EasingDirection.Out)
-			nova.Motion.tween(popup.Frame, info, {Size = environment.UDim2.fromOffset(360, height)})
+			zec.Motion.tween(popup.Frame, info, {Size = environment.UDim2.fromOffset(360, height)})
 		end
 		popup.List.CanvasPosition = environment.Vector2.zero
 		popup.Sel = 1
@@ -6086,21 +6086,21 @@ function NovaWindow.createClass(environment, nova)
 
 	function class._searchFlash(window, target)
 		if not target or not target.Parent then return end
-		local frame = nova.U.new("Frame", {Name = "SearchFlash", Size = environment.UDim2.fromScale(1, 1), BorderSizePixel = 0,
+		local frame = zec.U.new("Frame", {Name = "SearchFlash", Size = environment.UDim2.fromScale(1, 1), BorderSizePixel = 0,
 			BackgroundTransparency = 1, ZIndex = 0, Parent = target})
-		nova.Theme.bind(frame, "BackgroundColor3", "Accent")
-		nova.U.corner(frame, 10)
-		local stroke = nova.U.stroke(frame, environment.Color3.new(1, 1, 1), 1.5, 1)
-		nova.Theme.bind(stroke, "Color", "Accent")
+		zec.Theme.bind(frame, "BackgroundColor3", "Accent")
+		zec.U.corner(frame, 10)
+		local stroke = zec.U.stroke(frame, environment.Color3.new(1, 1, 1), 1.5, 1)
+		zec.Theme.bind(stroke, "Color", "Accent")
 		local show = environment.TweenInfo.new(0.22, environment.Enum.EasingStyle.Quad, environment.Enum.EasingDirection.Out)
 		local hide = environment.TweenInfo.new(0.55, environment.Enum.EasingStyle.Quad, environment.Enum.EasingDirection.In)
 		environment.task.spawn(function()
 			for _ = 1, 2 do
-				nova.Motion.tween(frame, show, {BackgroundTransparency = 0.8})
-				nova.Motion.tween(stroke, show, {Transparency = 0.25})
+				zec.Motion.tween(frame, show, {BackgroundTransparency = 0.8})
+				zec.Motion.tween(stroke, show, {Transparency = 0.25})
 				environment.task.wait(0.24)
-				nova.Motion.tween(frame, hide, {BackgroundTransparency = 1})
-				nova.Motion.tween(stroke, hide, {Transparency = 1})
+				zec.Motion.tween(frame, hide, {BackgroundTransparency = 1})
+				zec.Motion.tween(stroke, hide, {Transparency = 1})
 				environment.task.wait(0.56)
 			end
 			frame:Destroy()
@@ -6117,7 +6117,7 @@ function NovaWindow.createClass(environment, nova)
 		local maximum = math.max(0, scroll.AbsoluteCanvasSize.Y / scale - height)
 		local position = math.clamp(y - height * 0.3, 0, maximum)
 		local info = environment.TweenInfo.new(0.45, environment.Enum.EasingStyle.Quint, environment.Enum.EasingDirection.Out)
-		nova.Motion.tween(scroll, info, {CanvasPosition = environment.Vector2.new(0, position)})
+		zec.Motion.tween(scroll, info, {CanvasPosition = environment.Vector2.new(0, position)})
 	end
 
 	function class._searchJump(window, result)
@@ -6126,7 +6126,7 @@ function NovaWindow.createClass(environment, nova)
 		window:_searchClose()
 		window.SearchBox.Text = ""
 		environment.pcall(function() window.SearchBox:ReleaseFocus() end)
-		nova.Sound.play("click")
+		zec.Sound.play("click")
 		if window.Current ~= tab then window:SelectTab(tab) end
 		if result.kind == "tab" then return end
 		local section = result.sec
@@ -6149,15 +6149,15 @@ function NovaWindow.createClass(environment, nova)
 	end
 
 	function class.Search(window, query)
-		nova.trace("Search")
+		zec.trace("Search")
 		if window.Query ~= "" then
 			for _, tab in ipairs(window.TabList) do
 				for _, entry in ipairs(tab.Rows) do
 					if entry.searchHidden then entry.searchHidden = false; entry.refresh() end
 				end
 				for _, section in ipairs(tab.Sections) do section:_refreshVisibility() end
-				if tab.Label and not window.SidebarCollapsed then nova.Motion.tween(tab.Label, "Quick", {TextTransparency = 0}) end
-				if tab.IconImg then nova.Motion.tween(tab.IconImg, "Quick", {ImageTransparency = 0}) end
+				if tab.Label and not window.SidebarCollapsed then zec.Motion.tween(tab.Label, "Quick", {TextTransparency = 0}) end
+				if tab.IconImg then zec.Motion.tween(tab.IconImg, "Quick", {ImageTransparency = 0}) end
 			end
 		end
 		window.Query = ""
@@ -6176,7 +6176,7 @@ function NovaWindow.createClass(environment, nova)
 
 		local isDragging, start, origin, startedInput
 		target.InputBegan:Connect(function(input)
-			if not nova.U.isClick(input) then
+			if not zec.U.isClick(input) then
 				return
 			end
 
@@ -6195,8 +6195,8 @@ function NovaWindow.createClass(environment, nova)
 			end)
 		end)
 
-		nova.U.connect(nova.Services.UserInputService.InputChanged, function(input)
-			if not isDragging or not nova.U.sameMove(input, startedInput) then
+		zec.U.connect(zec.Services.UserInputService.InputChanged, function(input)
+			if not isDragging or not zec.U.sameMove(input, startedInput) then
 				return
 			end
 
@@ -6229,7 +6229,7 @@ function NovaWindow.createClass(environment, nova)
 	function class._resize(window, target)
 		local isResizing, start, originalSize, origin, startedInput
 		target.InputBegan:Connect(function(input)
-			if not nova.U.isClick(input) then
+			if not zec.U.isClick(input) then
 				return
 			end
 
@@ -6249,8 +6249,8 @@ function NovaWindow.createClass(environment, nova)
 			end)
 		end)
 
-		nova.U.connect(nova.Services.UserInputService.InputChanged, function(input)
-			if not isResizing or not nova.U.sameMove(input, startedInput) then
+		zec.U.connect(zec.Services.UserInputService.InputChanged, function(input)
+			if not isResizing or not zec.U.sameMove(input, startedInput) then
 				return
 			end
 
@@ -6341,7 +6341,7 @@ function NovaWindow.createClass(environment, nova)
 	end
 
 	function class.SetAutoFit(window, isEnabled)
-		nova.trace("SetAutoFit")
+		zec.trace("SetAutoFit")
 		window.AutoFit = isEnabled and true or false
 		window.State.set("autoFit", window.AutoFit)
 
@@ -6358,9 +6358,9 @@ function NovaWindow.createClass(environment, nova)
 		local camera = environment.workspace.CurrentCamera
 		local function applyScale()
 			local viewport = camera and camera.ViewportSize or environment.Vector2.new(1280, 720)
-			local factor = window.AutoFit and nova.screenFactor(viewport) or 1
+			local factor = window.AutoFit and zec.screenFactor(viewport) or 1
 			window.ScreenFactor = factor
-			window.OverlayScale = window.AutoFit and nova.U.clamp(factor, 0.6, 1.2) or 1
+			window.OverlayScale = window.AutoFit and zec.U.clamp(factor, 0.6, 1.2) or 1
 
 			if window.IsTouch then
 				window:_scaleTouch(viewport)
@@ -6375,7 +6375,7 @@ function NovaWindow.createClass(environment, nova)
 			end
 
 			window.Scale.Scale = window.AutoScale * window.UserScale
-			window.ToastScale.Scale = nova.U.clamp(environment.math.min(window.OverlayScale, viewport.X / 900), 0.55, 1.2)
+			window.ToastScale.Scale = zec.U.clamp(environment.math.min(window.OverlayScale, viewport.X / 900), 0.55, 1.2)
 			window:_syncLayers()
 
 			if not window.Scaling and not window.HomePos then
@@ -6398,22 +6398,22 @@ function NovaWindow.createClass(environment, nova)
 		applyScale()
 
 		if camera then
-			nova.U.connect(camera:GetPropertyChangedSignal("ViewportSize"), applyScale, window.Conns)
+			zec.U.connect(camera:GetPropertyChangedSignal("ViewportSize"), applyScale, window.Conns)
 		end
 
 		window._applyScale = applyScale
 	end
 
 	function class._scaleTouch(window, viewport)
-		local baseScale = nova.U.clamp((viewport.Y - 16) / 440, 0.55, 1)
-		local scale = nova.U.clamp(baseScale * window.UserScale / environment.math.max(window.DefaultScale or 1, 0.1), 0.45, 1.3)
+		local baseScale = zec.U.clamp((viewport.Y - 16) / 440, 0.55, 1)
+		local scale = zec.U.clamp(baseScale * window.UserScale / environment.math.max(window.DefaultScale or 1, 0.1), 0.45, 1.3)
 		local maxWidth = environment.math.floor(environment.math.min(window.BaseSize.X, (viewport.X - 16) / scale))
 		local maxHeight = environment.math.floor(environment.math.min(window.BaseSize.Y, (viewport.Y - 16) / scale))
 		local width, height
 
 		if window.TouchSize then
-			width = environment.math.floor(nova.U.clamp(window.TouchSize.X, environment.math.min(360, maxWidth), maxWidth))
-			height = environment.math.floor(nova.U.clamp(window.TouchSize.Y, environment.math.min(240, maxHeight), maxHeight))
+			width = environment.math.floor(zec.U.clamp(window.TouchSize.X, environment.math.min(360, maxWidth), maxWidth))
+			height = environment.math.floor(zec.U.clamp(window.TouchSize.Y, environment.math.min(240, maxHeight), maxHeight))
 		end
 
 		if not window.TouchSize then
@@ -6444,17 +6444,17 @@ function NovaWindow.createClass(environment, nova)
 			window.Root.Size = size
 		end
 
-		window.AutoScale = nova.U.clamp(scale * fit, 0.3, 1.8) / userScale
+		window.AutoScale = zec.U.clamp(scale * fit, 0.3, 1.8) / userScale
 	end
 
 	function class._scaleManual(window, viewport)
 		local scale = environment.math.min(1, (viewport.X - 30) / window.Size.X, (viewport.Y - 30) / window.Size.Y)
-		window.AutoScale = nova.U.clamp(scale, 0.45, 1)
+		window.AutoScale = zec.U.clamp(scale, 0.45, 1)
 	end
 
 	function class.SetScale(window, value)
-		nova.trace("SetScale")
-		window.UserScale = nova.U.clamp(environment.tonumber(value) or 1, 0.6, 1.5)
+		zec.trace("SetScale")
+		window.UserScale = zec.U.clamp(environment.tonumber(value) or 1, 0.6, 1.5)
 		window.State.set("scale", window.UserScale)
 
 		if window._applyScale then
@@ -6465,7 +6465,7 @@ function NovaWindow.createClass(environment, nova)
 	return class
 end
 
-function NovaWindow.screenFactor(environment, utility, viewport)
+function ZecWindow.screenFactor(environment, utility, viewport)
 	if not viewport then
 		local camera = environment.workspace.CurrentCamera
 		viewport = camera and camera.ViewportSize or environment.Vector2.new(1920, 1000)
@@ -6480,7 +6480,7 @@ function NovaWindow.screenFactor(environment, utility, viewport)
 	return utility.clamp(factor, 0.5, 1.3)
 end
 
-function NovaSection.createClass(environment, nova)
+function ZecSection.createClass(environment, zec)
 	local class = {}
 	class.__index = class
 
@@ -6520,15 +6520,15 @@ function NovaSection.createClass(environment, nova)
 		local scale = math.max(window.Scale.Scale, 0.1)
 		section.BodyToken = (section.BodyToken or 0) + 1
 		local token = section.BodyToken
-		local preset = (immediate or not nova.Motion.enabled) and environment.TweenInfo.new(0) or "Base"
-		nova.Motion.tween(section.Chev, preset, {Rotation = collapsed and -90 or 0})
-		nova.Motion.tween(section.HeadLine, preset, {BackgroundTransparency = collapsed and 1 or 0.5})
+		local preset = (immediate or not zec.Motion.enabled) and environment.TweenInfo.new(0) or "Base"
+		zec.Motion.tween(section.Chev, preset, {Rotation = collapsed and -90 or 0})
+		zec.Motion.tween(section.HeadLine, preset, {BackgroundTransparency = collapsed and 1 or 0.5})
 		local height = math.ceil(content.AbsoluteSize.Y / scale) + 16
 		local info = environment.TweenInfo.new(0.32, environment.Enum.EasingStyle.Quint, environment.Enum.EasingDirection.Out)
 		if collapsed then
 			body.AutomaticSize = environment.Enum.AutomaticSize.None
 			body.Size = environment.UDim2.new(1, 0, 0, immediate and 0 or height)
-			if not immediate then nova.Motion.tween(body, info, {Size = environment.UDim2.new(1, 0, 0, 0)}) end
+			if not immediate then zec.Motion.tween(body, info, {Size = environment.UDim2.new(1, 0, 0, 0)}) end
 			return
 		end
 		body.AutomaticSize = environment.Enum.AutomaticSize.None
@@ -6537,7 +6537,7 @@ function NovaSection.createClass(environment, nova)
 			body.Size = environment.UDim2.new(1, 0, 0, 0)
 			return
 		end
-		nova.Motion.tween(body, info, {Size = environment.UDim2.new(1, 0, 0, height)})
+		zec.Motion.tween(body, info, {Size = environment.UDim2.new(1, 0, 0, height)})
 		environment.task.delay(0.34, function()
 			if section.BodyToken == token and not section.Collapsed then
 				body.AutomaticSize = environment.Enum.AutomaticSize.Y
@@ -6548,7 +6548,7 @@ function NovaSection.createClass(environment, nova)
 
 	function class.Colorpicker(section, options)
 		options = options or {}
-		local window, utility, theme = section.Window, nova.U, nova.Theme
+		local window, utility, theme = section.Window, zec.U, zec.Theme
 		local row = section:_row({Text = options.Text, Desc = options.Desc, Tooltip = options.Tooltip, Reserve = 150,
 			Indent = options.Indent, Order = options.Order, Parent = options.Parent})
 		local color = environment.typeof(options.Default) == "Color3" and options.Default or environment.Color3.new(1, 1, 1)
@@ -6560,7 +6560,7 @@ function NovaSection.createClass(environment, nova)
 			if state.alphaEnabled and state.alpha < 0.995 then return hex(color) .. "  " .. math.floor(state.alpha * 100 + 0.5) .. "%" end
 			return hex(color)
 		end
-		local label = nova.label({Parent = row.Right, Text = description(), Font = nova.Font.Semi(), Size = 12, Box = environment.UDim2.new(0, 0, 0, 20),
+		local label = zec.label({Parent = row.Right, Text = description(), Font = zec.Font.Semi(), Size = 12, Box = environment.UDim2.new(0, 0, 0, 20),
 			Auto = environment.Enum.AutomaticSize.X, AlignX = environment.Enum.TextXAlignment.Right, Color = "Faint", Z = 3, Name = "Hex"})
 		label.LayoutOrder = 5
 		local titleWidth
@@ -6586,13 +6586,13 @@ function NovaSection.createClass(environment, nova)
 		local swatch = utility.new("TextButton", {Name = "Swatch", Text = "", AutoButtonColor = false, Size = environment.UDim2.fromOffset(44, 24),
 			BackgroundTransparency = 1, LayoutOrder = 10, ZIndex = 3, Parent = row.Right})
 		local swatchScale = utility.new("UIScale", {Parent = swatch})
-		local checker = nova.Tex.image(swatch, "checker", {Name = "Checker", Size = environment.UDim2.fromScale(1, 1), ZIndex = 3})
+		local checker = zec.Tex.image(swatch, "checker", {Name = "Checker", Size = environment.UDim2.fromScale(1, 1), ZIndex = 3})
 		if checker then utility.corner(checker, 8) end
 		local fill = utility.new("Frame", {Name = "Fill", Size = environment.UDim2.fromScale(1, 1), BorderSizePixel = 0, BackgroundColor3 = color,
 			BackgroundTransparency = state.alphaEnabled and 1 - state.alpha or 0, ZIndex = 4, Parent = swatch})
 		utility.corner(fill, 8)
-		nova.Tex.image(swatch, "gloss9", {Size = environment.UDim2.fromScale(1, 1), SliceScale = 0.57, ImageTransparency = 0.75, ZIndex = 5})
-		local rim = nova.Tex.image(swatch, "rim9", {Size = environment.UDim2.fromScale(1, 1), SliceScale = 0.57, ImageTransparency = 0.3, ZIndex = 6})
+		zec.Tex.image(swatch, "gloss9", {Size = environment.UDim2.fromScale(1, 1), SliceScale = 0.57, ImageTransparency = 0.75, ZIndex = 5})
+		local rim = zec.Tex.image(swatch, "rim9", {Size = environment.UDim2.fromScale(1, 1), SliceScale = 0.57, ImageTransparency = 0.3, ZIndex = 6})
 		if rim then
 			theme.bind(rim, "ImageColor3", "Glass")
 		else
@@ -6607,13 +6607,13 @@ function NovaSection.createClass(environment, nova)
 			label.Text = description()
 			if state.updatePopup then state.updatePopup() end
 			if notify ~= false then
-				nova.safe(options.Callback, color, state.alpha)
-				if picker.Changed then nova.safe(picker.Changed, color, state.alpha) end
+				zec.safe(options.Callback, color, state.alpha)
+				if picker.Changed then zec.safe(picker.Changed, color, state.alpha) end
 			end
 		end
 		swatch.MouseButton1Click:Connect(function() section:_colorPopup(swatch, swatchScale, state, color, update, hex) end)
-		swatch.MouseEnter:Connect(function() if not swatchScale:GetAttribute("open") then nova.Motion.tween(swatchScale, "Quick", {Scale = 1.06}) end end)
-		utility.leave(swatch, function() nova.Motion.tween(swatchScale, "Quick", {Scale = 1}) end)
+		swatch.MouseEnter:Connect(function() if not swatchScale:GetAttribute("open") then zec.Motion.tween(swatchScale, "Quick", {Scale = 1.06}) end end)
+		utility.leave(swatch, function() zec.Motion.tween(swatchScale, "Quick", {Scale = 1}) end)
 		local function setColor(nextColor, alpha, notify)
 			if environment.typeof(nextColor) ~= "Color3" then return end
 			state.hue, state.saturation, state.value = nextColor:ToHSV()
@@ -6632,13 +6632,13 @@ function NovaSection.createClass(environment, nova)
 	end
 
 	function class._colorPopup(section, swatch, swatchScale, state, originalColor, update, hex)
-		local window, utility, theme = section.Window, nova.U, nova.Theme
-		nova.Sound.play("click")
+		local window, utility, theme = section.Window, zec.U, zec.Theme
+		zec.Sound.play("click")
 		local frame, popup, popupScale = window:PopupShell(236, 234)
 		local x, y, _, above = window:PopupPlace(swatch, 236, 234, "right")
 		frame.Position = environment.UDim2.fromOffset(x, y)
 		window:PopupReveal(frame, popup, popupScale, above == 1)
-		nova.Motion.tween(swatchScale, "Quick", {Scale = 0.94})
+		zec.Motion.tween(swatchScale, "Quick", {Scale = 0.94})
 		local originalAlpha = state.alpha
 		local white = environment.Color3.new(1, 1, 1)
 		local black = environment.Color3.new(0, 0, 0)
@@ -6662,12 +6662,12 @@ function NovaSection.createClass(environment, nova)
 		local blackLayer = utility.new("Frame", {Size = environment.UDim2.fromScale(1, 1), BorderSizePixel = 0, BackgroundColor3 = black, ZIndex = 7, Parent = saturation})
 		utility.corner(blackLayer, 9)
 		utility.new("UIGradient", {Transparency = environment.NumberSequence.new(1, 0), Rotation = 90, Parent = blackLayer})
-		local rim = nova.Tex.image(saturation, "rim9", {Size = environment.UDim2.fromScale(1, 1), SliceScale = 0.71, ImageTransparency = 0.6, ZIndex = 8})
+		local rim = zec.Tex.image(saturation, "rim9", {Size = environment.UDim2.fromScale(1, 1), SliceScale = 0.71, ImageTransparency = 0.6, ZIndex = 8})
 		if rim then theme.bind(rim, "ImageColor3", "Glass") end
 		local saturationKnob = makeKnob(saturation, 14)
 		local preview = utility.new("Frame", {Name = "Preview", Position = environment.UDim2.fromOffset(12, 148), Size = environment.UDim2.fromOffset(34, 34),
 			BackgroundTransparency = 1, ZIndex = 5, Parent = popup})
-		local checker = nova.Tex.image(preview, "checker", {Size = environment.UDim2.fromScale(1, 1), ZIndex = 5})
+		local checker = zec.Tex.image(preview, "checker", {Size = environment.UDim2.fromScale(1, 1), ZIndex = 5})
 		if checker then utility.corner(checker, environment.UDim.new(1, 0)) end
 		local previewFill = utility.new("Frame", {Name = "Fill", Size = environment.UDim2.fromScale(1, 1), BorderSizePixel = 0, BackgroundColor3 = state.color, ZIndex = 6, Parent = preview})
 		utility.corner(previewFill, environment.UDim.new(1, 0))
@@ -6686,7 +6686,7 @@ function NovaSection.createClass(environment, nova)
 			alphaTrack = utility.new("TextButton", {Name = "Alpha", Text = "", AutoButtonColor = false, Position = environment.UDim2.fromOffset(60, 170),
 				Size = environment.UDim2.fromOffset(157, 10), BorderSizePixel = 0, BackgroundTransparency = 1, ZIndex = 5, Parent = popup})
 			utility.corner(alphaTrack, environment.UDim.new(1, 0))
-			checker = nova.Tex.image(alphaTrack, "checker", {Size = environment.UDim2.fromScale(1, 1), ZIndex = 5})
+			checker = zec.Tex.image(alphaTrack, "checker", {Size = environment.UDim2.fromScale(1, 1), ZIndex = 5})
 			if checker then utility.corner(checker, environment.UDim.new(1, 0)) end
 			alphaFill = utility.new("Frame", {Size = environment.UDim2.fromScale(1, 1), BorderSizePixel = 0, BackgroundColor3 = state.color, ZIndex = 6, Parent = alphaTrack})
 			utility.corner(alphaFill, environment.UDim.new(1, 0))
@@ -6695,53 +6695,53 @@ function NovaSection.createClass(environment, nova)
 		end
 		local alphaWidth = state.alphaEnabled and 56 or 0
 		local hexWidth = 178 - (state.alphaEnabled and alphaWidth + 6 or 0)
-		local hexField, hexStroke = nova.field(popup, {Name = "HexField", Size = environment.UDim2.fromOffset(hexWidth, 28), Z = 5})
+		local hexField, hexStroke = zec.field(popup, {Name = "HexField", Size = environment.UDim2.fromOffset(hexWidth, 28), Z = 5})
 		hexField.Position = environment.UDim2.fromOffset(12, 194)
-		nova.label({Parent = hexField, Text = "#", Font = nova.Font.Semi(), Size = 12, Pos = environment.UDim2.fromOffset(9, 0),
+		zec.label({Parent = hexField, Text = "#", Font = zec.Font.Semi(), Size = 12, Pos = environment.UDim2.fromOffset(9, 0),
 			Box = environment.UDim2.fromOffset(10, 28), Color = "Faint", Z = 6})
 		local hexBox = utility.new("TextBox", {BackgroundTransparency = 1, Position = environment.UDim2.fromOffset(20, 0), Size = environment.UDim2.new(1, -26, 1, 0),
-			Text = "", FontFace = nova.Font.Semi(), TextSize = 13, ClearTextOnFocus = false, TextXAlignment = environment.Enum.TextXAlignment.Left, ZIndex = 6, Parent = hexField})
+			Text = "", FontFace = zec.Font.Semi(), TextSize = 13, ClearTextOnFocus = false, TextXAlignment = environment.Enum.TextXAlignment.Left, ZIndex = 6, Parent = hexField})
 		theme.bind(hexBox, "TextColor3", "Text")
 		local alphaBox, alphaStroke
 		if state.alphaEnabled then
 			local field
-			field, alphaStroke = nova.field(popup, {Name = "AlphaField", Size = environment.UDim2.fromOffset(alphaWidth, 28), Z = 5})
+			field, alphaStroke = zec.field(popup, {Name = "AlphaField", Size = environment.UDim2.fromOffset(alphaWidth, 28), Z = 5})
 			field.Position = environment.UDim2.fromOffset(12 + hexWidth + 6, 194)
 			alphaBox = utility.new("TextBox", {BackgroundTransparency = 1, Position = environment.UDim2.fromOffset(8, 0), Size = environment.UDim2.new(1, -24, 1, 0),
-				Text = "", FontFace = nova.Font.Semi(), TextSize = 13, ClearTextOnFocus = false, TextXAlignment = environment.Enum.TextXAlignment.Right, ZIndex = 6, Parent = field})
+				Text = "", FontFace = zec.Font.Semi(), TextSize = 13, ClearTextOnFocus = false, TextXAlignment = environment.Enum.TextXAlignment.Right, ZIndex = 6, Parent = field})
 			theme.bind(alphaBox, "TextColor3", "Text")
-			nova.label({Parent = field, Text = "%", Font = nova.Font.Semi(), Size = 12, Anchor = environment.Vector2.new(1, 0), Pos = environment.UDim2.new(1, -8, 0, 0),
+			zec.label({Parent = field, Text = "%", Font = zec.Font.Semi(), Size = 12, Anchor = environment.Vector2.new(1, 0), Pos = environment.UDim2.new(1, -8, 0, 0),
 				Box = environment.UDim2.fromOffset(12, 28), AlignX = environment.Enum.TextXAlignment.Right, Color = "Faint", Z = 6})
 		end
-		local revert, revertStroke = nova.field(popup, {Class = "TextButton", Name = "Revert", Size = environment.UDim2.fromOffset(28, 28), Z = 5})
+		local revert, revertStroke = zec.field(popup, {Class = "TextButton", Name = "Revert", Size = environment.UDim2.fromOffset(28, 28), Z = 5})
 		revert.Position = environment.UDim2.fromOffset(196, 194)
-		local revertIcon = nova.icon({Parent = revert, Icon = "rotate-ccw", Size = 13, Pos = environment.UDim2.fromScale(0.5, 0.5),
+		local revertIcon = zec.icon({Parent = revert, Icon = "rotate-ccw", Size = 13, Pos = environment.UDim2.fromScale(0.5, 0.5),
 			Anchor = environment.Vector2.new(0.5, 0.5), Color = "Muted", Z = 6})
 		revert.MouseEnter:Connect(function()
-			nova.paint(revertIcon, "ImageColor3", "Text", "Quick")
-			nova.paint(revertStroke, "Color", "Accent", "Quick")
-			nova.Motion.tween(revertStroke, "Quick", {Transparency = 0.5})
+			zec.paint(revertIcon, "ImageColor3", "Text", "Quick")
+			zec.paint(revertStroke, "Color", "Accent", "Quick")
+			zec.Motion.tween(revertStroke, "Quick", {Transparency = 0.5})
 		end)
 		utility.leave(revert, function()
-			nova.paint(revertIcon, "ImageColor3", "Muted", "Quick")
-			nova.paint(revertStroke, "Color", "Glass", "Quick")
-			nova.Motion.tween(revertStroke, "Quick", {Transparency = 0.84})
+			zec.paint(revertIcon, "ImageColor3", "Muted", "Quick")
+			zec.paint(revertStroke, "Color", "Glass", "Quick")
+			zec.Motion.tween(revertStroke, "Quick", {Transparency = 0.84})
 		end)
 		local smooth = environment.TweenInfo.new(0.08, environment.Enum.EasingStyle.Quad, environment.Enum.EasingDirection.Out)
 		local first = true
 		state.updatePopup = function()
 			local info = first and environment.TweenInfo.new(0) or smooth
 			first = false
-			nova.Motion.tween(saturationKnob, info, {Position = environment.UDim2.fromScale(state.saturation, 1 - state.value)})
+			zec.Motion.tween(saturationKnob, info, {Position = environment.UDim2.fromScale(state.saturation, 1 - state.value)})
 			saturationKnob.BackgroundColor3 = state.color
 			saturation.BackgroundColor3 = environment.Color3.fromHSV(state.hue, 1, 1)
-			nova.Motion.tween(hueKnob, info, {Position = environment.UDim2.fromScale(state.hue, 0.5)})
+			zec.Motion.tween(hueKnob, info, {Position = environment.UDim2.fromScale(state.hue, 0.5)})
 			hueKnob.BackgroundColor3 = environment.Color3.fromHSV(state.hue, 1, 1)
 			previewFill.BackgroundColor3 = state.color
 			previewFill.BackgroundTransparency = state.alphaEnabled and 1 - state.alpha or 0
 			if alphaTrack then
 				alphaFill.BackgroundColor3 = state.color
-				nova.Motion.tween(alphaKnob, info, {Position = environment.UDim2.fromScale(state.alpha, 0.5)})
+				zec.Motion.tween(alphaKnob, info, {Position = environment.UDim2.fromScale(state.alpha, 0.5)})
 				alphaKnob.BackgroundColor3 = state.color
 				if not alphaBox:IsFocused() then alphaBox.Text = tostring(math.floor(state.alpha * 100 + 0.5)) end
 			end
@@ -6761,14 +6761,14 @@ function NovaSection.createClass(environment, nova)
 		local function begin(kind, knob, event)
 			if not utility.isClick(event) then return end
 			dragging, started = kind, event
-			if knob then nova.Motion.tween(knob, "Quick", {Size = environment.UDim2.fromOffset(17, 17)}) end
+			if knob then zec.Motion.tween(knob, "Quick", {Size = environment.UDim2.fromOffset(17, 17)}) end
 			move(event.Position)
 		end
 		local function finish()
 			for _, knob in ipairs({saturationKnob, hueKnob, alphaKnob}) do
 				if knob then
 					local info = environment.TweenInfo.new(0.25, environment.Enum.EasingStyle.Quint, environment.Enum.EasingDirection.Out)
-					nova.Motion.tween(knob, info, {Size = environment.UDim2.fromOffset(14, 14)})
+					zec.Motion.tween(knob, info, {Size = environment.UDim2.fromOffset(14, 14)})
 				end
 			end
 			dragging = nil
@@ -6776,7 +6776,7 @@ function NovaSection.createClass(environment, nova)
 		saturation.InputBegan:Connect(function(event) begin("sv", saturationKnob, event) end)
 		hue.InputBegan:Connect(function(event) begin("hue", hueKnob, event) end)
 		if alphaTrack then alphaTrack.InputBegan:Connect(function(event) begin("alpha", alphaKnob, event) end) end
-		local input = nova.Services.UserInputService
+		local input = zec.Services.UserInputService
 		local connections = {
 			input.InputChanged:Connect(function(event) if dragging and utility.sameMove(event, started) then move(event.Position) end end),
 			input.InputEnded:Connect(function(event) if dragging and utility.sameEnd(event, started) then finish() end end),
@@ -6785,18 +6785,18 @@ function NovaSection.createClass(environment, nova)
 			state.hue, state.saturation, state.value = originalColor:ToHSV()
 			state.alpha = originalAlpha
 			update(true)
-			nova.Sound.play("tick")
+			zec.Sound.play("tick")
 			local info = environment.TweenInfo.new(0.35, environment.Enum.EasingStyle.Quint, environment.Enum.EasingDirection.Out)
-			nova.Motion.tween(revertIcon, info, {Rotation = -360})
+			zec.Motion.tween(revertIcon, info, {Rotation = -360})
 			environment.task.delay(0.36, function() revertIcon.Rotation = 0 end)
 		end)
 		hexBox.Focused:Connect(function()
-			nova.paint(hexStroke, "Color", "Accent", "Quick")
-			nova.Motion.tween(hexStroke, "Quick", {Transparency = 0.25})
+			zec.paint(hexStroke, "Color", "Accent", "Quick")
+			zec.Motion.tween(hexStroke, "Quick", {Transparency = 0.25})
 		end)
 		hexBox.FocusLost:Connect(function()
-			nova.paint(hexStroke, "Color", "Glass", "Quick")
-			nova.Motion.tween(hexStroke, "Quick", {Transparency = 0.84})
+			zec.paint(hexStroke, "Color", "Glass", "Quick")
+			zec.Motion.tween(hexStroke, "Quick", {Transparency = 0.84})
 			local text = hexBox.Text
 			local red, green, blue = string.match(text, "^%s*(%d+)%s*[,;%s]%s*(%d+)%s*[,;%s]%s*(%d+)%s*$")
 			if red then
@@ -6817,12 +6817,12 @@ function NovaSection.createClass(environment, nova)
 		end)
 		if alphaBox then
 			alphaBox.Focused:Connect(function()
-				nova.paint(alphaStroke, "Color", "Accent", "Quick")
-				nova.Motion.tween(alphaStroke, "Quick", {Transparency = 0.25})
+				zec.paint(alphaStroke, "Color", "Accent", "Quick")
+				zec.Motion.tween(alphaStroke, "Quick", {Transparency = 0.25})
 			end)
 			alphaBox.FocusLost:Connect(function()
-				nova.paint(alphaStroke, "Color", "Glass", "Quick")
-				nova.Motion.tween(alphaStroke, "Quick", {Transparency = 0.84})
+				zec.paint(alphaStroke, "Color", "Glass", "Quick")
+				zec.Motion.tween(alphaStroke, "Quick", {Transparency = 0.84})
 				local value = tonumber((alphaBox.Text:gsub("%%", "")))
 				if value then state.alpha = math.clamp(value, 0, 100) / 100; update(true) end
 				state.updatePopup()
@@ -6831,7 +6831,7 @@ function NovaSection.createClass(environment, nova)
 		window:OpenPopup({close = function()
 			for _, connection in ipairs(connections) do connection:Disconnect() end
 			state.updatePopup = nil
-			nova.Motion.tween(swatchScale, "Quick", {Scale = 1})
+			zec.Motion.tween(swatchScale, "Quick", {Scale = 1})
 			window:PopupConceal(frame, popup)
 			environment.task.delay(0.18, function() frame:Destroy() end)
 		end})
@@ -6839,7 +6839,7 @@ function NovaSection.createClass(environment, nova)
 
 	function class.Dropdown(section, options)
 		options = options or {}
-		local window, utility, theme = section.Window, nova.U, nova.Theme
+		local window, utility, theme = section.Window, zec.U, zec.Theme
 		local inline = section.Nested == true and options.Inline ~= true
 		local row = section:_row({Text = options.Text, Desc = options.Desc, Tooltip = options.Tooltip, Reserve = inline and 0 or 190,
 			Height = inline and (options.Desc and 74 or 60) or nil, Indent = options.Indent, Order = options.Order, Parent = options.Parent})
@@ -6864,7 +6864,7 @@ function NovaSection.createClass(environment, nova)
 		local box, stroke
 		if inline then
 			local x = 10 + row.Indent
-			box, stroke = nova.field(row.Frame, {Class = "TextButton", Name = "Box", Size = environment.UDim2.new(1, -(x + 10), 0, 28)})
+			box, stroke = zec.field(row.Frame, {Class = "TextButton", Name = "Box", Size = environment.UDim2.new(1, -(x + 10), 0, 28)})
 			box.Position = environment.UDim2.fromOffset(x, row.Frame.Size.Y.Offset - 33)
 			row.Title.Position = environment.UDim2.fromOffset(x, 5)
 			row.Title.Size = environment.UDim2.new(1, -(x + 10), 0, 18)
@@ -6874,7 +6874,7 @@ function NovaSection.createClass(environment, nova)
 			end
 			row.Right.Visible = false
 		else
-			box, stroke = nova.field(row.Right, {Class = "TextButton", Name = "Box", Size = environment.UDim2.fromOffset(150, 30)})
+			box, stroke = zec.field(row.Right, {Class = "TextButton", Name = "Box", Size = environment.UDim2.fromOffset(150, 30)})
 		end
 		local titleWidth
 		local function measureTitle()
@@ -6897,14 +6897,14 @@ function NovaSection.createClass(environment, nova)
 		row.Title:GetPropertyChangedSignal("Text"):Connect(measureTitle)
 		row.Title:GetPropertyChangedSignal("FontFace"):Connect(measureTitle)
 		measureTitle()
-		local label = nova.label({Parent = box, Text = "", Font = nova.Font.Medium(), Size = 13, Pos = environment.UDim2.fromOffset(12, 0),
+		local label = zec.label({Parent = box, Text = "", Font = zec.Font.Medium(), Size = 13, Pos = environment.UDim2.fromOffset(12, 0),
 			Box = environment.UDim2.new(1, -46, 1, 0), Truncate = true, Z = 3})
 		local valueIcon = utility.new("ImageLabel", {Name = "ValueIcon", BackgroundTransparency = 1, AnchorPoint = environment.Vector2.new(0, 0.5),
 			Position = environment.UDim2.new(0, 8, 0.5, 0), Size = environment.UDim2.fromOffset(20, 20), ScaleType = environment.Enum.ScaleType.Fit, Visible = false, ZIndex = 3, Parent = box})
 		utility.corner(valueIcon, 5)
 		utility.new("Frame", {Name = "Divider", AnchorPoint = environment.Vector2.new(1, 0.5), Position = environment.UDim2.new(1, -30, 0.5, 0),
 			Size = environment.UDim2.new(0, 1, 1, -12), BorderSizePixel = 0, BackgroundColor3 = environment.Color3.new(1, 1, 1), BackgroundTransparency = 0.9, ZIndex = 3, Parent = box})
-		local chevron = nova.icon({Parent = box, Icon = "chevron-down", Size = 14, Pos = environment.UDim2.new(1, -15, 0.5, 0),
+		local chevron = zec.icon({Parent = box, Icon = "chevron-down", Size = 14, Pos = environment.UDim2.new(1, -15, 0.5, 0),
 			Anchor = environment.Vector2.new(0.5, 0.5), Color = "Muted", Z = 3})
 		local dropdown = {Row = row.Frame, Type = "Dropdown"}
 		local function display()
@@ -6913,13 +6913,13 @@ function NovaSection.createClass(environment, nova)
 				local labels = {}
 				for _, item in ipairs(items) do if selected[item.value] then table.insert(labels, item.label) end end
 				local joined = table.concat(labels, ", ")
-				label.Text = #labels == 0 and (options.Placeholder or nova.tr("None")) or ((#labels == 1 or #joined <= 13) and joined or #labels .. " " .. nova.tr("selected"))
+				label.Text = #labels == 0 and (options.Placeholder or zec.tr("None")) or ((#labels == 1 or #joined <= 13) and joined or #labels .. " " .. zec.tr("selected"))
 			else
 				local text
 				for _, item in ipairs(items) do
 					if item.value == value then text, image = item.label, item.image; break end
 				end
-				label.Text = text or (value ~= nil and tostring(value)) or (options.Placeholder or nova.tr("Select"))
+				label.Text = text or (value ~= nil and tostring(value)) or (options.Placeholder or zec.tr("Select"))
 			end
 			if image then
 				valueIcon.Image, valueIcon.Visible = image, true
@@ -6950,10 +6950,10 @@ function NovaSection.createClass(environment, nova)
 		local function open()
 			if opened then window:ClosePopups(); return end
 			opened = true
-			nova.Sound.play("click")
+			zec.Sound.play("click")
 			local scale = math.max(window.PopScale.Scale, 0.1)
 			local minWidth = 96
-			for _, item in ipairs(items) do minWidth = math.max(minWidth, utility.textWidth(item.label, nova.Font.Medium(), 13) + 56) end
+			for _, item in ipairs(items) do minWidth = math.max(minWidth, utility.textWidth(item.label, zec.Font.Medium(), 13) + 56) end
 			local width = math.min(math.max(box.AbsoluteSize.X / scale, minWidth), 280)
 			local filterHeight = #items > 8 and 42 or 0
 			local height = math.min(#items, 8) * 32 + 8 + filterHeight
@@ -6961,10 +6961,10 @@ function NovaSection.createClass(environment, nova)
 			local x, y, _, above = window:PopupPlace(box, width, height, "right")
 			frame.Position = environment.UDim2.fromOffset(x, y)
 			window:PopupReveal(frame, popup, popupScale, above == 1)
-			nova.Motion.tween(chevron, "Base", {Rotation = 180})
-			nova.paint(stroke, "Color", "Accent", "Quick")
-			nova.Motion.tween(stroke, "Quick", {Transparency = 0.25})
-			nova.paint(chevron, "ImageColor3", "Accent", "Quick")
+			zec.Motion.tween(chevron, "Base", {Rotation = 180})
+			zec.paint(stroke, "Color", "Accent", "Quick")
+			zec.Motion.tween(stroke, "Quick", {Transparency = 0.25})
+			zec.paint(chevron, "ImageColor3", "Accent", "Quick")
 			local filter, rows = "", {}
 			local list = utility.new("ScrollingFrame", {Name = "List", Position = environment.UDim2.fromOffset(0, filterHeight), Size = environment.UDim2.new(1, 0, 1, -filterHeight),
 				BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 2, CanvasSize = environment.UDim2.new(), AutomaticCanvasSize = environment.Enum.AutomaticSize.Y, ZIndex = 61, Parent = popup})
@@ -6988,44 +6988,44 @@ function NovaSection.createClass(environment, nova)
 						utility.corner(icon, 6)
 						textX = 37
 					end
-					local optionLabel = nova.label({Parent = option, Text = item.label, Font = isSelected and nova.Font.Semi() or nova.Font.Medium(), Size = 13,
+					local optionLabel = zec.label({Parent = option, Text = item.label, Font = isSelected and zec.Font.Semi() or zec.Font.Medium(), Size = 13,
 						Pos = environment.UDim2.fromOffset(textX, 0), Box = environment.UDim2.new(1, -(textX + 27), 1, 0), Truncate = true, Color = "Text", Z = 62})
-					local check = nova.icon({Parent = option, Icon = "check", Size = 14, Pos = environment.UDim2.new(1, -10, 0.5, 0),
+					local check = zec.icon({Parent = option, Icon = "check", Size = 14, Pos = environment.UDim2.new(1, -10, 0.5, 0),
 						Anchor = environment.Vector2.new(1, 0.5), Color = "Accent", Z = 62})
 					if not isSelected then check.ImageTransparency = 1 end
 					local hovering = false
 					local function style()
 						local active = multi and selected[item.value] or not multi and item.value == value
-						nova.paint(option, "BackgroundColor3", active and "Accent" or "Surface2", "Quick")
-						nova.Motion.tween(option, "Quick", {BackgroundTransparency = hovering and (active and 0.68 or 0.5) or (active and 0.8 or 1)})
+						zec.paint(option, "BackgroundColor3", active and "Accent" or "Surface2", "Quick")
+						zec.Motion.tween(option, "Quick", {BackgroundTransparency = hovering and (active and 0.68 or 0.5) or (active and 0.8 or 1)})
 					end
 					option.MouseEnter:Connect(function() hovering = true; style() end)
 					utility.leave(option, function() hovering = false; style() end)
 					option.MouseButton1Click:Connect(function()
-						nova.Sound.play("tick")
+						zec.Sound.play("tick")
 						if multi then
 							selected[item.value] = not selected[item.value] or nil
 							local active = selected[item.value] == true
-							nova.Motion.tween(check, "Quick", {ImageTransparency = active and 0 or 1})
-							optionLabel.FontFace = active and nova.Font.Semi() or nova.Font.Medium()
+							zec.Motion.tween(check, "Quick", {ImageTransparency = active and 0 or 1})
+							optionLabel.FontFace = active and zec.Font.Semi() or zec.Font.Medium()
 							style()
 							display()
-							nova.safe(options.Callback, getValue())
-							if dropdown.Changed then nova.safe(dropdown.Changed, getValue()) end
+							zec.safe(options.Callback, getValue())
+							if dropdown.Changed then zec.safe(dropdown.Changed, getValue()) end
 							return
 						end
 						value = item.value
 						display()
 						window:ClosePopups()
-						nova.safe(options.Callback, value)
-						if dropdown.Changed then nova.safe(dropdown.Changed, value) end
+						zec.safe(options.Callback, value)
+						if dropdown.Changed then zec.safe(dropdown.Changed, value) end
 					end)
 					table.insert(rows, option)
 				end
 			end
 			if filterHeight > 0 then
 				local search = utility.new("TextBox", {Name = "Filter", Position = environment.UDim2.fromOffset(6, 7), Size = environment.UDim2.new(1, -12, 0, 28),
-					BorderSizePixel = 0, Text = "", PlaceholderText = nova.tr("Search") .. "...", FontFace = nova.Font.Medium(), TextSize = 13, ClearTextOnFocus = false,
+					BorderSizePixel = 0, Text = "", PlaceholderText = zec.tr("Search") .. "...", FontFace = zec.Font.Medium(), TextSize = 13, ClearTextOnFocus = false,
 					TextXAlignment = environment.Enum.TextXAlignment.Left, ZIndex = 62, Parent = popup})
 				theme.bind(search, "BackgroundColor3", "Surface")
 				theme.bind(search, "TextColor3", "Text")
@@ -7037,10 +7037,10 @@ function NovaSection.createClass(environment, nova)
 			renderRows()
 			window:OpenPopup({close = function()
 				opened = false
-				nova.Motion.tween(chevron, "Base", {Rotation = 0})
-				nova.paint(stroke, "Color", "Glass", "Quick")
-				nova.Motion.tween(stroke, "Quick", {Transparency = 0.84})
-				nova.paint(chevron, "ImageColor3", "Muted", "Quick")
+				zec.Motion.tween(chevron, "Base", {Rotation = 0})
+				zec.paint(stroke, "Color", "Glass", "Quick")
+				zec.Motion.tween(stroke, "Quick", {Transparency = 0.84})
+				zec.paint(chevron, "ImageColor3", "Muted", "Quick")
 				window:PopupConceal(frame, popup)
 				environment.task.delay(0.18, function() frame:Destroy() end)
 			end})
@@ -7048,15 +7048,15 @@ function NovaSection.createClass(environment, nova)
 		box.MouseButton1Click:Connect(open)
 		box.MouseEnter:Connect(function()
 			if opened then return end
-			nova.paint(stroke, "Color", "Accent", "Quick")
-			nova.Motion.tween(stroke, "Quick", {Transparency = 0.62})
-			nova.paint(chevron, "ImageColor3", "Text", "Quick")
+			zec.paint(stroke, "Color", "Accent", "Quick")
+			zec.Motion.tween(stroke, "Quick", {Transparency = 0.62})
+			zec.paint(chevron, "ImageColor3", "Text", "Quick")
 		end)
 		utility.leave(box, function()
 			if opened then return end
-			nova.paint(stroke, "Color", "Glass", "Quick")
-			nova.Motion.tween(stroke, "Quick", {Transparency = 0.84})
-			nova.paint(chevron, "ImageColor3", "Muted", "Quick")
+			zec.paint(stroke, "Color", "Glass", "Quick")
+			zec.Motion.tween(stroke, "Quick", {Transparency = 0.84})
+			zec.paint(chevron, "ImageColor3", "Muted", "Quick")
 		end)
 		dropdown.Set = function(_, nextValue, silent)
 			if multi then
@@ -7066,7 +7066,7 @@ function NovaSection.createClass(environment, nova)
 				value = nextValue
 			end
 			display()
-			if not silent then nova.safe(options.Callback, getValue()) end
+			if not silent then zec.safe(options.Callback, getValue()) end
 		end
 		dropdown.SetValue = function(_, nextValue) dropdown:Set(nextValue) end
 		dropdown.SetSilent = function(_, nextValue) dropdown:Set(nextValue, true) end
@@ -7086,17 +7086,17 @@ function NovaSection.createClass(environment, nova)
 		local row = section:_row({Text = options.Text, Desc = options.Desc, Tooltip = options.Tooltip, Reserve = 110,
 			Indent = options.Indent, Order = options.Order, Parent = options.Parent})
 		local result = {Row = row.Frame, Type = "Keybind"}
-		local bind = nova.bindChip(window, row.Right, options.Default, function(key)
+		local bind = zec.bindChip(window, row.Right, options.Default, function(key)
 			result.Key = key
 			window:_kbDirty()
-			nova.safe(options.Callback, key)
-			nova.safe(options.ChangedCallback, key)
+			zec.safe(options.Callback, key)
+			zec.safe(options.ChangedCallback, key)
 		end, 10)
 		result.Key = options.Default
-		local input = nova.Services.UserInputService
-		nova.U.connect(input.InputBegan, function(event, processed)
+		local input = zec.Services.UserInputService
+		zec.U.connect(input.InputBegan, function(event, processed)
 			if window.Listening or not options.Pressed or not result.Key or input:GetFocusedTextBox() then return end
-			if nova.bindHit(window, event, result.Key, processed) then nova.safe(options.Pressed, result.Key) end
+			if zec.bindHit(window, event, result.Key, processed) then zec.safe(options.Pressed, result.Key) end
 		end, window.Conns)
 		result.Set = function(_, key)
 			result.Key = key
@@ -7107,7 +7107,7 @@ function NovaSection.createClass(environment, nova)
 			window:RegisterKeybind({kind = "key", name = function() return row.Title.Text end, key = function() return result.Key end,
 				active = function()
 					if type(options.Active) == "function" then return options.Active() and true or false end
-					return nova.keyHeld(result.Key)
+					return zec.keyHeld(result.Key)
 				end,
 				set = function(key) bind.Set(key) end, alive = function() return row.Frame.Parent ~= nil end})
 		end
@@ -7116,14 +7116,14 @@ function NovaSection.createClass(environment, nova)
 		result.SetText = function(_, text) row.SetText(text) end
 		result.SetVisible = function(_, visible) row.SetVisible(visible) end
 		result.SetParentHidden = function(_, hidden) row.SetParentHidden(hidden) end
-		row.SearchExtra = function() return nova.keyName(result.Key) end
+		row.SearchExtra = function() return zec.keyName(result.Key) end
 		result.RowObj, result.Title = row, row.Title
 		return result
 	end
 
 	function class.Toggle(section, options)
 		options = options or {}
-		local window, utility, theme = section.Window, nova.U, nova.Theme
+		local window, utility, theme = section.Window, zec.U, zec.Theme
 		local row = section:_row({Text = options.Text, Desc = options.Desc, Tooltip = options.Tooltip,
 			Reserve = (options.Keybind ~= nil or options.Bind) and 128 or 70, Indent = options.Indent, Order = options.Order, Parent = options.Parent})
 		local value = options.Default and true or false
@@ -7135,15 +7135,15 @@ function NovaSection.createClass(environment, nova)
 		utility.corner(switch, environment.UDim.new(1, 0))
 		local stroke = utility.stroke(switch, environment.Color3.new(1, 1, 1), 1, 0.86)
 		theme.bind(stroke, "Color", "Glass")
-		local glow = nova.Tex.image(switch, "glow", {Name = "Glow", AnchorPoint = environment.Vector2.new(0.5, 0.5), Position = environment.UDim2.fromScale(0.5, 0.5),
+		local glow = zec.Tex.image(switch, "glow", {Name = "Glow", AnchorPoint = environment.Vector2.new(0.5, 0.5), Position = environment.UDim2.fromScale(0.5, 0.5),
 			Size = environment.UDim2.fromOffset(width + 36, height + 32), ImageTransparency = 1, ZIndex = 1})
 		if glow then theme.bind(glow, "ImageColor3", "Accent") end
-		local fill = nova.Tex.image(switch, "pillfill", {Name = "Fill", Size = environment.UDim2.fromScale(1, 1), ZIndex = 2})
-		nova.Tex.image(switch, "trackshade", {Name = "Shade", Size = environment.UDim2.fromScale(1, 1), ZIndex = 3})
+		local fill = zec.Tex.image(switch, "pillfill", {Name = "Fill", Size = environment.UDim2.fromScale(1, 1), ZIndex = 2})
+		zec.Tex.image(switch, "trackshade", {Name = "Shade", Size = environment.UDim2.fromScale(1, 1), ZIndex = 3})
 		if not fill then switch.BackgroundTransparency = 0 end
 		local knob = utility.new("Frame", {Name = "Knob", AnchorPoint = environment.Vector2.new(0, 0.5), Position = environment.UDim2.new(0, 3, 0.5, 0),
 			Size = environment.UDim2.fromOffset(knobSize, knobSize), BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 4, Parent = switch})
-		local face = nova.Tex.image(knob, "knob", {Name = "Face", Size = environment.UDim2.fromScale(1, 1), ZIndex = 4})
+		local face = zec.Tex.image(knob, "knob", {Name = "Face", Size = environment.UDim2.fromScale(1, 1), ZIndex = 4})
 		if face then
 			utility.shadow(face, 0.45, 5, 1.5, 0)
 		else
@@ -7156,13 +7156,13 @@ function NovaSection.createClass(environment, nova)
 			local position = value and width - currentWidth - 3 or 3
 			local info = immediate and environment.TweenInfo.new(0) or environment.TweenInfo.new(0.3, environment.Enum.EasingStyle.Quint, environment.Enum.EasingDirection.Out)
 			local colorInfo = immediate and environment.TweenInfo.new(0) or "Quick"
-			nova.Motion.tween(knob, info, {Position = environment.UDim2.new(0, position, 0.5, 0), Size = environment.UDim2.fromOffset(currentWidth, knobSize)})
-			nova.paint(fill or switch, fill and "ImageColor3" or "BackgroundColor3", value and "Accent" or "Elevated", colorInfo)
+			zec.Motion.tween(knob, info, {Position = environment.UDim2.new(0, position, 0.5, 0), Size = environment.UDim2.fromOffset(currentWidth, knobSize)})
+			zec.paint(fill or switch, fill and "ImageColor3" or "BackgroundColor3", value and "Accent" or "Elevated", colorInfo)
 			local knobColor = value and "OnAccent" or function(tokens) return tokens.Muted:Lerp(tokens.Text, 0.5) end
-			nova.paint(face or knob, face and "ImageColor3" or "BackgroundColor3", knobColor, colorInfo)
-			if glow then nova.Motion.tween(glow, colorInfo, {ImageTransparency = value and 0.6 or 1}) end
-			nova.paint(stroke, "Color", value and "Accent" or "Glass", colorInfo)
-			nova.Motion.tween(stroke, colorInfo, {Transparency = value and 0.55 or 0.86})
+			zec.paint(face or knob, face and "ImageColor3" or "BackgroundColor3", knobColor, colorInfo)
+			if glow then zec.Motion.tween(glow, colorInfo, {ImageTransparency = value and 0.6 or 1}) end
+			zec.paint(stroke, "Color", value and "Accent" or "Glass", colorInfo)
+			zec.Motion.tween(stroke, colorInfo, {Transparency = value and 0.55 or 0.86})
 		end
 		render(true)
 		local toggle = {Row = row.Frame, Type = "Toggle"}
@@ -7172,12 +7172,12 @@ function NovaSection.createClass(environment, nova)
 			value = nextValue
 			render(false)
 			if changed then window:_kbDirty() end
-			if changed and toggle.Changed then nova.safe(toggle.Changed, value) end
-			if notify ~= false then nova.safe(options.Callback, value) end
+			if changed and toggle.Changed then zec.safe(toggle.Changed, value) end
+			if notify ~= false then zec.safe(options.Callback, value) end
 		end
 		local function flip()
 			if options.Locked then return end
-			nova.Sound.play(value and "off" or "on")
+			zec.Sound.play(value and "off" or "on")
 			setValue(not value)
 		end
 		hit.MouseButton1Down:Connect(function() pressed = true; render(false) end)
@@ -7190,17 +7190,17 @@ function NovaSection.createClass(environment, nova)
 		end)
 		if options.Keybind ~= nil or options.Bind then
 			local key = environment.typeof(options.Keybind) == "EnumItem" and options.Keybind or nil
-			toggle.Bind = nova.bindChip(window, row.Right, key, function(nextKey)
-				nova.safe(options.OnBind, nextKey)
+			toggle.Bind = zec.bindChip(window, row.Right, key, function(nextKey)
+				zec.safe(options.OnBind, nextKey)
 				window:_kbDirty()
 			end, 5)
 			window:RegisterKeybind({kind = "toggle", name = function() return row.Title.Text end, key = function() return toggle.Bind.Key end,
 				active = function() return value end, set = function(nextKey) toggle.Bind.Set(nextKey) end, toggle = flip, alive = function() return row.Frame.Parent ~= nil end})
 			if options.KeyToggle then
-				utility.connect(nova.Services.UserInputService.InputBegan, function(event, processed)
-					if window.Destroyed or window.Listening or options.Locked or nova.Services.UserInputService:GetFocusedTextBox() then return end
-					if nova.bindHit(window, event, toggle.Bind.Key, processed) then
-						nova.Sound.play(value and "off" or "on")
+				utility.connect(zec.Services.UserInputService.InputBegan, function(event, processed)
+					if window.Destroyed or window.Listening or options.Locked or zec.Services.UserInputService:GetFocusedTextBox() then return end
+					if zec.bindHit(window, event, toggle.Bind.Key, processed) then
+						zec.Sound.play(value and "off" or "on")
 						setValue(not value)
 					end
 				end, window.Conns)
@@ -7221,8 +7221,8 @@ function NovaSection.createClass(environment, nova)
 	end
 
 	function class._toggleDrawer(section, toggle, row, options, getValue)
-		local window, utility, theme = section.Window, nova.U, nova.Theme
-		local icon = nova.icon({Parent = row.Right, Icon = "settings", Size = 13, Color = "Faint", Z = 3})
+		local window, utility, theme = section.Window, zec.U, zec.Theme
+		local icon = zec.icon({Parent = row.Right, Icon = "settings", Size = 13, Color = "Faint", Z = 3})
 		icon.LayoutOrder = 8
 		section.Order += 1
 		local indent = row.Indent
@@ -7242,12 +7242,12 @@ function NovaSection.createClass(environment, nova)
 		theme.bind(rule, "BackgroundColor3", "Glass")
 		utility.pad(content, 3, 2, 4, 2)
 		local drawer = setmetatable({Tab = section.Tab, Window = window, Page = section.Page, Side = section.Side, Rows = section.Rows, Order = 0,
-			Content = content, Card = section.Card, ParentSection = section, Nested = true}, nova.SectionClass)
+			Content = content, Card = section.Card, ParentSection = section, Nested = true}, zec.SectionClass)
 		drawer.OwnerToggle, drawer.OwnerRow = toggle, row
 		drawer._refreshVisibility = function() section:_refreshVisibility() end
 		local rows = {}
 		drawer._row = function(self, rowOptions)
-			local child = nova.SectionClass._row(self, rowOptions)
+			local child = zec.SectionClass._row(self, rowOptions)
 			table.insert(rows, child)
 			return child
 		end
@@ -7264,7 +7264,7 @@ function NovaSection.createClass(environment, nova)
 		end
 		local function update(immediate)
 			local open = isOpen()
-			nova.paint(icon, "ImageColor3", open and "Accent" or "Faint", immediate and environment.TweenInfo.new(0) or "Quick")
+			zec.paint(icon, "ImageColor3", open and "Accent" or "Faint", immediate and environment.TweenInfo.new(0) or "Quick")
 			local height, transparency = open and openHeight() or 0, open and 0.42 or 1
 			if immediate then
 				frame.Size = environment.UDim2.new(1, 0, 0, height)
@@ -7273,8 +7273,8 @@ function NovaSection.createClass(environment, nova)
 				return
 			end
 			local info = environment.TweenInfo.new(0.34, environment.Enum.EasingStyle.Quint, environment.Enum.EasingDirection.Out)
-			nova.Motion.tween(frame, info, {Size = environment.UDim2.new(1, 0, 0, height)})
-			nova.Motion.tween(tile, info, {Size = tileSize(height), BackgroundTransparency = transparency})
+			zec.Motion.tween(frame, info, {Size = environment.UDim2.new(1, 0, 0, height)})
+			zec.Motion.tween(tile, info, {Size = tileSize(height), BackgroundTransparency = transparency})
 		end
 		local function setManual(open, immediate)
 			manual = open and true or false
@@ -7320,12 +7320,12 @@ function NovaSection.createClass(environment, nova)
 		local minimum, maximum = tonumber(options.Min) or 0, tonumber(options.Max) or 100
 		if maximum <= minimum then maximum = minimum + 1 end
 		local decimals = tonumber(options.Decimals) or tonumber(options.Rounding) or 0
-		local utility, theme, window = nova.U, nova.Theme, section.Window
+		local utility, theme, window = zec.U, zec.Theme, section.Window
 		local row = section:_row({Text = options.Text, Tooltip = options.Tooltip, Height = 56, Reserve = 90,
 			Indent = options.Indent, Order = options.Order, Parent = options.Parent})
 		row.Title.Position = environment.UDim2.fromOffset(10 + row.Indent, 7)
 		row.Title.Size = environment.UDim2.new(1, -(100 + row.Indent), 0, 20)
-		local display = nova.label({Parent = row.Frame, Text = "", Font = nova.Font.Semi(), Size = 13, Anchor = environment.Vector2.new(1, 0),
+		local display = zec.label({Parent = row.Frame, Text = "", Font = zec.Font.Semi(), Size = 13, Anchor = environment.Vector2.new(1, 0),
 			Pos = environment.UDim2.new(1, -12, 0, 7), Box = environment.UDim2.fromOffset(90, 20), AlignX = environment.Enum.TextXAlignment.Right, Color = "Muted"})
 		row.Right.Visible = false
 		row.OnWidth = function(width)
@@ -7355,7 +7355,7 @@ function NovaSection.createClass(environment, nova)
 			Size = environment.UDim2.fromOffset(16, 16), BorderSizePixel = 0, ZIndex = 4, Parent = bar})
 		theme.bind(knob, "BackgroundColor3", "OnAccent")
 		utility.corner(knob, environment.UDim.new(1, 0))
-		if nova.Tex.image(knob, "knob", {Name = "Face", Size = environment.UDim2.fromScale(1, 1), ZIndex = 4}) then knob.BackgroundTransparency = 1 end
+		if zec.Tex.image(knob, "knob", {Name = "Face", Size = environment.UDim2.fromScale(1, 1), ZIndex = 4}) then knob.BackgroundTransparency = 1 end
 		theme.bind(utility.stroke(knob, white, 2, 0.1), "Color", "Accent")
 		utility.shadow(knob, 0.35, 6, 1, 0)
 		local knobScale = utility.new("UIScale", {Parent = knob})
@@ -7371,8 +7371,8 @@ function NovaSection.createClass(environment, nova)
 		local function render(immediate)
 			local ratio = (value - minimum) / (maximum - minimum)
 			local info = immediate and environment.TweenInfo.new(0) or environment.TweenInfo.new(0.09, environment.Enum.EasingStyle.Quad, environment.Enum.EasingDirection.Out)
-			nova.Motion.tween(fill, info, {Size = environment.UDim2.fromScale(ratio, 1)})
-			nova.Motion.tween(knob, info, {Position = environment.UDim2.fromScale(ratio, 0.5)})
+			zec.Motion.tween(fill, info, {Size = environment.UDim2.fromScale(ratio, 1)})
+			zec.Motion.tween(knob, info, {Position = environment.UDim2.fromScale(ratio, 0.5)})
 			display.Text = format(value)
 		end
 		render(true)
@@ -7383,15 +7383,15 @@ function NovaSection.createClass(environment, nova)
 			local previous = value
 			value = nextValue
 			render(false)
-			if notify ~= false then nova.safe(options.Callback, value) end
-			if previous ~= value and slider.Changed then nova.safe(slider.Changed, value) end
+			if notify ~= false then zec.safe(options.Callback, value) end
+			if previous ~= value and slider.Changed then zec.safe(slider.Changed, value) end
 		end
 		local dragging, dragInput, pending, origin = false, nil, nil, nil
 		local lastTick = 0
 		local function tick(previous)
 			if value ~= previous and environment.os.clock() - lastTick > 0.04 then
 				lastTick = environment.os.clock()
-				nova.Sound.play("tick", 0.5)
+				zec.Sound.play("tick", 0.5)
 			end
 		end
 		local function updateAt(position)
@@ -7413,11 +7413,11 @@ function NovaSection.createClass(environment, nova)
 				return
 			end
 			dragging, dragInput, origin = true, event, nil
-			nova.Motion.tween(knobScale, "Quick", {Scale = 1.3})
-			nova.paint(display, "TextColor3", "Text", "Quick")
+			zec.Motion.tween(knobScale, "Quick", {Scale = 1.3})
+			zec.paint(display, "TextColor3", "Text", "Quick")
 			updateAt(event.Position)
 		end)
-		local input = nova.Services.UserInputService
+		local input = zec.Services.UserInputService
 		utility.connect(input.InputChanged, function(event)
 			if pending and event == pending.input then
 				local dx, dy = event.Position.X - pending.x, event.Position.Y - pending.y
@@ -7428,8 +7428,8 @@ function NovaSection.createClass(environment, nova)
 				if math.abs(dx) > 8 then
 					pending, dragging, dragInput = nil, true, event
 					origin = {x = event.Position.X, value = value}
-					nova.Motion.tween(knobScale, "Quick", {Scale = 1.3})
-					nova.paint(display, "TextColor3", "Text", "Quick")
+					zec.Motion.tween(knobScale, "Quick", {Scale = 1.3})
+					zec.paint(display, "TextColor3", "Text", "Quick")
 				end
 				return
 			end
@@ -7441,12 +7441,12 @@ function NovaSection.createClass(environment, nova)
 			if pending and event == pending.input then pending = nil end
 			if not dragging or not utility.sameEnd(event, dragInput) then return end
 			dragging, origin = false, nil
-			nova.Motion.tween(knobScale, "PopSmall", {Scale = 1})
-			nova.paint(display, "TextColor3", "Muted", "Quick")
-			nova.safe(options.Released, value)
+			zec.Motion.tween(knobScale, "PopSmall", {Scale = 1})
+			zec.paint(display, "TextColor3", "Muted", "Quick")
+			zec.safe(options.Released, value)
 		end, window.Conns)
-		row.Frame.MouseEnter:Connect(function() if not dragging then nova.Motion.tween(knobScale, "Quick", {Scale = 1.15}) end end)
-		utility.leave(row.Frame, function() if not dragging then nova.Motion.tween(knobScale, "Quick", {Scale = 1}) end end)
+		row.Frame.MouseEnter:Connect(function() if not dragging then zec.Motion.tween(knobScale, "Quick", {Scale = 1.15}) end end)
+		utility.leave(row.Frame, function() if not dragging then zec.Motion.tween(knobScale, "Quick", {Scale = 1}) end end)
 		slider.Set = function(_, nextValue) setValue(nextValue, true) end
 		slider.SetValue = function(_, nextValue) setValue(nextValue, true) end
 		slider.SetSilent = function(_, nextValue) setValue(nextValue, false) end
@@ -7465,40 +7465,40 @@ function NovaSection.createClass(environment, nova)
 		options = options or {}
 		local row = section:_row({Text = options.Text, Desc = options.Desc, Tooltip = options.Tooltip, Reserve = 200,
 			Indent = options.Indent, Order = options.Order, Parent = options.Parent})
-		local field, stroke = nova.field(row.Right, {Name = "Input", Size = environment.UDim2.fromOffset(options.Width or 150, 30)})
+		local field, stroke = zec.field(row.Right, {Name = "Input", Size = environment.UDim2.fromOffset(options.Width or 150, 30)})
 		if not options.Width then
 			row.OnWidth = function(width)
-				local target = math.floor(nova.U.clamp(width * 0.5, 118, 200))
+				local target = math.floor(zec.U.clamp(width * 0.5, 118, 200))
 				if field.Size.X.Offset ~= target then field.Size = environment.UDim2.fromOffset(target, 30) end
 			end
 		end
-		local box = nova.U.new("TextBox", {Name = "Box", BackgroundTransparency = 1, Position = environment.UDim2.fromOffset(10, 0),
+		local box = zec.U.new("TextBox", {Name = "Box", BackgroundTransparency = 1, Position = environment.UDim2.fromOffset(10, 0),
 			Size = environment.UDim2.new(1, -20, 1, 0), Text = tostring(options.Default or ""), PlaceholderText = options.Placeholder or "",
-			FontFace = nova.Font.Medium(), TextSize = 13, ClearTextOnFocus = options.ClearOnFocus == true,
+			FontFace = zec.Font.Medium(), TextSize = 13, ClearTextOnFocus = options.ClearOnFocus == true,
 			TextXAlignment = environment.Enum.TextXAlignment.Left, TextTruncate = environment.Enum.TextTruncate.AtEnd, ZIndex = 3, Parent = field})
-		nova.Theme.bind(box, "TextColor3", "Text")
-		nova.Theme.bind(box, "PlaceholderColor3", "Faint")
+		zec.Theme.bind(box, "TextColor3", "Text")
+		zec.Theme.bind(box, "PlaceholderColor3", "Faint")
 		local input = {Row = row.Frame, Type = "Input", Box = box}
 		local previous = box.Text
 		box.Focused:Connect(function()
-			nova.paint(stroke, "Color", "Accent", "Quick")
-			nova.Motion.tween(stroke, "Quick", {Transparency = 0.25})
+			zec.paint(stroke, "Color", "Accent", "Quick")
+			zec.Motion.tween(stroke, "Quick", {Transparency = 0.25})
 		end)
 		box.FocusLost:Connect(function(enter)
-			nova.paint(stroke, "Color", "Glass", "Quick")
-			nova.Motion.tween(stroke, "Quick", {Transparency = 0.84})
+			zec.paint(stroke, "Color", "Glass", "Quick")
+			zec.Motion.tween(stroke, "Quick", {Transparency = 0.84})
 			if options.Numeric and box.Text ~= "" and not tonumber(box.Text) then box.Text = previous end
 			if box.Text ~= previous or enter then
 				previous = box.Text
 				local value = options.Numeric and tonumber(box.Text) or box.Text
-				nova.safe(options.Callback, value)
-				nova.safe(options.Finished, value, enter)
+				zec.safe(options.Callback, value)
+				zec.safe(options.Finished, value, enter)
 			end
 		end)
 		if options.Live then
 			box:GetPropertyChangedSignal("Text"):Connect(function()
 				if options.Numeric and box.Text ~= "" and not tonumber(box.Text) and box.Text ~= "-" and box.Text ~= "." then return end
-				nova.safe(options.Callback, options.Numeric and tonumber(box.Text) or box.Text)
+				zec.safe(options.Callback, options.Numeric and tonumber(box.Text) or box.Text)
 			end)
 		end
 		input.Set = function(_, value) box.Text = tostring(value or ""); previous = box.Text end
@@ -7513,7 +7513,7 @@ function NovaSection.createClass(environment, nova)
 
 	function class.Button(section, options)
 		options = options or {}
-		local window, utility, theme = section.Window, nova.U, nova.Theme
+		local window, utility, theme = section.Window, zec.U, zec.Theme
 		local row = section:_row({Text = "", Tooltip = options.Tooltip, Height = 44, Reserve = 0, Indent = options.Indent, Order = options.Order, Parent = options.Parent})
 		row.Title.Visible, row.Right.Visible, row.Hover.Visible = false, false, false
 		local primary = options.Style == "Primary"
@@ -7534,7 +7534,7 @@ function NovaSection.createClass(environment, nova)
 		local spotIdle, spotHover = 1, primary and 0.76 or 0.66
 		local clip = utility.new("CanvasGroup", {Name = "SpotClip", Size = environment.UDim2.fromScale(1, 1), BackgroundTransparency = 1, ZIndex = 2, Parent = button})
 		utility.corner(clip, 9)
-		local spot = nova.Tex.image(clip, "glow", {Name = "Spot", AnchorPoint = environment.Vector2.new(0.5, 0.5), Position = environment.UDim2.fromScale(0.5, 0.5),
+		local spot = zec.Tex.image(clip, "glow", {Name = "Spot", AnchorPoint = environment.Vector2.new(0.5, 0.5), Position = environment.UDim2.fromScale(0.5, 0.5),
 			Size = environment.UDim2.fromOffset(190, 120), ImageTransparency = spotIdle, ZIndex = 2})
 		if spot then theme.bind(spot, "ImageColor3", primary and "OnAccent" or "Accent") end
 		local gradient = utility.new("UIGradient", {Transparency = environment.NumberSequence.new({point(0, 0.85), point(0.5, 0), point(1, 0.85)}), Enabled = false, Parent = stroke})
@@ -7549,20 +7549,20 @@ function NovaSection.createClass(environment, nova)
 			if button.AbsoluteSize.X < 1 then return end
 			local x = utility.clamp((utility.mouse().X - button.AbsolutePosition.X) / button.AbsoluteSize.X, 0, 1)
 			if spot and immediate then spot.Position = environment.UDim2.fromScale(x, 0.5) end
-			if spot and not immediate then nova.Motion.tween(spot, move, {Position = environment.UDim2.fromScale(x, 0.5)}) end
+			if spot and not immediate then zec.Motion.tween(spot, move, {Position = environment.UDim2.fromScale(x, 0.5)}) end
 			if immediate then
 				gradient.Offset = environment.Vector2.new(x - 0.5, 0)
 				return
 			end
-			nova.Motion.tween(gradient, move, {Offset = environment.Vector2.new(x - 0.5, 0)})
+			zec.Motion.tween(gradient, move, {Offset = environment.Vector2.new(x - 0.5, 0)})
 		end
 		local content = utility.new("Frame", {Name = "Content", Size = environment.UDim2.fromScale(1, 1), BackgroundTransparency = 1, ZIndex = 3, Parent = button})
-		local label = nova.label({Parent = content, Text = options.Text or "Button", Font = nova.Font.Semi(), Size = 14,
+		local label = zec.label({Parent = content, Text = options.Text or "Button", Font = zec.Font.Semi(), Size = 14,
 			Box = environment.UDim2.fromScale(1, 1), AlignX = environment.Enum.TextXAlignment.Center, Color = primary and "OnAccent" or "Text", Z = 3})
 		if options.Icon then
 			label.Size = environment.UDim2.new(1, -24, 1, 0)
 			label.Position = environment.UDim2.fromOffset(24, 0)
-			nova.icon({Parent = content, Icon = options.Icon, Size = 15, Pos = environment.UDim2.new(0.5, -math.floor(utility.textWidth(options.Text or "", nova.Font.Semi(), 14) / 2) - 2, 0.5, 0),
+			zec.icon({Parent = content, Icon = options.Icon, Size = 15, Pos = environment.UDim2.new(0.5, -math.floor(utility.textWidth(options.Text or "", zec.Font.Semi(), 14) / 2) - 2, 0.5, 0),
 				Anchor = environment.Vector2.new(1, 0.5), Color = primary and "OnAccent" or "Accent", Z = 3})
 		end
 		local confirming, token = false, 0
@@ -7572,52 +7572,52 @@ function NovaSection.createClass(environment, nova)
 			label.Text = options.Text or "Button"
 			gradient.Enabled = hovering
 			local role = hovering and (primary and "OnAccent" or "Accent") or "Glass"
-			nova.paint(stroke, "Color", role, "Quick")
-			nova.Motion.tween(stroke, "Quick", {Transparency = hovering and (primary and 0.55 or 0.4) or 0.9})
+			zec.paint(stroke, "Color", role, "Quick")
+			zec.Motion.tween(stroke, "Quick", {Transparency = hovering and (primary and 0.55 or 0.4) or 0.9})
 		end
 		button.MouseEnter:Connect(function()
 			if options.Locked then return end
 			hovering = true
 			moveSpot(true)
-			if spot then nova.Motion.tween(spot, enter, {ImageTransparency = spotHover}) end
-			if not primary then nova.paint(button, "BackgroundColor3", "Elevated", enter) end
-			if shadow then nova.Motion.tween(shadow, enter, {Transparency = 0.55}) end
+			if spot then zec.Motion.tween(spot, enter, {ImageTransparency = spotHover}) end
+			if not primary then zec.paint(button, "BackgroundColor3", "Elevated", enter) end
+			if shadow then zec.Motion.tween(shadow, enter, {Transparency = 0.55}) end
 			if not confirming then
 				gradient.Enabled = true
-				nova.paint(stroke, "Color", primary and "OnAccent" or "Accent", enter)
-				nova.Motion.tween(stroke, enter, {Transparency = primary and 0.55 or 0.4})
+				zec.paint(stroke, "Color", primary and "OnAccent" or "Accent", enter)
+				zec.Motion.tween(stroke, enter, {Transparency = primary and 0.55 or 0.4})
 			end
-			nova.Sound.play("hover", 0.6)
+			zec.Sound.play("hover", 0.6)
 			if options.Tooltip then window:ShowTip(options.Tooltip) end
 		end)
 		button.MouseMoved:Connect(function() if hovering then moveSpot(false) end end)
 		utility.leave(button, function()
 			hovering = false
-			if spot then nova.Motion.tween(spot, leave, {ImageTransparency = spotIdle}) end
-			if not primary then nova.paint(button, "BackgroundColor3", "Surface2", leave) end
-			if shadow then nova.Motion.tween(shadow, leave, {Transparency = 0.75}) end
+			if spot then zec.Motion.tween(spot, leave, {ImageTransparency = spotIdle}) end
+			if not primary then zec.paint(button, "BackgroundColor3", "Surface2", leave) end
+			if shadow then zec.Motion.tween(shadow, leave, {Transparency = 0.75}) end
 			if not confirming then
-				nova.paint(stroke, "Color", "Glass", leave)
-				nova.Motion.tween(stroke, leave, {Transparency = 0.9})
+				zec.paint(stroke, "Color", "Glass", leave)
+				zec.Motion.tween(stroke, leave, {Transparency = 0.9})
 				environment.task.delay(0.32, function() if not hovering and not confirming then gradient.Enabled = false end end)
 			end
-			nova.Motion.tween(scale, release, {Scale = 1})
+			zec.Motion.tween(scale, release, {Scale = 1})
 			window:HideTip()
 		end)
 		button.MouseButton1Down:Connect(function()
 			if options.Locked then return end
-			nova.Motion.tween(scale, press, {Scale = 0.975})
-			if spot then nova.Motion.tween(spot, press, {ImageTransparency = spotHover - 0.14}) end
+			zec.Motion.tween(scale, press, {Scale = 0.975})
+			if spot then zec.Motion.tween(spot, press, {ImageTransparency = spotHover - 0.14}) end
 		end)
 		button.MouseButton1Up:Connect(function()
-			nova.Motion.tween(scale, release, {Scale = 1})
-			if spot then nova.Motion.tween(spot, release, {ImageTransparency = hovering and spotHover or spotIdle}) end
+			zec.Motion.tween(scale, release, {Scale = 1})
+			if spot then zec.Motion.tween(spot, release, {ImageTransparency = hovering and spotHover or spotIdle}) end
 		end)
 		button.MouseButton1Click:Connect(function()
 			if options.Locked then return end
-			nova.Sound.play("click")
+			zec.Sound.play("click")
 			if options.Confirm and type(window.ConfirmPopup) == "function" then
-				window:ConfirmPopup(button, options.Confirm, function() nova.safe(options.Callback) end)
+				window:ConfirmPopup(button, options.Confirm, function() zec.safe(options.Callback) end)
 				return
 			end
 			if options.DoubleClick and not confirming then
@@ -7626,13 +7626,13 @@ function NovaSection.createClass(environment, nova)
 				local current = token
 				label.Text = options.ConfirmText or "Click again to confirm"
 				gradient.Enabled = false
-				nova.paint(stroke, "Color", "Danger", "Quick")
-				nova.Motion.tween(stroke, "Quick", {Transparency = 0.3})
+				zec.paint(stroke, "Color", "Danger", "Quick")
+				zec.Motion.tween(stroke, "Quick", {Transparency = 0.3})
 				environment.task.delay(2.5, function() if confirming and token == current then resetConfirmation() end end)
 				return
 			end
 			if confirming then resetConfirmation() end
-			nova.safe(options.Callback)
+			zec.safe(options.Callback)
 		end)
 		result.SetText = function(_, text)
 			options.Text = tostring(text)
@@ -7650,10 +7650,10 @@ function NovaSection.createClass(environment, nova)
 		if type(options) == "string" then options = {Text = options} end
 		options = options or {}
 		section.Order += 1
-		local frame = nova.U.new("Frame", {Name = "Label", Size = environment.UDim2.new(1, 0, 0, 0), AutomaticSize = environment.Enum.AutomaticSize.Y,
+		local frame = zec.U.new("Frame", {Name = "Label", Size = environment.UDim2.new(1, 0, 0, 0), AutomaticSize = environment.Enum.AutomaticSize.Y,
 			BackgroundTransparency = 1, LayoutOrder = options.Order or section.Order, Parent = options.Parent or section.Content})
-		nova.U.pad(frame, 6, 10, 6, 10 + (options.Indent or 0) * 14)
-		local label = nova.label({Parent = frame, Text = options.Text or "", Font = nova.Font.Regular(), Size = options.Size or 13,
+		zec.U.pad(frame, 6, 10, 6, 10 + (options.Indent or 0) * 14)
+		local label = zec.label({Parent = frame, Text = options.Text or "", Font = zec.Font.Regular(), Size = options.Size or 13,
 			Box = environment.UDim2.new(1, 0, 0, 0), Auto = environment.Enum.AutomaticSize.Y, Wrap = true, Rich = true, Color = options.Color or "Muted"})
 		local row = {Frame = frame, Title = label, selfHidden = false, parentHidden = false, searchHidden = false}
 		local entry = {text = function() return string.lower(label.Text) end, refresh = function() frame.Visible = not (row.selfHidden or row.parentHidden or row.searchHidden) end}
@@ -7669,12 +7669,12 @@ function NovaSection.createClass(environment, nova)
 	function class.Paragraph(section, options)
 		options = options or {}
 		section.Order += 1
-		local frame = nova.U.new("Frame", {Name = "Paragraph", Size = environment.UDim2.new(1, 0, 0, 0), AutomaticSize = environment.Enum.AutomaticSize.Y,
+		local frame = zec.U.new("Frame", {Name = "Paragraph", Size = environment.UDim2.new(1, 0, 0, 0), AutomaticSize = environment.Enum.AutomaticSize.Y,
 			BackgroundTransparency = 1, LayoutOrder = options.Order or section.Order, Parent = options.Parent or section.Content})
-		nova.U.pad(frame, 8, 10, 8, 10)
-		nova.U.list(frame, 3)
-		local title = nova.label({Parent = frame, Text = options.Title or "", Font = nova.Font.Semi(), Size = 14, Box = environment.UDim2.new(1, 0, 0, 18)})
-		local text = nova.label({Parent = frame, Text = options.Text or "", Font = nova.Font.Regular(), Size = 13, Box = environment.UDim2.new(1, 0, 0, 0),
+		zec.U.pad(frame, 8, 10, 8, 10)
+		zec.U.list(frame, 3)
+		local title = zec.label({Parent = frame, Text = options.Title or "", Font = zec.Font.Semi(), Size = 14, Box = environment.UDim2.new(1, 0, 0, 18)})
+		local text = zec.label({Parent = frame, Text = options.Text or "", Font = zec.Font.Regular(), Size = 13, Box = environment.UDim2.new(1, 0, 0, 0),
 			Auto = environment.Enum.AutomaticSize.Y, Wrap = true, Rich = true, Color = "Muted"})
 		text.LayoutOrder = 1
 		return {Row = frame, Type = "Paragraph", SetTitle = function(_, value) title.Text = tostring(value) end,
@@ -7683,14 +7683,14 @@ function NovaSection.createClass(environment, nova)
 
 	function class.Divider(section, title)
 		section.Order += 1
-		local frame = nova.U.new("Frame", {Name = "Divider", Size = environment.UDim2.new(1, 0, 0, title and 30 or 13),
+		local frame = zec.U.new("Frame", {Name = "Divider", Size = environment.UDim2.new(1, 0, 0, title and 30 or 13),
 			BackgroundTransparency = 1, LayoutOrder = section.Order, Parent = section.Content})
-		local line = nova.U.new("Frame", {AnchorPoint = environment.Vector2.new(0, 1), Position = environment.UDim2.new(0, 10, 1, -6),
+		local line = zec.U.new("Frame", {AnchorPoint = environment.Vector2.new(0, 1), Position = environment.UDim2.new(0, 10, 1, -6),
 			Size = environment.UDim2.new(1, -20, 0, 1), BorderSizePixel = 0, Parent = frame})
-		nova.Theme.bind(line, "BackgroundColor3", "Line")
+		zec.Theme.bind(line, "BackgroundColor3", "Line")
 		local label
 		if title then
-			label = nova.label({Parent = frame, Text = string.upper(title), Font = nova.Font.Bold(), Size = 11, Pos = environment.UDim2.fromOffset(10, 4),
+			label = zec.label({Parent = frame, Text = string.upper(title), Font = zec.Font.Bold(), Size = 11, Pos = environment.UDim2.fromOffset(10, 4),
 				Box = environment.UDim2.new(1, -20, 0, 14), Color = "Faint"})
 		end
 		return {Row = frame, Type = "Divider", Label = label, SetText = function(_, value) if label then label.Text = string.upper(tostring(value)) end end,
@@ -7700,10 +7700,10 @@ function NovaSection.createClass(environment, nova)
 	function class.Container(section, options)
 		options = options or {}
 		section.Order += 1
-		local frame = nova.U.new("Frame", {Name = "Container", Size = environment.UDim2.new(1, 0, 0, 0), AutomaticSize = environment.Enum.AutomaticSize.Y,
+		local frame = zec.U.new("Frame", {Name = "Container", Size = environment.UDim2.new(1, 0, 0, 0), AutomaticSize = environment.Enum.AutomaticSize.Y,
 			BackgroundTransparency = 1, LayoutOrder = options.Order or section.Order, Parent = options.Parent or section.Content})
-		nova.U.pad(frame, options.Pad or 4, 8, options.Pad or 4, 8)
-		nova.U.list(frame, options.Gap or 6)
+		zec.U.pad(frame, options.Pad or 4, 8, options.Pad or 4, 8)
+		zec.U.list(frame, options.Gap or 6)
 		return frame
 	end
 
@@ -7711,7 +7711,7 @@ function NovaSection.createClass(environment, nova)
 		section.Order += 1
 		section.Tab.Loads[section.Page.Key] = (section.Tab.Loads[section.Page.Key] or 0) + 1
 		if not section.ParentSection then section.Page.Load[section.Side] += 1 end
-		local window, utility = section.Window, nova.U
+		local window, utility = section.Window, zec.U
 		local desc, nested = options.Desc, section.Nested == true
 		local height = options.Height or (desc and (nested and 46 or 50) or (nested and 33 or 38))
 		local indent = (options.Indent or 0) * 14
@@ -7719,21 +7719,21 @@ function NovaSection.createClass(environment, nova)
 			BackgroundTransparency = 1, LayoutOrder = options.Order or section.Order, Parent = options.Parent or section.Content})
 		local hover = utility.new("Frame", {Name = "Hover", Position = environment.UDim2.fromOffset(indent, 1), Size = environment.UDim2.new(1, -indent, 1, -2),
 			BorderSizePixel = 0, BackgroundTransparency = 1, Parent = frame})
-		nova.Theme.bind(hover, "BackgroundColor3", "Elevated")
+		zec.Theme.bind(hover, "BackgroundColor3", "Elevated")
 		utility.corner(hover, 9)
 		if indent > 0 then
 			local guide = utility.new("Frame", {Name = "Guide", Position = environment.UDim2.fromOffset(indent - 6, 8), Size = environment.UDim2.new(0, 2, 1, -16), BorderSizePixel = 0, Parent = frame})
-			nova.Theme.bind(guide, "BackgroundColor3", nova.Theme.accentSoft(0.45))
+			zec.Theme.bind(guide, "BackgroundColor3", zec.Theme.accentSoft(0.45))
 			utility.corner(guide, environment.UDim.new(1, 0))
 		end
 		local row = {Frame = frame, Hover = hover, Section = section, Opts = options, Indent = indent}
 		local titleX = 10 + indent
 		local color = nested and function(tokens) return tokens.Text:Lerp(tokens.Muted, 0.22) end or nil
-		row.Title = nova.label({Parent = frame, Text = options.Text or "", Font = nova.Font.Medium(), Size = nested and 13 or 14, Color = color,
+		row.Title = zec.label({Parent = frame, Text = options.Text or "", Font = zec.Font.Medium(), Size = nested and 13 or 14, Color = color,
 			Pos = environment.UDim2.fromOffset(titleX, desc and 8 or 0), Box = environment.UDim2.new(1, -(titleX + (options.Reserve or 70)), 0, desc and 18 or height),
 			Truncate = true, Rich = options.Rich})
 		if desc then
-			row.Desc = nova.label({Parent = frame, Text = desc, Font = nova.Font.Regular(), Size = 12, Pos = environment.UDim2.fromOffset(titleX, 27),
+			row.Desc = zec.label({Parent = frame, Text = desc, Font = zec.Font.Regular(), Size = 12, Pos = environment.UDim2.fromOffset(titleX, 27),
 				Box = environment.UDim2.new(1, -(titleX + (options.Reserve or 70)), 0, 16), Color = "Muted", Truncate = true})
 		end
 		row.Right = utility.new("Frame", {Name = "Right", AnchorPoint = environment.Vector2.new(1, 0.5), Position = environment.UDim2.new(1, -10, 0.5, 0),
@@ -7802,7 +7802,7 @@ function NovaSection.createClass(environment, nova)
 		row.Entry = entry
 		table.insert(section.Tab.Rows, entry)
 		table.insert(section.Rows, row)
-		row.setHover = function(active) nova.Motion.tween(hover, "Quick", {BackgroundTransparency = active and 0.55 or 1}) end
+		row.setHover = function(active) zec.Motion.tween(hover, "Quick", {BackgroundTransparency = active and 0.55 or 1}) end
 		frame.MouseEnter:Connect(function()
 			row.setHover(true)
 			if options.Tooltip then window:ShowTip(options.Tooltip) end
@@ -7845,19 +7845,19 @@ function NovaSection.createClass(environment, nova)
 	return class
 end
 
-function NovaTab.createClass(environment, nova)
+function ZecTab.createClass(environment, zec)
 	local class = {}
 	class.__index = class
 
 	function class.Section(tab, options)
 		if type(options) == "string" then options = {Title = options} end
 		options = options or {}
-		local window, utility, theme = tab.Window, nova.U, nova.Theme
+		local window, utility, theme = tab.Window, zec.U, zec.Theme
 		local sub = options.Sub or tab.SubDefs and (options.Sub or tab.BuildSub or tab.SubDefs[1].key)
 		local page = tab:_page(sub or "_")
 		local column = page.Left
 		if tab.Columns ~= 1 and not page.One and (options.Side == "Right" or options.Side ~= "Left" and page.Load[1] > page.Load[2]) then column = page.Right end
-		local section = setmetatable({}, nova.SectionClass)
+		local section = setmetatable({}, zec.SectionClass)
 		section.Tab, section.Window, section.Page = tab, window, page
 		section.Side, section.Pinned, section.Rows, section.Order = column == page.Left and 1 or 2, options.Side ~= nil, {}, 0
 		section.Key = tab.Name .. "/" .. tostring(options.Title or "Section")
@@ -7869,7 +7869,7 @@ function NovaTab.createClass(environment, nova)
 		local wrap = utility.new("Frame", {Name = options.Title or "Section", Size = environment.UDim2.new(1, 0, 0, 44),
 			BackgroundTransparency = 1, LayoutOrder = #column:GetChildren(), Parent = column})
 		section.Wrap = wrap
-		section.Shadow = nova.Tex.image(wrap, "shadow9", {Name = "Shadow", Position = environment.UDim2.fromOffset(-28, -18),
+		section.Shadow = zec.Tex.image(wrap, "shadow9", {Name = "Shadow", Position = environment.UDim2.fromOffset(-28, -18),
 			Size = environment.UDim2.new(1, 56, 1, 58), SliceScale = 1, ImageTransparency = 0.62, ZIndex = 0})
 		local card = utility.new("Frame", {Name = "Card", Size = environment.UDim2.new(1, 0, 0, 44), BorderSizePixel = 0,
 			BackgroundTransparency = 0.03, ClipsDescendants = true, ZIndex = 1, Parent = wrap})
@@ -7877,11 +7877,11 @@ function NovaTab.createClass(environment, nova)
 		utility.corner(card, 14)
 		section.CardGrad = utility.new("UIGradient", {Color = environment.ColorSequence.new(environment.Color3.new(1, 1, 1), environment.Color3.fromRGB(208, 210, 218)), Rotation = 90, Parent = card})
 		section.Card = card
-		section.Gloss = nova.Tex.image(card, "gloss9", {Name = "Gloss", Size = environment.UDim2.fromScale(1, 1), SliceScale = 1, ImageTransparency = 0.9, ZIndex = 1})
-		section.Grain = nova.Tex.image(card, "grain", {Name = "Grain", Size = environment.UDim2.fromScale(1, 1), ImageTransparency = 0.94, ZIndex = 1})
-		section.Spot = nova.Tex.image(card, "glow", {Name = "Spot", AnchorPoint = environment.Vector2.new(0.5, 0.5), Size = environment.UDim2.fromOffset(300, 220), ImageTransparency = 1, ZIndex = 1})
+		section.Gloss = zec.Tex.image(card, "gloss9", {Name = "Gloss", Size = environment.UDim2.fromScale(1, 1), SliceScale = 1, ImageTransparency = 0.9, ZIndex = 1})
+		section.Grain = zec.Tex.image(card, "grain", {Name = "Grain", Size = environment.UDim2.fromScale(1, 1), ImageTransparency = 0.94, ZIndex = 1})
+		section.Spot = zec.Tex.image(card, "glow", {Name = "Spot", AnchorPoint = environment.Vector2.new(0.5, 0.5), Size = environment.UDim2.fromOffset(300, 220), ImageTransparency = 1, ZIndex = 1})
 		if section.Spot then theme.bind(section.Spot, "ImageColor3", "Accent") end
-		section.Rim = nova.Tex.image(card, "rim9", {Name = "Rim", Size = environment.UDim2.fromScale(1, 1), SliceScale = 1, ImageTransparency = 0.5, ZIndex = 8})
+		section.Rim = zec.Tex.image(card, "rim9", {Name = "Rim", Size = environment.UDim2.fromScale(1, 1), SliceScale = 1, ImageTransparency = 0.5, ZIndex = 8})
 		if section.Rim then
 			theme.bind(section.Rim, "ImageColor3", "Glass")
 		else
@@ -7906,18 +7906,18 @@ function NovaTab.createClass(environment, nova)
 		section.Head = head
 		local titleX = 16
 		if options.Icon then
-			section.IconTile = nova.tile(head, {Name = "IconTile", Size = environment.UDim2.fromOffset(26, 26), Pos = environment.UDim2.new(0, 12, 0.5, 0),
+			section.IconTile = zec.tile(head, {Name = "IconTile", Size = environment.UDim2.fromOffset(26, 26), Pos = environment.UDim2.new(0, 12, 0.5, 0),
 				Anchor = environment.Vector2.new(0, 0.5), Color = "Accent", Alpha = 0.78, Z = 3})
-			section.HeadIcon = nova.icon({Parent = head, Icon = options.Icon, Size = 15, Pos = environment.UDim2.new(0, 25, 0.5, 0),
+			section.HeadIcon = zec.icon({Parent = head, Icon = options.Icon, Size = 15, Pos = environment.UDim2.new(0, 25, 0.5, 0),
 				Anchor = environment.Vector2.new(0.5, 0.5), Color = "Accent", Z = 4})
 			titleX = 46
 		end
-		section.TitleLabel = nova.label({Parent = head, Text = options.Title or "Section", Font = nova.Font.Bold(), Size = 14,
+		section.TitleLabel = zec.label({Parent = head, Text = options.Title or "Section", Font = zec.Font.Bold(), Size = 14,
 			Pos = environment.UDim2.new(0, titleX, 0, 0), Box = environment.UDim2.new(1, -titleX - 52, 1, 0), Truncate = true, Z = 4})
 		section.Accessory = utility.new("Frame", {Name = "Accessory", AnchorPoint = environment.Vector2.new(1, 0.5), Position = environment.UDim2.new(1, -34, 0.5, 0),
 			Size = environment.UDim2.fromOffset(0, 24), AutomaticSize = environment.Enum.AutomaticSize.X, BackgroundTransparency = 1, ZIndex = 9, Parent = head})
 		utility.list(section.Accessory, 6, environment.Enum.FillDirection.Horizontal, environment.Enum.HorizontalAlignment.Right, environment.Enum.VerticalAlignment.Center)
-		section.Chev = nova.icon({Parent = head, Icon = "chevron-down", Size = 14, Pos = environment.UDim2.new(1, -16, 0.5, 0), Anchor = environment.Vector2.new(0.5, 0.5), Color = "Faint", Z = 4})
+		section.Chev = zec.icon({Parent = head, Icon = "chevron-down", Size = 14, Pos = environment.UDim2.new(1, -16, 0.5, 0), Anchor = environment.Vector2.new(0.5, 0.5), Color = "Faint", Z = 4})
 		section.HeadLine = utility.new("Frame", {Name = "Line", AnchorPoint = environment.Vector2.new(0.5, 1), Position = environment.UDim2.new(0.5, 0, 1, 0),
 			Size = environment.UDim2.new(1, -28, 0, 1), BorderSizePixel = 0, BackgroundTransparency = 0.5, ZIndex = 3, Parent = head})
 		theme.bind(section.HeadLine, "BackgroundColor3", "Line")
@@ -7931,15 +7931,15 @@ function NovaTab.createClass(environment, nova)
 		end)
 		hit.MouseButton1Click:Connect(function()
 			if window.CardDrag or environment.os.clock() - (window.LastCardDrag or 0) < 0.3 or options.Collapsible == false then return end
-			nova.Sound.play("tick")
+			zec.Sound.play("tick")
 			section:SetCollapsed(not section.Collapsed)
 		end)
 		hit.MouseEnter:Connect(function()
-			if options.Collapsible ~= false then nova.paint(section.Chev, "ImageColor3", "Text", "Quick") end
+			if options.Collapsible ~= false then zec.paint(section.Chev, "ImageColor3", "Text", "Quick") end
 			window:ShowTip("Drag out to float · click to fold")
 		end)
 		utility.leave(hit, function()
-			nova.paint(section.Chev, "ImageColor3", "Faint", "Quick")
+			zec.paint(section.Chev, "ImageColor3", "Faint", "Quick")
 			window:HideTip()
 		end)
 		if options.Collapsible == false then section.Chev.Visible = false end
@@ -7956,12 +7956,12 @@ function NovaTab.createClass(environment, nova)
 			section.Spot.Position = environment.UDim2.fromOffset(offset.X, offset.Y)
 		end)
 		card.MouseEnter:Connect(function()
-			if section.Spot then nova.Motion.tween(section.Spot, "Base", {ImageTransparency = 0.9}) end
-			if section.Rim then nova.Motion.tween(section.Rim, "Quick", {ImageTransparency = 0.25}) end
+			if section.Spot then zec.Motion.tween(section.Spot, "Base", {ImageTransparency = 0.9}) end
+			if section.Rim then zec.Motion.tween(section.Rim, "Quick", {ImageTransparency = 0.25}) end
 		end)
 		utility.leave(card, function()
-			if section.Spot then nova.Motion.tween(section.Spot, "Base", {ImageTransparency = 1}) end
-			if section.Rim then nova.Motion.tween(section.Rim, "Quick", {ImageTransparency = section.Floating and 0.3 or 0.5}) end
+			if section.Spot then zec.Motion.tween(section.Spot, "Base", {ImageTransparency = 1}) end
+			if section.Rim then zec.Motion.tween(section.Rim, "Quick", {ImageTransparency = section.Floating and 0.3 or 0.5}) end
 		end)
 		page.Load[section.Side] += 1
 		tab:_queueBalance(page)
@@ -7989,7 +7989,7 @@ function NovaTab.createClass(environment, nova)
 		if tab.Pages[key] then return tab.Pages[key] end
 		local one = tab.Columns == 1 or tab.PageColumns ~= nil and tab.PageColumns[key] == 1
 		local offset = tab.SubBar and 48 or 0
-		local utility = nova.U
+		local utility = zec.U
 		local clip = utility.new("CanvasGroup", {Name = "Clip_" .. tostring(key), Position = environment.UDim2.fromOffset(0, offset),
 			Size = environment.UDim2.new(1, 0, 1, -offset), BackgroundTransparency = 1, Visible = key == "_" or key == tab.ActiveSub, Parent = tab.PageHost})
 		local scroll = utility.new("ScrollingFrame", {Name = "Page_" .. tostring(key), Size = environment.UDim2.fromScale(1, 1), BackgroundTransparency = 1, BorderSizePixel = 0,
@@ -8013,7 +8013,7 @@ function NovaTab.createClass(environment, nova)
 		scroll:GetPropertyChangedSignal("AbsoluteCanvasSize"):Connect(updateGradient)
 		scroll:GetPropertyChangedSignal("AbsoluteWindowSize"):Connect(updateGradient)
 		environment.task.defer(updateGradient)
-		nova.Theme.bind(scroll, "ScrollBarImageColor3", "Faint")
+		zec.Theme.bind(scroll, "ScrollBarImageColor3", "Faint")
 		utility.pad(scroll, 6, 0, 22, 0)
 		local columns = utility.new("Frame", {Name = "Columns", Position = environment.UDim2.fromOffset(22, 0), Size = environment.UDim2.new(1, -44, 0, 0),
 			AutomaticSize = environment.Enum.AutomaticSize.Y, BackgroundTransparency = 1, Parent = scroll})
@@ -8066,7 +8066,7 @@ function NovaTab.createClass(environment, nova)
 				tab.PageColumns[definition.key] = definition.Columns
 			end
 		end
-		local utility, theme = nova.U, nova.Theme
+		local utility, theme = zec.U, zec.Theme
 		local bar = utility.new("Frame", {Name = "SubBar", Size = environment.UDim2.new(1, 0, 0, 48), BackgroundTransparency = 1, Parent = tab.Frame})
 		tab.SubBar = bar
 		local shell = utility.new("Frame", {Name = "Shell", Position = environment.UDim2.fromOffset(22, 6), Size = environment.UDim2.fromOffset(0, 36),
@@ -8089,19 +8089,19 @@ function NovaTab.createClass(environment, nova)
 			local button = utility.new("TextButton", {Name = definition.key, Text = "", AutoButtonColor = false, BackgroundTransparency = 1,
 				Size = environment.UDim2.fromOffset(0, 30), AutomaticSize = environment.Enum.AutomaticSize.X, LayoutOrder = index, ZIndex = 4, Parent = row})
 			local padding = utility.pad(button, 0, 15, 0, 15)
-			local label = nova.label({Parent = button, Text = definition.label or definition.key, Font = nova.Font.Semi(), Size = 13,
+			local label = zec.label({Parent = button, Text = definition.label or definition.key, Font = zec.Font.Semi(), Size = 13,
 				Box = environment.UDim2.new(0, 0, 1, 0), Auto = environment.Enum.AutomaticSize.X, Color = "Muted", Z = 4})
 			local registry = utility.textReg[label]
 			tab.SubButtons[definition.key] = {Button = button, Label = label, Def = definition, Pad = padding, Base = registry and registry.size or 13}
 			button.MouseEnter:Connect(function()
-				if tab.ActiveSub ~= definition.key then nova.paint(label, "TextColor3", "Text", "Quick") end
-				nova.Sound.play("hover", 0.4)
+				if tab.ActiveSub ~= definition.key then zec.paint(label, "TextColor3", "Text", "Quick") end
+				zec.Sound.play("hover", 0.4)
 			end)
 			utility.leave(button, function()
-				if tab.ActiveSub ~= definition.key then nova.paint(label, "TextColor3", "Muted", "Quick") end
+				if tab.ActiveSub ~= definition.key then zec.paint(label, "TextColor3", "Muted", "Quick") end
 			end)
 			button.MouseButton1Click:Connect(function()
-				if tab.ActiveSub ~= definition.key then nova.Sound.play("tick") end
+				if tab.ActiveSub ~= definition.key then zec.Sound.play("tick") end
 				tab:SelectSub(definition.key)
 			end)
 		end
@@ -8153,7 +8153,7 @@ function NovaTab.createClass(environment, nova)
 			local size = button.Label.TextSize
 			if size <= 0 then return end
 			count += 1
-			width += button.Label.AbsoluteSize.X / scale * (button.Base * nova.U.textScale) / size
+			width += button.Label.AbsoluteSize.X / scale * (button.Base * zec.U.textScale) / size
 		end
 		if count == 0 or width <= 0 then return end
 		width /= adjustment
@@ -8180,10 +8180,10 @@ function NovaTab.createClass(environment, nova)
 				changed = true
 			end
 			local size = math.max(8, math.floor(button.Base * factor + 0.5))
-			local entry = nova.U.textReg[button.Label]
+			local entry = zec.U.textReg[button.Label]
 			if entry and entry.size ~= size then
 				entry.size = size
-				nova.Font.sizeOne(button.Label)
+				zec.Font.sizeOne(button.Label)
 				changed = true
 			end
 		end
@@ -8215,10 +8215,10 @@ function NovaTab.createClass(environment, nova)
 			tab.SubPill.Position, tab.SubPill.Size = position, size
 		else
 			local info = environment.TweenInfo.new(0.34, environment.Enum.EasingStyle.Quint, environment.Enum.EasingDirection.Out)
-			nova.Motion.tween(tab.SubPill, info, {Position = position, Size = size})
+			zec.Motion.tween(tab.SubPill, info, {Position = position, Size = size})
 		end
 		for key, item in pairs(tab.SubButtons) do
-			nova.paint(item.Label, "TextColor3", key == tab.ActiveSub and "Text" or "Muted", immediate and environment.TweenInfo.new(0) or "Quick")
+			zec.paint(item.Label, "TextColor3", key == tab.ActiveSub and "Text" or "Muted", immediate and environment.TweenInfo.new(0) or "Quick")
 		end
 	end
 
@@ -8232,7 +8232,7 @@ function NovaTab.createClass(environment, nova)
 		if old then old.Root.Visible = false end
 		page.Root.Visible = true
 		page.Root.Position = environment.UDim2.fromOffset(18, 48)
-		nova.Motion.tween(page.Root, "Base", {Position = environment.UDim2.fromOffset(0, 48)})
+		zec.Motion.tween(page.Root, "Base", {Position = environment.UDim2.fromOffset(0, 48)})
 		environment.task.delay(0.2, function()
 			if tab.ActiveSub == key then tab:_balanceActive() end
 		end)
@@ -8318,9 +8318,9 @@ function NovaTab.createClass(environment, nova)
 	return class
 end
 
-local NovaFoundation = {}
+local ZecFoundation = {}
 
-function NovaFoundation.create(environment)
+function ZecFoundation.create(environment)
 	local game = environment.game
 	local services = {
 		Players = game:GetService("Players"), TweenService = game:GetService("TweenService"),
@@ -8333,45 +8333,45 @@ function NovaFoundation.create(environment)
 	foundation.safe = function(callback, ...)
 		if type(callback) ~= "function" then return end
 		local ok, message = environment.pcall(callback, ...)
-		if not ok then environment.warn("[Nova] " .. tostring(message)) end
+		if not ok then environment.warn("[Zec] " .. tostring(message)) end
 	end
 	foundation.trace = function(message)
 		local ok, globals = environment.pcall(environment.getgenv)
 
-		if ok and globals and globals.NOVA_TRACE and environment.appendfile then
-			environment.pcall(environment.appendfile, "PulseHub/nova_trace.txt",
+		if ok and globals and globals.ZEC_TRACE and environment.appendfile then
+			environment.pcall(environment.appendfile, "PulseHub/zec_trace.txt",
 				environment.string.format("%.3f %s\n", environment.os.clock(), environment.tostring(message)))
 		end
 	end
-	foundation.Refresh = NovaRefresh.create(environment, foundation.Windows)
-	foundation.U = NovaUtility.create(environment, foundation.Windows, foundation.Conns, {
+	foundation.Refresh = ZecRefresh.create(environment, foundation.Windows)
+	foundation.U = ZecUtility.create(environment, foundation.Windows, foundation.Conns, {
 		refresh = foundation.Refresh, player = services.Players.LocalPlayer,
 		inputService = services.UserInputService, textService = services.TextService,
 	})
-	foundation.Motion = NovaMotion.create(environment, services.TweenService, foundation.U)
-	foundation.Theme = NovaTheme.create(environment, foundation.U, foundation.Refresh)
-	foundation.Font = NovaFont.create(environment, foundation.U, foundation.Refresh)
-	foundation.Icons = NovaIcons.create(environment)
-	foundation.Sound = NovaSound.create(environment)
-	foundation.Store = NovaStore.create(environment, services.HttpService)
+	foundation.Motion = ZecMotion.create(environment, services.TweenService, foundation.U)
+	foundation.Theme = ZecTheme.create(environment, foundation.U, foundation.Refresh)
+	foundation.Font = ZecFont.create(environment, foundation.U, foundation.Refresh)
+	foundation.Icons = ZecIcons.create(environment)
+	foundation.Sound = ZecSound.create(environment)
+	foundation.Store = ZecStore.create(environment, services.HttpService)
 	table.insert(foundation.Refresh.full, function(object) foundation.Theme.applyOne(object) end)
 	table.insert(foundation.Refresh.full, foundation.U.radiusOne)
 	table.insert(foundation.Refresh.full, foundation.Font.fontOne)
 	table.insert(foundation.Refresh.full, foundation.Font.sizeOne)
-	foundation.Tex = NovaTexture.create(environment, foundation.U, foundation.Refresh)
-	NovaWidgets.install(environment, foundation)
-	foundation.SectionClass = NovaSection.createClass(environment, foundation)
-	foundation.TabClass = NovaTab.createClass(environment, foundation)
-	foundation.WindowClass = NovaWindow.createClass(environment, foundation)
+	foundation.Tex = ZecTexture.create(environment, foundation.U, foundation.Refresh)
+	ZecWidgets.install(environment, foundation)
+	foundation.SectionClass = ZecSection.createClass(environment, foundation)
+	foundation.TabClass = ZecTab.createClass(environment, foundation)
+	foundation.WindowClass = ZecWindow.createClass(environment, foundation)
 	foundation.CreateWindow = function(_, options)
-		return NovaWindow.create(environment, foundation, options)
+		return ZecWindow.create(environment, foundation, options)
 	end
 	foundation.Notify = function(_, options)
 		local window = foundation.Windows[#foundation.Windows]
 		if window and not window.Destroyed then return window:Notify(options) end
 	end
 	foundation.screenFactor = function(viewport)
-		return NovaWindow.screenFactor(environment, foundation.U, viewport)
+		return ZecWindow.screenFactor(environment, foundation.U, viewport)
 	end
 
 	return foundation
@@ -8380,20 +8380,20 @@ end
 
 
 -- ============================================================================
--- Wrapper public : Nova.create(environment?) / Nova:CreateWindow(options)
+-- Wrapper public : Zec.create(environment?) / Zec:CreateWindow(options)
 -- ============================================================================
 
-local NovaLibrary = { Version = "1.0.0", Source = "Pulse Hub (MM2)" }
+local ZecLibrary = { Version = "1.0.0", Source = "Pulse Hub (MM2)" }
 
-function NovaLibrary.create(environment)
+function ZecLibrary.create(environment)
 	if environment == nil then environment = defaultEnvironment() end
-	assert(type(environment) == "table", "[Nova] environment attendu (table)")
-	return NovaFoundation.create(environment)
+	assert(type(environment) == "table", "[Zec] environment attendu (table)")
+	return ZecFoundation.create(environment)
 end
 
-function NovaLibrary:CreateWindow(options)
+function ZecLibrary:CreateWindow(options)
 	local foundation = self.create(nil)
 	return foundation:CreateWindow(options)
 end
 
-return NovaLibrary
+return ZecLibrary
