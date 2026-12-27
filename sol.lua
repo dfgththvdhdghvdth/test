@@ -733,6 +733,32 @@ function ZECTab.create(environment, hub, name, icon, context)
 	local section, capture, columns, side = nil, nil, false, 1
 	local columnsBySub, subDefinitions = {}, {}
 	local stacks = {left = nil, right = nil}
+	-- resolve la tab de destination pour une cle de navigation (Sub/Group/Header)
+	local function resolveTabTarget(subKey)
+		if type(layout) ~= "table" or type(layout.map) ~= "table" then return nil end
+		local routes = layout.map
+		local specific = routes[tostring(name) .. "/" .. tostring(subKey)]
+		if type(specific) == "table" then return specific[1] end
+		local subPattern = routes[tostring(name) .. "/" .. tostring(subKey) .. ":*"]
+		if type(subPattern) == "table" then return subPattern[1] end
+		local okRoute, resolved = pcall(layout.novaResolve, name, subKey, "*")
+		if okRoute and type(resolved) == "string" then return resolved end
+		return nil
+	end
+	-- re-binde la tab WindUI native sur la destination mappee ; remet le
+	-- curseur de section et les colonnes a zero (nouvelle tab = nouveau contexte)
+	local function rebindNative(subKey)
+		local target = resolveTabTarget(subKey)
+		if not target or target == native.Name then return end
+		local destination = hub.NovaTabs[target]
+		if type(destination) ~= "table" or destination == native or not destination.wind then return end
+		native = destination
+		tab.Native = native
+		stacks.left, stacks.right = nil, nil
+		section = nil
+		columns = false
+		side = 1
+	end
 
 	local function windSectionFrame(windElement)
 		if type(windElement) ~= "table" then return nil end
@@ -901,28 +927,7 @@ function ZECTab.create(environment, hub, name, icon, context)
 		-- re-binder la tab WindUI selon le mapping du sous-onglet
 		-- (ex: Main/ESP -> Visuals) sinon les elements restent sur la
 		-- tab du bind initial et la tab cible reste vide.
-		local routes = layout and layout.map
-		if type(routes) == "table" then
-			local target
-			local specific = routes[tostring(name) .. "/" .. tostring(sub)]
-			local subPattern = routes[tostring(name) .. "/" .. tostring(sub) .. ":*"]
-			if type(specific) == "table" then
-				target = specific[1]
-			elseif type(subPattern) == "table" then
-				target = subPattern[1]
-			else
-				local okRoute, resolved = pcall(layout.novaResolve, name, sub, "*")
-				if okRoute and type(resolved) == "string" then target = resolved end
-			end
-			if target then
-				local destination = hub.NovaTabs[target]
-				if type(destination) == "table" and destination.wind and destination ~= native then
-					native = destination
-					tab.Native = native
-					stacks.left, stacks.right = nil, nil
-				end
-			end
-		end
+		rebindNative(sub)
 	end
 	function tab.Columns()
 		columns = true
@@ -939,6 +944,8 @@ function ZECTab.create(environment, hub, name, icon, context)
 	function tab.Group(_, options)
 		options = options or {}
 		local requestedSide, title = options.Side or "Left", tostring(options.Title or options.Text or "Section")
+		-- les groupes naviguent aussi (ex: Combat/"Knife Throw" -> Murderer)
+		rebindNative(title)
 		local key = tostring(tab._navSub or "root") .. "/" .. requestedSide .. "/" .. title
 		tab._groups = tab._groups or {}
 		local group = tab._groups[key]
@@ -957,6 +964,8 @@ function ZECTab.create(environment, hub, name, icon, context)
 		return handle
 	end
 	function tab.Header(_, title, requestedSide)
+		-- les headers naviguent aussi (ex: Combat/"Knife Throw" -> Murderer)
+		rebindNative(tostring(title))
 		if section and (section._zecCount or 0) == 0 and not capture
 			and (requestedSide == nil or requestedSide == section._zecText or true) then
 			section._zecText = tostring(title)
