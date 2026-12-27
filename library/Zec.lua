@@ -2330,12 +2330,12 @@ function ZecWindow.createClass(environment, zec)
 
 	function class.applyDensity(window)
 		if window.Density == "Compact" then
-			window.RowH, window.CapH, window.TileS, window.LabelX = 31, 22, 22, 36
+			window.RowH, window.CapH, window.TileS, window.LabelX = 36, 25, 26, 40
 			return
 		end
 
 		window.Density = "Comfortable"
-		window.RowH, window.CapH, window.TileS, window.LabelX = 40, 30, 30, 46
+		window.RowH, window.CapH, window.TileS, window.LabelX = 44, 32, 33, 50
 	end
 
 	function class._ensureGroup(window)
@@ -3106,7 +3106,7 @@ function ZecWindow.createClass(environment, zec)
 		tab.Tile = tile
 		tab.TileProp = isImage and "ImageColor3" or "BackgroundColor3"
 		tab.TileAlphaProp = isImage and "ImageTransparency" or "BackgroundTransparency"
-		tab.IconImg = zec.icon({Parent = tile, Icon = options.Icon, Size = collapsed and 17 or 16, Pos = environment.UDim2.fromScale(0.5, 0.5),
+		tab.IconImg = zec.icon({Parent = tile, Icon = options.Icon, Size = 18, Pos = environment.UDim2.fromScale(0.5, 0.5),
 			Anchor = environment.Vector2.new(0.5, 0.5), Color = "Muted", Z = 3})
 		tab.Label = zec.label({Parent = row, Text = tab.Name, Font = zec.Font.Semi(), Size = 14, Pos = environment.UDim2.fromOffset(window.LabelX, 0),
 			Box = environment.UDim2.new(1, -(window.LabelX + 10), 1, 0), Color = "Muted", Truncate = true, Z = 2})
