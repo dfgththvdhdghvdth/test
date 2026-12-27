@@ -23,6 +23,10 @@ local window = zec:CreateWindow({
 	UserPanel = true,
 })
 
+-- les onglets "Theme" et "Config" sont toujours presents (groupe "Systeme", bas de la sidebar) :
+-- Theme = apparence complete (base, accent, police, echelle, fond, sidebar...)
+-- Config = profils de config nommes + reinitialiser l'apparence + detruire l'UI
+
 -- groupe d'onglets + onglets
 window:TabGroup("Demo")
 local tab = window:Tab({ Name = "Combat", Icon = "swords" })

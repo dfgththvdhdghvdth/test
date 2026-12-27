@@ -114,7 +114,11 @@ local window = zec:CreateWindow({
 window:FinishIntro()   -- passer l'intro manuellement
 ```
 
+Style Pulse : halo pulsant derrière le logo, titre/sous-titre en fondu montant, barre de progression dégradée.
+
 ### Dialogs / confirmations
+
+Carte et boutons avec le même dégradé que le reste de l'UI, tuile icône et apparition en pop.
 
 ```lua
 window:Dialog({
@@ -153,6 +157,22 @@ local window = zec:CreateWindow({ ..., UserPanel = true })
 Affiche l'avatar (pastille miniature du joueur, initial en repli) et le
 pseudo dans la sidebar, juste au-dessus du pied de page. Visible quand la
 sidebar est déployée.
+
+### Onglets Theme et Config (toujours présents)
+
+La fenêtre crée automatiquement, dans un groupe **Système** toujours affiché
+en dernier dans la sidebar :
+
+- **Theme** : base de couleurs, preset d'accent + colorpicker, police, rayon
+  des coins, échelle du texte et de l'interface, opacité du fond, densité,
+  flou, sons + volume, style et intensité du fond, style de cartes, options
+  de sidebar (libellés de groupes, watermark, liste des touches...). Tout est
+  sauvegardé comme le reste de l'apparence.
+- **Config** : profils de config nommés (nom + enregistrer, puis charger /
+  supprimer dans la liste), réinitialisation de l'apparence, destruction de
+  l'UI (avec confirmation).
+
+Tu n'as rien à créer : ils sont là dans toutes les fenêtres.
 
 ### Fond légèrement transparent
 
