@@ -1498,7 +1498,7 @@ function WindowClass:SelectTab(tab)
 		local label = other._Button:FindFirstChildOfClass("TextLabel")
 		if label then
 			Tween(label, 0.14, {
-				TextColor3 = selected and Theme.Get("Text") or Theme.Get("Muted"),
+				TextColor3 = selected and Theme.Get("Accent") or Theme.Get("Muted"),
 			})
 		end
 		local icon = other._Icon and other._Icon:FindFirstChild("IconImage")
