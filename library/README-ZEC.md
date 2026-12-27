@@ -21,7 +21,7 @@ local zec = Zec.create()
 
 local window = zec:CreateWindow({
 	Title = "Mon Hub", Subtitle = "Murder Mystery 2", Footer = "v1.0", Initial = "Z",
-	GuiName = "ZecHub", Logo = "rbxassetid://102076719808486",
+	GuiName = "ZecHub", 
 	LogoGlow = Color3.fromRGB(255, 122, 26), Accent = Color3.fromRGB(214, 68, 88),
 	Size = Vector2.new(812, 584), Key = Enum.KeyCode.LeftControl,
 	SidebarWidth = 208, Scale = 0.86, Density = "Compact", SearchText = "Search", Blur = false,
