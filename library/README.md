@@ -31,11 +31,14 @@ local Window = ZecUI:CreateWindow({
     Subtitle = "Murder Mystery 2",
     Footer = "v1.0",
     GuiName = "ZecHub",
-    Theme = "Dark",                          -- "Dark" / "Light"
-    Accent = Color3.fromRGB(61, 155, 255),
+    Theme = "Dark",                          -- "Dark" (Pulse Hub) / "Crimson" / "Light"
+    Accent = Color3.fromRGB(255, 150, 60),   -- orange Pulse (défaut)
+    Logo = "rbxassetid://102076719808486",   -- logo image dans la topbar
+    LogoGlow = Color3.fromRGB(255, 122, 26), -- couleur du glow du logo
+    SearchText = "Search",                   -- placeholder de la recherche
     ToggleKey = Enum.KeyCode.RightControl,   -- ignorée pendant la frappe
-    Size = UDim2.fromOffset(676, 585),
-    SidebarWidth = 196,
+    Size = UDim2.fromOffset(812, 584),       -- taille Pulse Hub (redimensionnable + bouton maximiser)
+    SidebarWidth = 208,
     OpenButton = true,                       -- bouton flottant de réouverture
     Sounds = true,                           -- sons d'interface
     LoadingEnabled = true,                   -- loading screen (défaut true)
@@ -55,7 +58,9 @@ Section:Toggle({ Text = "Enabled", Default = false, Callback = function(v) print
 
 | Élément | Détail |
 |---|---|
-| Palette | exacte : `0c0d10` fond, `14161b` cartes, accent bleu `61,155,255` |
+| Palette | exacte Pulse Hub : fond noir `0b0b0e`, cartes `151518`, **accent orange** `255,150,60`, onglet actif rouge sombre `125,0,12` |
+| **Sections en cartes** | sombres, arrondies, **collapsibles** (icône + chevron, `Section:SetCollapsed(bool)`) |
+| Page header | titre + description de l'onglet (`Tab({ Name, Icon, Desc })`) |
 | Topbar | logo initiale + titre + sous-titre, drag, minimize, close |
 | Sidebar | onglets à icônes avec **barre de recherche**, groupes, pastilles (badges) |
 | **Sons** | clics, switchs, whoosh d'ouverture, notifications — tout configuré |
@@ -233,6 +238,6 @@ bas-droit ; drag par la topbar ; `ToggleKey` ignorée pendant la frappe.
 
 ## Fichiers
 
-- `ZecUI.lua` — la library complète (~3000 lignes, documentée, quick-reference en fin de fichier)
+- `ZecUI.lua` — la library complète (~3150 lignes, documentée, quick-reference en fin de fichier)
 - `example.lua` — démo commentée de toute l'API (natif + alias + toutes les features)
 - `README.md` — ce document

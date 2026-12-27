@@ -33,6 +33,14 @@
 
 -- ============================================================================
 -- CHANGELOG
+--   v2.1.0 — VISUEL répliqué à l'identique de Pulse Hub : sections en cartes
+--            sombres collapsibles (icône + chevron), palette noire + accent
+--            orange chaud + onglet actif rouge sombre, page header titre/desc,
+--            logo image (Logo/LogoGlow), bouton maximize, métriques compactes,
+--            fenêtre 812x584 / sidebar 208, SearchText, preset Crimson.
+--            FIX crash réel : New() blindé (pcall par propriété — AutoButtonColor
+--            sur Frame etc.), FontWeight via Font.fromEnum (plus de
+--            "Temp read failed" sur les chemins .json).
 --   v2.0.1 — FIX en jeu : FontWeight passait Enum.Font.Gotham (EnumItem) à
 --            Font.new qui exige un string -> "invalid argument #1 to 'new'".
 --            Family = rbxasset://fonts/families/GothamSSi.json avec fallbacks
@@ -74,7 +82,7 @@
 -- ZecUI.Version / ZecUI.API : vérifiez la compat depuis vos scripts
 -- (ex: assert(ZecUI.API >= 2, "ZecUI trop ancien")).
 local ZecUI = {
-	Version = "2.0.1",
+	Version = "2.1.0",
 	-- VersionAPI : niveau d'API exposé (utile pour vérifier la compat de vos scripts)
 	API = 2,
 }
@@ -96,7 +104,11 @@ local function New(class, properties, children)
 	local object = Instance.new(class)
 	if properties then
 		for key, value in pairs(properties) do
-			if key ~= "Parent" then object[key] = value end
+			if key ~= "Parent" then
+				-- pcall par propriété : une propriété invalide pour ce type
+				-- d'Instance (ex: AutoButtonColor sur Frame) ne crash jamais
+				pcall(function() object[key] = value end)
+			end
 		end
 	end
 	if children then
@@ -159,13 +171,21 @@ end
 
 -- FontWeight : FontFace Gotham (Medium par défaut).
 local function FontWeight(weight)
-	-- Font.new : le 1er argument (family) DOIT être un string (chemin de la
-	-- famille de police), pas un EnumItem — sinon "invalid argument #1 to
-	-- 'new' (string expected, got EnumItem)" en jeu.
-	local ok, font = pcall(Font.new, "rbxasset://fonts/families/GothamSSi.json",
-		weight or Enum.FontWeight.Medium)
+	-- Font.fromEnum d'abord : construit le Font objet natif SANS chemin custom
+	-- (les chemins rbxasset://fonts/families/*.json peuvent échouer au chargement
+	-- selon l'executor : "Temp read failed"). Pas d'EnumItem en argument direct
+	-- de Font.new (family doit être un string).
+	local fontEnum = Enum.Font.GothamMedium
+	if weight == Enum.FontWeight.SemiBold or weight == Enum.FontWeight.Bold then
+		fontEnum = Enum.Font.GothamSemibold
+	end
+	if weight == Enum.FontWeight.Bold then
+		fontEnum = Enum.Font.GothamBold
+	end
+	local ok, font = pcall(Font.fromEnum, fontEnum)
 	if ok and typeof(font) == "Font" then return font end
-	local ok2, fallback = pcall(Font.fromEnum, Enum.Font.Gotham)
+	local ok2, fallback = pcall(Font.new, "rbxasset://fonts/families/GothamSSi.json",
+		weight or Enum.FontWeight.Medium)
 	if ok2 and typeof(fallback) == "Font" then return fallback end
 	local ok3, last = pcall(Font.new, "rbxasset://fonts/families/SourceSansPro.json")
 	if ok3 then return last end
@@ -443,18 +463,31 @@ end
 -- texte posé sur l'accent, Success/Warning/Danger les états. La palette Dark est
 -- celle de Pulse Hub (0c0d10 -> 22252d). Theme.Register ajoute vos presets.
 local ThemePresets = {
-	-- Palette Dark = palette exacte de Pulse Hub (0c0d10 -> 22252d, texte eceef3,
-	-- accent 61,155,255). Light : surfaces blanches, textes fonce. Chaque preset
-	-- expose les tokens : Background, Sidebar, Surface, Surface2, Elevated, Line,
-	-- Text, Muted, Faint, OnAccent, Success, Warning, Danger (+ Accent ajouté).
+	-- Palette Dark = réplique de l'interface Pulse Hub : fond noir profond,
+	-- cartes sombres, accent orange chaud (toggles/sliders), onglet actif sur
+	-- fond rouge sombre (125,0,12) avec texte/icône orange. Active = fond des
+	-- onglets sélectionnés ; chaque preset expose Background, Sidebar, Surface,
+	-- Surface2, Elevated, Line, Text, Muted, Faint, OnAccent, Success, Warning,
+	-- Danger, Active (+ Accent ajouté au load).
 	Dark = {
-		Background = Color3.fromHex("0c0d10"), Sidebar = Color3.fromHex("0f1014"),
-		Surface = Color3.fromHex("14161b"), Surface2 = Color3.fromHex("1b1e25"),
-		Elevated = Color3.fromHex("22252d"), Line = Color3.fromHex("1f2229"),
-		Text = Color3.fromHex("eceef3"), Muted = Color3.fromHex("8a8f9e"),
-		Faint = Color3.fromHex("575c69"), OnAccent = Color3.fromHex("ffffff"),
+		Background = Color3.fromHex("0b0b0e"), Sidebar = Color3.fromHex("0e0e12"),
+		Surface = Color3.fromHex("151518"), Surface2 = Color3.fromHex("1b1b20"),
+		Elevated = Color3.fromHex("222227"), Line = Color3.fromHex("232329"),
+		Text = Color3.fromHex("f0f0f3"), Muted = Color3.fromHex("8b8b94"),
+		Faint = Color3.fromHex("55555e"), OnAccent = Color3.fromHex("1a0e00"),
 		Success = Color3.fromHex("3ddc97"), Warning = Color3.fromHex("f5b94a"),
-		Danger = Color3.fromHex("f0506e"),
+		Danger = Color3.fromHex("ff4050"), Active = Color3.fromRGB(125, 0, 12),
+	},
+	-- Crimson = l'accent rouge cardinal que Pulse Hub passe en option
+	-- (Accent = 214,68,88).
+	Crimson = {
+		Background = Color3.fromHex("0b0b0e"), Sidebar = Color3.fromHex("0e0e12"),
+		Surface = Color3.fromHex("151518"), Surface2 = Color3.fromHex("1b1b20"),
+		Elevated = Color3.fromHex("222227"), Line = Color3.fromHex("232329"),
+		Text = Color3.fromHex("f0f0f3"), Muted = Color3.fromHex("8b8b94"),
+		Faint = Color3.fromHex("55555e"), OnAccent = Color3.fromHex("ffffff"),
+		Success = Color3.fromHex("3ddc97"), Warning = Color3.fromHex("f5b94a"),
+		Danger = Color3.fromHex("ff4050"), Active = Color3.fromRGB(125, 0, 12),
 	},
 	Light = {
 		Background = Color3.fromHex("f2f4f8"), Sidebar = Color3.fromHex("ffffff"),
@@ -463,7 +496,7 @@ local ThemePresets = {
 		Text = Color3.fromHex("12141a"), Muted = Color3.fromHex("5c6472"),
 		Faint = Color3.fromHex("9aa2b1"), OnAccent = Color3.fromHex("ffffff"),
 		Success = Color3.fromHex("3ddc97"), Warning = Color3.fromHex("f5b94a"),
-		Danger = Color3.fromHex("f0506e"),
+		Danger = Color3.fromHex("ff4050"), Active = Color3.fromRGB(255, 226, 226),
 	},
 }
 
@@ -484,7 +517,7 @@ function Theme.Load(name, accent)
 	Theme.CurrentName = ThemePresets[name] and name or "Dark"
 	table.clear(Theme.Tokens)
 	for key, value in pairs(source) do Theme.Tokens[key] = value end
-	Theme.Tokens.Accent = typeof(accent) == "Color3" and accent or Color3.fromRGB(61, 155, 255)
+	Theme.Tokens.Accent = typeof(accent) == "Color3" and accent or Color3.fromRGB(255, 150, 60)
 	for object, bound in pairs(Theme.Registry) do
 		if object.Parent then
 			for property, key in pairs(bound) do
@@ -680,11 +713,17 @@ end
 
 -- buildRow : ligne de base d'un élément (Frame ou TextButton, hauteur donnée).
 local function buildRow(container, order, height, class)
-	local row = New(class or "Frame", {
-		Size = UDim2.new(1, 0, 0, height or 36), BackgroundTransparency = 1,
-		BorderSizePixel = 0, Text = "", AutoButtonColor = false,
+	local rowClass = class or "Frame"
+	local row = New(rowClass, {
+		Size = UDim2.new(1, 0, 0, height or 31), BackgroundTransparency = 1,
+		BorderSizePixel = 0,
 		LayoutOrder = order, Parent = container,
 	})
+	-- Text/AutoButtonColor n'existent que sur les boutons — jamais sur Frame
+	if rowClass == "TextButton" or rowClass == "ImageButton" then
+		pcall(function() row.Text = "" end)
+		pcall(function() row.AutoButtonColor = false end)
+	end
 	return row
 end
 
@@ -780,7 +819,7 @@ function ZecUI:CreateWindow(options)
 
 	Theme.Load(options.Theme or "Dark", options.Accent)
 
-	local size = options.Size or UDim2.fromOffset(676, 585)
+	local size = options.Size or UDim2.fromOffset(812, 584)
 	local gui = New("ScreenGui", {
 		Name = tostring(options.GuiName or "ZecUI"), ResetOnSpawn = false,
 		IgnoreGuiInset = true, DisplayOrder = 9999, ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
@@ -808,11 +847,23 @@ function ZecUI:CreateWindow(options)
 	})
 	paint(logo, "BackgroundColor3", "Accent")
 	Corner(logo, 8)
-	local logoLabel = New("TextLabel", {
-		BackgroundTransparency = 1, FontFace = FontWeight(Enum.FontWeight.Bold), TextSize = 15,
-		Text = string.sub(tostring(options.Title or "P"), 1, 1),
-		TextColor3 = Theme.Get("OnAccent"), Size = UDim2.fromScale(1, 1), Parent = logo,
-	})
+	-- glow autour du logo (LogoGlow = couleur), comme Pulse Hub
+	Stroke(logo, options.LogoGlow or Theme.Get("Accent"), 1.5, 0.35)
+	local logoLabel
+	if options.Logo then
+		-- logo image (rbxassetid) : prioritaire sur l'initiale
+		New("ImageLabel", {
+			Name = "LogoImage", BackgroundTransparency = 1, Image = tostring(options.Logo),
+			Size = UDim2.fromScale(1, 1), Parent = logo,
+		})
+		logoLabel = nil
+	else
+		logoLabel = New("TextLabel", {
+			BackgroundTransparency = 1, FontFace = FontWeight(Enum.FontWeight.Bold), TextSize = 15,
+			Text = string.sub(tostring(options.Title or "P"), 1, 1),
+			TextColor3 = Theme.Get("OnAccent"), Size = UDim2.fromScale(1, 1), Parent = logo,
+		})
+	end
 
 	local titleLabel = New("TextLabel", {
 		BackgroundTransparency = 1, FontFace = FontWeight(Enum.FontWeight.SemiBold), TextSize = 16,
@@ -833,16 +884,21 @@ function ZecUI:CreateWindow(options)
 	local closeButton = New("TextButton", {
 		Text = "✕", FontFace = FontWeight(), TextSize = 14, BackgroundTransparency = 1,
 		TextColor3 = Theme.Get("Muted"), Size = UDim2.fromOffset(30, 30),
-		Position = UDim2.new(1, -36, 0, 7), Parent = topbar,
+		Position = UDim2.new(1, -34, 0, 5), Parent = topbar,
+	})
+	local maximizeButton = New("TextButton", {
+		Text = "⛶", FontFace = FontWeight(), TextSize = 14, BackgroundTransparency = 1,
+		TextColor3 = Theme.Get("Muted"), Size = UDim2.fromOffset(30, 30),
+		Position = UDim2.new(1, -62, 0, 5), Parent = topbar,
 	})
 	local minimizeButton = New("TextButton", {
 		Text = "—", FontFace = FontWeight(), TextSize = 14, BackgroundTransparency = 1,
 		TextColor3 = Theme.Get("Muted"), Size = UDim2.fromOffset(30, 30),
-		Position = UDim2.new(1, -66, 0, 7), Parent = topbar,
+		Position = UDim2.new(1, -90, 0, 5), Parent = topbar,
 	})
 
 	-- sidebar ------------------------------------------------------------
-	local sidebarWidth = tonumber(options.SidebarWidth) or 196
+	local sidebarWidth = tonumber(options.SidebarWidth) or 208
 	local sidebar = New("Frame", {
 		Name = "Sidebar", Size = UDim2.new(0, sidebarWidth, 1, -44),
 		Position = UDim2.new(0, 0, 0, 44), BorderSizePixel = 0, Parent = root,
@@ -855,7 +911,7 @@ function ZecUI:CreateWindow(options)
 	local searchBox = New("TextBox", {
 		Name = "Search", Size = UDim2.new(1, -16, 0, 30), Position = UDim2.new(0, 8, 0, 8),
 		BackgroundTransparency = 0.25, TextColor3 = Theme.Get("Text"),
-		FontFace = FontWeight(), TextSize = 12, Text = "", PlaceholderText = "Rechercher...",
+		FontFace = FontWeight(), TextSize = 12, Text = "", PlaceholderText = tostring(options.SearchText or "Rechercher..."),
 		ClearTextOnFocus = false, BorderSizePixel = 0, TextXAlignment = Enum.TextXAlignment.Left,
 		Parent = sidebar,
 	})
@@ -952,6 +1008,21 @@ function ZecUI:CreateWindow(options)
 	end)
 	minimizeButton.MouseButton1Click:Connect(function()
 		window:Toggle()
+	end)
+	-- maximize : bascule entre la taille de base et plein écran élargi
+	maximizeButton.MouseButton1Click:Connect(function()
+		if window.Destroyed then return end
+		local maximized = window._Maximized
+		window._Maximized = not maximized
+		if not maximized then
+			window._RestoreSize = window._BaseSize or window._Root.Size
+			window._BaseSize = UDim2.fromOffset(1100, 660)
+			Tween(window._Root, 0.24, { Size = window._BaseSize })
+		else
+			window._BaseSize = window._RestoreSize or UDim2.fromOffset(812, 584)
+			Tween(window._Root, 0.24, { Size = window._BaseSize })
+		end
+		playSound("swoosh", 1.05, 0.5)
 	end)
 
 	-- optional floating open button ---------------------------------------
@@ -1299,8 +1370,9 @@ function WindowClass:Tab(options, icon)
 		Size = UDim2.new(1, 0, 0, 36), LayoutOrder = self._TabCount * 1000 + 1,
 		Parent = self._TabHolder,
 	})
-	Corner(button, 9)
-	paint(button, "BackgroundColor3", "Surface2")
+	Corner(button, 8)
+	-- fond d'onglet actif : rouge sombre Pulse (token Active)
+	paint(button, "BackgroundColor3", "Active")
 
 	local holder = iconImage(button, options.Icon, 16, Theme.Get("Muted"))
 	holder.Position = UDim2.new(0, 11, 0.5, -8)
@@ -1319,6 +1391,25 @@ function WindowClass:Tab(options, icon)
 		Visible = false, Parent = self._Content,
 	})
 	List(page, 4)
+
+	-- header de page style Pulse Hub : titre + description de la tab
+	if options.Desc then
+		local pageHeader = New("Frame", {
+			Name = "PageHeader", BackgroundTransparency = 1,
+			Size = UDim2.new(1, 0, 0, 40), LayoutOrder = -10, Parent = page,
+		})
+		New("TextLabel", {
+			BackgroundTransparency = 1, FontFace = FontWeight(Enum.FontWeight.Bold), TextSize = 16,
+			TextXAlignment = Enum.TextXAlignment.Left, Text = name,
+			TextColor3 = Theme.Get("Text"), Size = UDim2.new(1, 0, 0, 20), Parent = pageHeader,
+		})
+		New("TextLabel", {
+			BackgroundTransparency = 1, FontFace = FontWeight(), TextSize = 11,
+			TextXAlignment = Enum.TextXAlignment.Left, Text = tostring(options.Desc),
+			TextColor3 = Theme.Get("Muted"), Size = UDim2.new(1, 0, 0, 14),
+			Position = UDim2.new(0, 0, 0, 22), Parent = pageHeader,
+		})
+	end
 
 	local tab = setmetatable({
 		_Window = self, _Name = name, _Button = button, _Page = page, _Icon = holder,
@@ -1346,11 +1437,15 @@ function WindowClass:SelectTab(tab)
 	for name, other in pairs(self._Tabs) do
 		local selected = other == tab
 		other._Page.Visible = selected
-		Tween(other._Button, 0.14, { BackgroundTransparency = selected and 0 or 1 })
+		-- style Pulse Hub : onglet actif = fond rouge sombre + texte/icône orange
+		Tween(other._Button, 0.14, {
+			BackgroundColor3 = Theme.Get("Active"),
+			BackgroundTransparency = selected and 0 or 1,
+		})
 		local label = other._Button:FindFirstChildOfClass("TextLabel")
 		if label then
 			Tween(label, 0.14, {
-				TextColor3 = selected and Theme.Get("Text") or Theme.Get("Muted"),
+				TextColor3 = selected and Theme.Get("Accent") or Theme.Get("Muted"),
 			})
 		end
 		local icon = other._Icon and other._Icon:FindFirstChild("IconImage")
@@ -1434,26 +1529,66 @@ function TabClass:Section(options)
 		return last
 	end
 
+	-- style Pulse Hub : la section est une CARTE sombre arrondie avec un
+	-- header (icône + titre + chevron) et le body des widgets. Cliquable sur
+	-- le header pour replier/déplier.
 	local section = New("Frame", {
-		Name = name, BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 0),
-		AutomaticSize = Enum.AutomaticSize.Y, Parent = host,
+		Name = name, Size = UDim2.new(1, 0, 0, 0),
+		AutomaticSize = Enum.AutomaticSize.Y, BorderSizePixel = 0, Parent = host,
 	})
-	New("UIListLayout", { Padding = UDim.new(0, 4), SortOrder = Enum.SortOrder.LayoutOrder, Parent = section })
+	paint(section, "BackgroundColor3", "Surface")
+	Corner(section, 10)
+	Stroke(section, Theme.Get("Line"), 1, 0.88)
+	Pad(section, 6, 8, 4, 10)
 
-	local header = New("TextLabel", {
-		BackgroundTransparency = 1, FontFace = FontWeight(Enum.FontWeight.SemiBold), TextSize = 13,
-		TextXAlignment = Enum.TextXAlignment.Left, Text = name,
-		TextColor3 = Theme.Get("Muted"), Size = UDim2.new(1, 0, 0, 24),
+	local header = New("TextButton", {
+		Name = "CardHeader", Text = "", AutoButtonColor = false,
+		BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 26),
 		LayoutOrder = 0, Parent = section,
 	})
+	local headerIconHolder
+	if options.Icon then
+		headerIconHolder = iconImage(header, options.Icon, 15, Theme.Get("Accent"))
+		headerIconHolder.Position = UDim2.new(0, 4, 0.5, -7)
+	end
+	local headerLabel = New("TextLabel", {
+		Name = "CardTitle", BackgroundTransparency = 1,
+		FontFace = FontWeight(Enum.FontWeight.SemiBold), TextSize = 13,
+		TextXAlignment = Enum.TextXAlignment.Left, Text = name,
+		TextColor3 = Theme.Get("Text"),
+		Size = UDim2.new(1, options.Icon and -50 or -34, 1, 0),
+		Position = UDim2.new(0, options.Icon and 26 or 4, 0, 0), Parent = header,
+	})
+	local chevron = New("TextLabel", {
+		Name = "Chevron", BackgroundTransparency = 1,
+		FontFace = FontWeight(Enum.FontWeight.Bold), TextSize = 12, Text = "⌄",
+		TextColor3 = Theme.Get("Faint"), Size = UDim2.fromOffset(20, 20),
+		Position = UDim2.new(1, -24, 0.5, -10), Parent = header,
+	})
+
 	local body = New("Frame", {
-		BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 0),
+		Name = "CardBody", BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 0),
 		AutomaticSize = Enum.AutomaticSize.Y, LayoutOrder = 1, Parent = section,
 	})
-	New("UIListLayout", { Padding = UDim.new(0, 3), SortOrder = Enum.SortOrder.LayoutOrder, Parent = body })
+	New("UIListLayout", { Padding = UDim.new(0, 2), SortOrder = Enum.SortOrder.LayoutOrder, Parent = body })
+
+	local collapsed = false
+	local function setCollapsed(nextCollapsed)
+		collapsed = nextCollapsed and true or false
+		body.Visible = not collapsed
+		chevron.Text = collapsed and "›" or "⌄"
+		chevron.Rotation = collapsed and 0 or 0
+		playSound("swoosh", collapsed and 0.95 or 1.2, 0.45)
+	end
+	header.MouseButton1Click:Connect(function()
+		setCollapsed(not collapsed)
+	end)
+	if options.Collapsed then setCollapsed(true) end
 
 	local handle = setmetatable({
 		_Tab = self, _Section = section, _Body = body, _Host = host, _Header = header,
+		_HeaderLabel = headerLabel, _HeaderIcon = headerIconHolder,
+		_SetCollapsed = setCollapsed,
 		_Used = false, _Count = 0,
 	}, SectionClass)
 	self._LastSection = handle
@@ -1478,7 +1613,14 @@ end
 
 -- SetTitle(nom) : renomme le header de la section.
 function SectionClass:SetTitle(name)
-	self._Header.Text = tostring(name or "")
+	if self._HeaderLabel then
+		self._HeaderLabel.Text = tostring(name or "")
+	end
+end
+
+-- SetCollapsed(bool) : replie/déplie la carte (chevron Pulse Hub).
+function SectionClass:SetCollapsed(collapsed)
+	if self._SetCollapsed then self._SetCollapsed(collapsed) end
 end
 
 -- Container({ Height, Size }) : frame libre pour héberger vos propres GUIs
@@ -1622,17 +1764,17 @@ function SectionClass:Toggle(options)
 	rowTitle(row, options)
 
 	local track = New("Frame", {
-		Size = UDim2.fromOffset(40, 20), AnchorPoint = Vector2.new(1, 0.5),
-		Position = UDim2.new(1, -10, 0.5, 0), BorderSizePixel = 0, Parent = row,
+		Size = UDim2.fromOffset(36, 18), AnchorPoint = Vector2.new(1, 0.5),
+		Position = UDim2.new(1, -8, 0.5, 0), BorderSizePixel = 0, Parent = row,
 	})
 	paint(track, "BackgroundColor3", "Elevated")
-	Corner(track, 10)
+	Corner(track, 9)
 	local knob = New("Frame", {
-		Size = UDim2.fromOffset(14, 14), Position = UDim2.new(0, 3, 0.5, -7),
+		Size = UDim2.fromOffset(12, 12), Position = UDim2.new(0, 3, 0.5, -6),
 		BorderSizePixel = 0, Parent = track,
 	})
 	paint(knob, "BackgroundColor3", "Muted")
-	Corner(knob, 7)
+	Corner(knob, 6)
 
 	local button = New("TextButton", {
 		Text = "", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Parent = row,
@@ -1644,7 +1786,7 @@ function SectionClass:Toggle(options)
 	local function render(instant)
 		local properties = {
 			BackgroundColor3 = value and Theme.Get("Accent") or Theme.Get("Elevated"),
-			Position = value and UDim2.new(1, -17, 0.5, -7) or UDim2.new(0, 3, 0.5, -7),
+			Position = value and UDim2.new(1, -15, 0.5, -6) or UDim2.new(0, 3, 0.5, -6),
 		}
 		if instant then
 			track.BackgroundColor3 = properties.BackgroundColor3
@@ -1714,7 +1856,7 @@ function SectionClass:Slider(options)
 	New("TextLabel", {
 		BackgroundTransparency = 1, FontFace = FontWeight(), TextSize = 13,
 		TextXAlignment = Enum.TextXAlignment.Left, Text = tostring(options.Text or options.Title or options.Name or "Slider"),
-		TextColor3 = Theme.Get("Text"), Size = UDim2.new(1, -70, 0, 16), Parent = row,
+		TextColor3 = Theme.Get("Text"), Size = UDim2.new(1, -70, 0, 15), Parent = row,
 	})
 	local valueLabel = New("TextLabel", {
 		BackgroundTransparency = 1, FontFace = FontWeight(Enum.FontWeight.SemiBold), TextSize = 12,
@@ -2088,7 +2230,7 @@ function SectionClass:Keybind(options)
 	rowTitle(row, options, UDim2.new(1, -170, 1, 0))
 
 	local chip = New("TextButton", {
-		Size = UDim2.fromOffset(90, 24), AnchorPoint = Vector2.new(1, 0.5),
+		Size = UDim2.fromOffset(84, 22), AnchorPoint = Vector2.new(1, 0.5),
 		Position = UDim2.new(1, -8, 0.5, 0), BackgroundTransparency = 0.3,
 		BorderSizePixel = 0, AutoButtonColor = false, Text = "", Parent = row,
 	})
@@ -2106,7 +2248,7 @@ function SectionClass:Keybind(options)
 	local modeChip, modeLabel
 	if mode ~= nil then
 		modeChip = New("TextButton", {
-			Size = UDim2.fromOffset(62, 20), AnchorPoint = Vector2.new(1, 0.5),
+			Size = UDim2.fromOffset(58, 18), AnchorPoint = Vector2.new(1, 0.5),
 			Position = UDim2.new(1, -104, 0.5, 0), BackgroundTransparency = 0.5,
 			BorderSizePixel = 0, AutoButtonColor = false, Text = "", Parent = row,
 		})
@@ -2276,7 +2418,7 @@ function SectionClass:Colorpicker(options)
 	local value = typeof(options.Default) == "Color3" and options.Default or Color3.fromRGB(138, 99, 255)
 
 	local swatch = New("TextButton", {
-		Size = UDim2.fromOffset(26, 26), AnchorPoint = Vector2.new(1, 0.5),
+		Size = UDim2.fromOffset(24, 24), AnchorPoint = Vector2.new(1, 0.5),
 		Position = UDim2.new(1, -8, 0.5, 0), BorderSizePixel = 0, Text = "",
 		AutoButtonColor = false, Parent = row,
 	})
@@ -2544,7 +2686,7 @@ function SectionClass:Input(options)
 	register(self, row)
 	rowTitle(row, options, UDim2.new(1, -160, 1, 0))
 	local box = New("TextBox", {
-		Size = UDim2.fromOffset(150, 26), AnchorPoint = Vector2.new(1, 0.5),
+		Size = UDim2.fromOffset(150, 24), AnchorPoint = Vector2.new(1, 0.5),
 		Position = UDim2.new(1, -8, 0.5, 0), BackgroundTransparency = 0.25,
 		TextColor3 = Theme.Get("Text"), FontFace = FontWeight(), TextSize = 12,
 		Text = tostring(options.Default or ""), PlaceholderText = tostring(options.Placeholder or ""),
