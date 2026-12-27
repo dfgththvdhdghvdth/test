@@ -99,6 +99,59 @@ window:Toggle()                             -- ouvrir/fermer
 window:Destroy()                            -- tout supprimer
 ```
 
+### Intro de chargement
+
+```lua
+local window = zec:CreateWindow({
+	Title = "Mon Hub",
+	Intro = { Title = "Mon Hub", Subtitle = "Chargement...", Duration = 2.2 },
+	...
+})
+-- raccourcis possibles : LoadingTitle / LoadingSubtitle / LoadingDuration
+-- Intro = false pour désactiver. Un clic pendant l'intro la fait passer.
+window:FinishIntro()   -- passer l'intro manuellement
+```
+
+### Dialogs / confirmations
+
+```lua
+window:Dialog({
+	Title = "Supprimer ?", Text = "Cette action est irréversible.",
+	Buttons = {
+		{ Text = "Annuler" },
+		{ Text = "Supprimer", Primary = true, Callback = function() ... end },
+	},
+})
+
+-- raccourci oui/non
+window:Confirm("Quitter ?", "Tes réglages seront sauvegardés.", function() ... end)
+window:Confirm({ Title = "...", Text = "...", ConfirmText = "Oui", CancelText = "Non",
+	Callback = function() ... end })
+```
+
+### Profils de config nommés
+
+Un profil enregistre **tout** l'état de la fenêtre (valeurs des widgets +
+apparence) sous un nom, dans la config sauvegardée :
+
+```lua
+window:SaveProfile("Perso")        -- enregistre l'état actuel
+window:LoadProfile("Perso")        -- restaure + réapplique l'apparence
+window:DeleteProfile("Perso")
+local noms = window:ListProfiles() -- noms triés
+window:OpenProfiles()              -- fenêtre graphique save / charger / supprimer
+```
+
+### Panneau profil joueur
+
+```lua
+local window = zec:CreateWindow({ ..., UserPanel = true })
+```
+
+Affiche l'avatar (pastille miniature du joueur, initial en repli) et le
+pseudo dans la sidebar, juste au-dessus du pied de page. Visible quand la
+sidebar est déployée.
+
 ### Fond légèrement transparent
 
 Par défaut, le fond de la fenêtre est à **93 % d'opacité** (`Opacity = 0.93`)

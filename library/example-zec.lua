@@ -70,4 +70,4 @@ window:Notify({ Title = "Zec Demo", Text = "Library Pulse Hub chargée", Kind = 
 window:SetWatermark(true)
 window:SetWatermarkTitle("Zec Demo")
 
-print("[Zec Demo] fenetre creee - appuie sur LeftControl pour ouvrir")
+print("[Zec Demo] fenetre creee - intro en cours puis LeftControl pour afficher/masquer")

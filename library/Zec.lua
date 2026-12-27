@@ -2197,6 +2197,7 @@ function ZecWindow.create(environment, zec, options)
 	window:_syncFooter()
 	if window.SetWatermark and window.State.get("watermark", false) == true then window:SetWatermark(true) end
 	if window.SetKeybindList and window.State.get("keybindList", window.IsTouch == true) == true then window:SetKeybindList(true) end
+	if options.Intro ~= false and (options.Intro or options.LoadingTitle or options.LoadingSubtitle or options.LoadingDuration) then window:_startIntro(options) end
 	return window
 end
 
@@ -2564,6 +2565,7 @@ function ZecWindow.createClass(environment, zec)
 
 		local logoX, logoY, searchY, tabTop, footerHeight = 16, 14, 68, 112, 50
 		if collapsed then logoX, logoY, searchY, tabTop, footerHeight = 14, 10, 52, 92, 44 end
+		if window.UserPanelOn and not collapsed then footerHeight += 56 end
 		tween(window.LogoButton, info, {Position = environment.UDim2.fromOffset(logoX, logoY)})
 		tween(window.SearchField.Parent, info, {Position = environment.UDim2.fromOffset(0, searchY)})
 		tween(window.TabClip, info, {Position = environment.UDim2.fromOffset(0, tabTop), Size = environment.UDim2.new(1, 0, 1, -(tabTop + footerHeight + 2))})
@@ -2574,6 +2576,7 @@ function ZecWindow.createClass(environment, zec)
 		tween(window.FooterChip, info, {AnchorPoint = collapsed and environment.Vector2.new(0.5, 0.5) or environment.Vector2.new(1, 0.5),
 			Position = collapsed and environment.UDim2.new(0.5, 0, 0.5, 1) or environment.UDim2.new(1, -14, 0.5, 1)})
 		window.FoldButton.Visible = not collapsed
+		if window.UserPanel then window.UserPanel.Visible = not collapsed end
 		window.SearchField.Parent.Visible = true
 		window.SearchField.Visible = not collapsed
 		window.SearchTile.Visible = collapsed
@@ -2630,6 +2633,7 @@ function ZecWindow.createClass(environment, zec)
 		window.Density = state.get("density", options.Density or "Comfortable")
 		class.applyDensity(window)
 		window.GroupLabels = state.get("groupLabels", true) ~= false
+		window.UserPanelOn = options.UserPanel == true
 		window.DefaultSidebarWidth = math.clamp(tonumber(options.SidebarWidth) or 228, 188, 340)
 		window.ExpandedWidth = math.clamp(tonumber(state.get("sidebarWidth", window.DefaultSidebarWidth)) or window.DefaultSidebarWidth, 188, 340)
 		window.SidebarWidth = window.SidebarCollapsed and 64 or window.ExpandedWidth
@@ -2673,6 +2677,7 @@ function ZecWindow.createClass(environment, zec)
 		window:_sidebarSearch(options)
 		window:_sidebarTabs()
 		window:_sidebarFooter(options)
+		if window.UserPanelOn then window:_userPanel(options) end
 	end
 
 	function class._sidebarResize(window)
@@ -2840,7 +2845,7 @@ function ZecWindow.createClass(environment, zec)
 	function class._sidebarTabs(window)
 		local utility, theme = zec.U, zec.Theme
 		local tabTop = window.SidebarCollapsed and 92 or 112
-		local foot = window.SidebarCollapsed and 44 or 50
+		local foot = (window.SidebarCollapsed and 44 or 50) + ((not window.SidebarCollapsed and window.UserPanelOn) and 56 or 0)
 		local clip = utility.new("CanvasGroup", {Name = "TabsClip", Position = environment.UDim2.fromOffset(0, tabTop),
 			Size = environment.UDim2.new(1, 0, 1, -(tabTop + foot + 2)), BackgroundTransparency = 1, ZIndex = 3, Parent = window.Sidebar})
 		window.TabClip = clip
@@ -2901,6 +2906,46 @@ function ZecWindow.createClass(environment, zec)
 		utility.connect(input.InputEnded, function(event)
 			if utility.sameEnd(event, window.PressInput) then window:_reorderEnd() end
 		end, window.Conns)
+	end
+
+
+	function class._userPanel(window, options)
+		local utility, theme = zec.U, zec.Theme
+		local players = zec.Services and zec.Services.Players or nil
+		local lp = players and players.LocalPlayer or nil
+		local panel = utility.new("Frame", {Name = "UserPanel", Position = environment.UDim2.new(0, 8, 1, -106),
+			Size = environment.UDim2.new(1, -16, 0, 52), BackgroundTransparency = 1, ZIndex = 3, Parent = window.Sidebar})
+		window.UserPanel = panel
+		zec.tile(panel, {Name = "Face", Size = environment.UDim2.fromScale(1, 1), Color = "Surface", Alpha = 0.35, Z = 3})
+
+		local avatar = utility.new("Frame", {Name = "Avatar", Position = environment.UDim2.fromOffset(8, 8),
+			Size = environment.UDim2.fromOffset(36, 36), BackgroundTransparency = 1, ZIndex = 4, Parent = panel})
+		window.UserPanelAvatar = avatar
+		zec.tile(avatar, {Name = "Face", Size = environment.UDim2.fromScale(1, 1), Color = "Accent", Z = 4})
+		local displayName = lp and type(lp.DisplayName) == "string" and lp.DisplayName or nil
+		local userName = lp and type(lp.Name) == "string" and lp.Name or nil
+		local initial = string.sub(displayName or userName or tostring(options.Title or "Z"), 1, 1)
+		zec.label({Parent = avatar, Text = initial, Font = zec.Font.Heavy(), Size = 16,
+			Box = environment.UDim2.fromScale(1, 1), AlignX = environment.Enum.TextXAlignment.Center, Color = "OnAccent", Z = 5})
+		local thumbnail = nil
+		if lp and players then
+			local ok, url = environment.pcall(function()
+				return players:GetUserThumbnailAsync(lp.UserId, environment.Enum.ThumbnailType.HeadShot, environment.Enum.ThumbnailSize.Size100x100)
+			end)
+			if ok and type(url) == "string" and url ~= "" then thumbnail = url end
+		end
+		if thumbnail then
+			local image = utility.new("ImageLabel", {Name = "Thumb", BackgroundTransparency = 1,
+				Position = environment.UDim2.fromOffset(8, 8), Size = environment.UDim2.fromOffset(36, 36),
+				Image = thumbnail, ScaleType = environment.Enum.ScaleType.Crop, ZIndex = 5, Parent = panel})
+			utility.corner(image, 18)
+		end
+
+		window.UserPanelName = zec.label({Parent = panel, Text = displayName or userName or "", Font = zec.Font.Bold(), Size = 13,
+			Pos = environment.UDim2.fromOffset(56, 9), Box = environment.UDim2.new(1, -66, 0, 18), Truncate = true, Z = 4})
+		window.UserPanelUser = zec.label({Parent = panel, Text = userName and ("@" .. userName) or "", Font = zec.Font.Regular(), Size = 11, Color = "Muted",
+			Pos = environment.UDim2.fromOffset(56, 28), Box = environment.UDim2.new(1, -66, 0, 16), Truncate = true, Z = 4})
+		panel.Visible = not window.SidebarCollapsed
 	end
 
 	function class._sidebarKey(window, chip, rim)
@@ -4121,6 +4166,219 @@ function ZecWindow.createClass(environment, zec)
 				zec.Theme.base = "Custom"
 			end
 		end)
+	end
+
+
+	local function cloneProfileValue(value, seen)
+		if type(value) ~= "table" then return value end
+		seen = seen or {}
+		if seen[value] then return seen[value] end
+		local out = {}
+		seen[value] = out
+		for key, item in pairs(value) do
+			if type(key) == "string" or type(key) == "number" then
+				local itemType = type(item)
+				if itemType == "table" then
+					out[key] = cloneProfileValue(item, seen)
+				elseif itemType == "string" or itemType == "number" or itemType == "boolean" then
+					out[key] = item
+				end
+			end
+		end
+		return out
+	end
+
+	function class.SaveProfile(window, name)
+		if type(name) ~= "string" then return false end
+		name = string.gsub(name, "^%s*(.-)%s*$", "%1")
+		if name == "" then return false end
+		local snapshot = {}
+		for key, value in pairs(window.State.data) do
+			if key ~= "__profiles" then snapshot[key] = cloneProfileValue(value) end
+		end
+		local profiles = window.State.data.__profiles
+		if type(profiles) ~= "table" then profiles = {} end
+		profiles[name] = snapshot
+		window.State.data.__profiles = profiles
+		window.State.save()
+		return true
+	end
+
+	function class.ListProfiles(window)
+		local names = {}
+		local profiles = window.State.data.__profiles
+		if type(profiles) == "table" then
+			for name in pairs(profiles) do
+				if type(name) == "string" then table.insert(names, name) end
+			end
+		end
+		table.sort(names)
+		return names
+	end
+
+	function class.DeleteProfile(window, name)
+		local profiles = window.State.data.__profiles
+		if type(profiles) ~= "table" or type(name) ~= "string" or profiles[name] == nil then return false end
+		profiles[name] = nil
+		window.State.data.__profiles = profiles
+		window.State.save()
+		return true
+	end
+
+	function class.LoadProfile(window, name)
+		if type(name) ~= "string" then return false end
+		local profiles = window.State.data.__profiles
+		if type(profiles) ~= "table" or type(profiles[name]) ~= "table" then return false end
+		local snapshot = cloneProfileValue(profiles[name])
+		local data = window.State.data
+		for key in pairs(data) do
+			if key ~= "__profiles" then data[key] = nil end
+		end
+		for key, value in pairs(snapshot) do data[key] = value end
+		window.State.save()
+
+		-- reapplique l'apparence depuis les donnees restaurees
+		if data.base then environment.pcall(function() window:SetBase(data.base) end) end
+		if data.panel then environment.pcall(function() window:SetPanelColor(environment.Color3.fromHex(data.panel)) end) end
+		if data.accent then environment.pcall(function() window:SetAccent(environment.Color3.fromHex(data.accent)) end) end
+		environment.pcall(function() window:SetCornerRadius(tonumber(data.radius) or 1) end)
+		if data.font then environment.pcall(function() window:SetFont(data.font) end) end
+		environment.pcall(function() window:SetTextScale(tonumber(data.textScale) or 1) end)
+		environment.pcall(function() window:SetScale(tonumber(data.scale) or window.DefaultScale) end)
+		environment.pcall(function() window:SetAutoFit(data.autoFit ~= false) end)
+		environment.pcall(function() window:SetBlur(data.blur == true) end)
+		if data.bgStyle then environment.pcall(function() window:SetBackground(data.bgStyle) end) end
+		environment.pcall(function() window:SetBackgroundIntensity(tonumber(data.bgIntensity) or 1) end)
+		if data.cardStyle then environment.pcall(function() window:SetCardStyle(data.cardStyle) end) end
+		if data.density then environment.pcall(function() window:SetDensity(data.density) end) end
+		environment.pcall(function() window:SetSidebarWidth(tonumber(data.sidebarWidth) or window.DefaultSidebarWidth) end)
+		environment.pcall(function() window:SetOpacity(tonumber(data.opacity) or 0.93) end)
+		if window.SetGroupLabels then environment.pcall(function() window:SetGroupLabels(data.groupLabels ~= false) end) end
+		if window.SetTooltips then environment.pcall(function() window:SetTooltips(data.tooltips ~= false) end) end
+		if window.SetLauncher then environment.pcall(function() window:SetLauncher(data.launcher ~= false) end) end
+		if window.SetWatermark and data.watermark ~= nil then environment.pcall(function() window:SetWatermark(data.watermark == true) end) end
+		if window.SetKeybindList and data.keybindList ~= nil then environment.pcall(function() window:SetKeybindList(data.keybindList == true) end) end
+		return true
+	end
+
+	function class.OpenProfiles(window)
+		local utility, theme = zec.U, zec.Theme
+		local backdrop = utility.new("TextButton", {Name = "ProfilesBackdrop", Text = "", AutoButtonColor = false,
+			Size = environment.UDim2.fromScale(1, 1), BackgroundColor3 = environment.Color3.new(0, 0, 0),
+			BackgroundTransparency = 0.45, ZIndex = 60, Parent = window.PopLayer})
+		local card = utility.new("CanvasGroup", {Name = "Profiles", AnchorPoint = environment.Vector2.new(0.5, 0.5),
+			Position = environment.UDim2.fromScale(0.5, 0.5), Size = environment.UDim2.new(0, 480, 0, 420),
+			BackgroundTransparency = 0, GroupTransparency = 1, ZIndex = 61, Parent = window.PopLayer})
+		theme.bind(card, "BackgroundColor3", "Surface")
+		utility.corner(card, 14)
+		local stroke = utility.stroke(card, environment.Color3.new(1, 1, 1), 1, 1)
+		theme.bind(stroke, "Color", "Glass")
+
+		local handle = {Destroyed = false, Frame = card, Backdrop = backdrop}
+		local function close()
+			if handle.Destroyed then return end
+			handle.Destroyed = true
+			zec.Motion.tween(card, "Quick", {GroupTransparency = 1})
+			zec.Motion.tween(backdrop, "Quick", {BackgroundTransparency = 1})
+			environment.task.delay(0.25, function()
+				environment.pcall(function() card:Destroy() end)
+				environment.pcall(function() backdrop:Destroy() end)
+			end)
+		end
+		handle.Destroy = close
+		handle.Close = close
+
+		zec.label({Parent = card, Text = "Profils de config", Font = zec.Font.Bold(), Size = 16,
+			Pos = environment.UDim2.fromOffset(20, 16), Box = environment.UDim2.new(1, -40, 0, 22), Z = 62})
+		local input = utility.new("TextBox", {Name = "ProfileName", PlaceholderText = "Nom du profil...", Text = "",
+			FontFace = zec.Font.Semi(), TextSize = 13, ClearTextOnFocus = false,
+			TextXAlignment = environment.Enum.TextXAlignment.Left,
+			Size = environment.UDim2.new(1, -160, 0, 36), Position = environment.UDim2.fromOffset(20, 52),
+			ZIndex = 62, Parent = card})
+		theme.bind(input, "BackgroundColor3", "Surface2")
+		theme.bind(input, "TextColor3", "Text")
+		theme.bind(input, "PlaceholderColor3", "Muted")
+		utility.corner(input, 10)
+		utility.new("UIPadding", {PaddingLeft = environment.UDim.new(0, 10), PaddingRight = environment.UDim.new(0, 10), Parent = input})
+
+		local saveButton = utility.new("TextButton", {Name = "Save", Text = "", AutoButtonColor = false,
+			AnchorPoint = environment.Vector2.new(1, 0), Position = environment.UDim2.new(1, -20, 0, 52),
+			Size = environment.UDim2.new(0, 110, 0, 36), ZIndex = 62, Parent = card})
+		theme.bind(saveButton, "BackgroundColor3", "Accent")
+		utility.corner(saveButton, 10)
+		zec.label({Parent = saveButton, Text = "Enregistrer", Font = zec.Font.Semi(), Size = 13,
+			Box = environment.UDim2.fromScale(1, 1), AlignX = environment.Enum.TextXAlignment.Center, Color = "OnAccent", Z = 63})
+
+		local list = utility.new("ScrollingFrame", {Name = "List", Position = environment.UDim2.fromOffset(20, 104),
+			Size = environment.UDim2.new(1, -40, 1, -172), BackgroundTransparency = 1, BorderSizePixel = 0,
+			ScrollBarThickness = 3, CanvasSize = environment.UDim2.new(), AutomaticCanvasSize = environment.Enum.AutomaticSize.Y,
+			ScrollingDirection = environment.Enum.ScrollingDirection.Y, ZIndex = 62, Parent = card})
+		theme.bind(list, "ScrollBarImageColor3", "Faint")
+		utility.list(list, 8, environment.Enum.FillDirection.Vertical, environment.Enum.HorizontalAlignment.Left, environment.Enum.VerticalAlignment.Top)
+
+		local function profileButton(parent, text, color, x, callback)
+			local button = utility.new("TextButton", {Name = "Action", Text = "", AutoButtonColor = false,
+				AnchorPoint = environment.Vector2.new(1, 0.5), Position = environment.UDim2.new(1, x, 0.5, 0),
+				Size = environment.UDim2.new(0, 80, 0, 28), BackgroundTransparency = 1, ZIndex = 63, Parent = parent})
+			zec.label({Parent = button, Text = text, Font = zec.Font.Semi(), Size = 12, Color = color,
+				Box = environment.UDim2.fromScale(1, 1), AlignX = environment.Enum.TextXAlignment.Center, Z = 64})
+			utility.connect(button.MouseButton1Click, callback, window.Conns)
+			return button
+		end
+
+		local function refresh()
+			for _, child in ipairs(list:GetChildren()) do
+				if child.Name == "ProfileRow" then environment.pcall(function() child:Destroy() end) end
+			end
+			local names = window:ListProfiles()
+			if #names == 0 then
+				zec.label({Parent = list, Name = "ProfileRow", Text = "Aucun profil pour le moment. Enregistre la configuration actuelle ci-dessus.",
+					Font = zec.Font.Regular(), Size = 12, Color = "Muted", Wrap = true,
+					Box = environment.UDim2.new(1, -8, 0, 36), Z = 62})
+				return
+			end
+			for index, name in ipairs(names) do
+				local row = utility.new("Frame", {Name = "ProfileRow", Size = environment.UDim2.new(1, -8, 0, 36),
+					BackgroundTransparency = 1, LayoutOrder = index, ZIndex = 62, Parent = list})
+				zec.tile(row, {Name = "Face", Size = environment.UDim2.fromScale(1, 1), Color = "Surface2", Alpha = 0.5, Z = 62})
+				zec.label({Parent = row, Text = name, Font = zec.Font.Semi(), Size = 13,
+					Pos = environment.UDim2.fromOffset(12, 0), Box = environment.UDim2.new(1, -178, 0, 36), Truncate = true, Z = 63})
+				profileButton(row, "Charger", "Accent", -84, function()
+					if window:LoadProfile(name) then
+						window:Notify({Title = "Profil chargé", Text = name, Kind = "success", Duration = 3})
+					end
+				end)
+				profileButton(row, "Supprimer", "Danger", -12, function()
+					window:DeleteProfile(name)
+					refresh()
+				end)
+			end
+		end
+
+		utility.connect(saveButton.MouseButton1Click, function()
+			local name = string.gsub(input.Text or "", "^%s*(.-)%s*$", "%1")
+			if name == "" then return end
+			if window:SaveProfile(name) then
+				input.Text = ""
+				refresh()
+				window:Notify({Title = "Profil enregistré", Text = name, Kind = "success", Duration = 3})
+			end
+		end, window.Conns)
+
+		local closeButton = utility.new("TextButton", {Name = "Close", Text = "", AutoButtonColor = false,
+			AnchorPoint = environment.Vector2.new(1, 1), Position = environment.UDim2.new(1, -20, 1, -16),
+			Size = environment.UDim2.new(0, 110, 0, 36), ZIndex = 62, Parent = card})
+		theme.bind(closeButton, "BackgroundColor3", "Surface2")
+		utility.corner(closeButton, 10)
+		zec.label({Parent = closeButton, Text = "Fermer", Font = zec.Font.Semi(), Size = 13,
+			Box = environment.UDim2.fromScale(1, 1), AlignX = environment.Enum.TextXAlignment.Center, Color = "Text", Z = 63})
+		utility.connect(closeButton.MouseButton1Click, function() close() end, window.Conns)
+		utility.connect(backdrop.MouseButton1Click, function() close() end, window.Conns)
+
+		refresh()
+		window:OpenPopup({close = close})
+		zec.Motion.tween(card, "Quick", {GroupTransparency = 0})
+		return handle
 	end
 
 	function class.ResetAppearance(window)
@@ -5471,6 +5729,87 @@ function ZecWindow.createClass(environment, zec)
 		end
 	end
 
+
+	function class._startIntro(window, options)
+		if window.IntroActive or window.Destroyed then
+			return
+		end
+
+		local cfg = type(options.Intro) == "table" and options.Intro or {}
+		local title = tostring(cfg.Title or options.LoadingTitle or options.Title or "Zec")
+		local subtitle = tostring(cfg.Subtitle or options.LoadingSubtitle or options.Subtitle or "")
+		local duration = environment.math.clamp(environment.tonumber(cfg.Duration or options.LoadingDuration) or 2.2, 0.5, 10)
+		local utility, theme = zec.U, zec.Theme
+
+		local intro = utility.new("CanvasGroup", {Name = "Intro", Size = environment.UDim2.fromScale(1, 1),
+			BackgroundTransparency = 0, GroupTransparency = 0, ZIndex = 90, Parent = window.Gui})
+		theme.bind(intro, "BackgroundColor3", "Background")
+		window.Intro, window.IntroActive = intro, true
+		window.IntroToken = (window.IntroToken or 0) + 1
+		local token = window.IntroToken
+
+		local center = utility.new("Frame", {Name = "Center", AnchorPoint = environment.Vector2.new(0.5, 0.5),
+			Position = environment.UDim2.fromScale(0.5, 0.5), Size = environment.UDim2.new(0, 520, 0, 230),
+			BackgroundTransparency = 1, ZIndex = 91, Parent = intro})
+		local tile = utility.new("Frame", {Name = "Tile", AnchorPoint = environment.Vector2.new(0.5, 0),
+			Position = environment.UDim2.new(0.5, 0, 0, 6), Size = environment.UDim2.fromOffset(64, 64),
+			BackgroundTransparency = 1, ZIndex = 91, Parent = center})
+		if options.Logo then
+			utility.new("ImageLabel", {Name = "Mark", BackgroundTransparency = 1, Size = environment.UDim2.fromScale(1, 1),
+				Image = options.Logo, ScaleType = environment.Enum.ScaleType.Fit, ZIndex = 92, Parent = tile})
+		else
+			zec.tile(tile, {Name = "Face", Size = environment.UDim2.fromScale(1, 1), Color = "Accent", Z = 91})
+			zec.label({Parent = tile, Text = tostring(options.Initial or string.sub(title, 1, 1)), Font = zec.Font.Heavy(), Size = 30,
+				Box = environment.UDim2.fromScale(1, 1), AlignX = environment.Enum.TextXAlignment.Center, Color = "OnAccent", Z = 92})
+		end
+		zec.label({Parent = center, Text = title, Font = zec.Font.Bold(), Size = 24,
+			Pos = environment.UDim2.fromOffset(0, 84), Box = environment.UDim2.new(1, 0, 0, 30),
+			AlignX = environment.Enum.TextXAlignment.Center, Z = 91})
+		if subtitle ~= "" then
+			zec.label({Parent = center, Text = subtitle, Font = zec.Font.Regular(), Size = 13, Color = "Muted",
+				Pos = environment.UDim2.fromOffset(0, 118), Box = environment.UDim2.new(1, 0, 0, 20),
+				AlignX = environment.Enum.TextXAlignment.Center, Z = 91})
+		end
+		local track = utility.new("Frame", {Name = "ProgressTrack", Position = environment.UDim2.new(0.5, -110, 0, 162),
+			Size = environment.UDim2.new(0, 220, 0, 6), BorderSizePixel = 0, ZIndex = 91, Parent = center})
+		theme.bind(track, "BackgroundColor3", "Surface2")
+		utility.corner(track, 3)
+		local fill = utility.new("Frame", {Name = "Fill", Size = environment.UDim2.new(0, 0, 1, 0), BorderSizePixel = 0, ZIndex = 92, Parent = track})
+		theme.bind(fill, "BackgroundColor3", "Accent")
+		utility.corner(fill, 3)
+		zec.Motion.tween(fill, environment.TweenInfo.new(duration, environment.Enum.EasingStyle.Quad, environment.Enum.EasingDirection.InOut),
+			{Size = environment.UDim2.new(0, 220, 1, 0)})
+		zec.label({Parent = center, Text = "Clique pour passer", Font = zec.Font.Regular(), Size = 11, Color = "Faint",
+			Pos = environment.UDim2.fromOffset(0, 182), Box = environment.UDim2.new(1, 0, 0, 16),
+			AlignX = environment.Enum.TextXAlignment.Center, Z = 91})
+		local skip = utility.new("TextButton", {Name = "Skip", Text = "", AutoButtonColor = false,
+			Size = environment.UDim2.fromScale(1, 1), BackgroundTransparency = 1, ZIndex = 95, Parent = intro})
+		utility.connect(skip.MouseButton1Click, function() window:FinishIntro() end, window.Conns)
+		environment.task.delay(duration + 0.05, function()
+			if window.IntroToken == token then window:FinishIntro() end
+		end)
+	end
+
+	function class.FinishIntro(window)
+		if not window.IntroActive then
+			return
+		end
+
+		window.IntroActive = false
+		window.IntroToken = (window.IntroToken or 0) + 1
+		local intro = window.Intro
+		window.Intro = nil
+		if intro then
+			zec.Motion.tween(intro, "Base", {GroupTransparency = 1})
+			environment.task.delay(0.4, function()
+				environment.pcall(function() intro:Destroy() end)
+			end)
+		end
+		if not window.Destroyed and not window.IsOpen then
+			window:Open()
+		end
+	end
+
 	function class.Open(window)
 		zec.trace("Open")
 		if window.Destroyed or window.IsOpen then
@@ -5626,6 +5965,7 @@ function ZecWindow.createClass(environment, zec)
 	end
 
 	function class.Toggle(window)
+		if window.IntroActive then window:FinishIntro() return end
 		if window.IsOpen then
 			window:Close()
 			return
@@ -5668,6 +6008,92 @@ function ZecWindow.createClass(environment, zec)
 		window:ClosePopups()
 		table.insert(window.Popups, popup)
 		window.Catcher.Visible = true
+	end
+
+
+	function class.Dialog(window, options)
+		options = options or {}
+		local utility, theme = zec.U, zec.Theme
+		local title = tostring(options.Title or "Confirmation")
+		local text = tostring(options.Text or options.Content or options.Description or "")
+		local buttons = options.Buttons
+		if type(buttons) ~= "table" or #buttons == 0 then buttons = {{Text = "OK", Primary = true}} end
+
+		local backdrop = utility.new("TextButton", {Name = "DialogBackdrop", Text = "", AutoButtonColor = false,
+			Size = environment.UDim2.fromScale(1, 1), BackgroundColor3 = environment.Color3.new(0, 0, 0),
+			BackgroundTransparency = 0.45, ZIndex = 60, Parent = window.PopLayer})
+		local height = #text > 110 and 210 or 168
+		local card = utility.new("CanvasGroup", {Name = "Dialog", AnchorPoint = environment.Vector2.new(0.5, 0.5),
+			Position = environment.UDim2.fromScale(0.5, 0.5), Size = environment.UDim2.new(0, 440, 0, height),
+			BackgroundTransparency = 0, GroupTransparency = 1, ZIndex = 61, Parent = window.PopLayer})
+		theme.bind(card, "BackgroundColor3", "Surface")
+		utility.corner(card, 14)
+		local stroke = utility.stroke(card, environment.Color3.new(1, 1, 1), 1, 1)
+		theme.bind(stroke, "Color", "Glass")
+
+		local handle = {Destroyed = false, Frame = card, Backdrop = backdrop}
+		local function close()
+			if handle.Destroyed then return end
+			handle.Destroyed = true
+			zec.Motion.tween(card, "Quick", {GroupTransparency = 1})
+			zec.Motion.tween(backdrop, "Quick", {BackgroundTransparency = 1})
+			environment.task.delay(0.25, function()
+				environment.pcall(function() card:Destroy() end)
+				environment.pcall(function() backdrop:Destroy() end)
+			end)
+		end
+		handle.Destroy = close
+		handle.Close = close
+
+		zec.label({Parent = card, Text = title, Font = zec.Font.Bold(), Size = 16,
+			Pos = environment.UDim2.fromOffset(20, 16), Box = environment.UDim2.new(1, -40, 0, 22), Z = 62})
+		if text ~= "" then
+			zec.label({Parent = card, Text = text, Font = zec.Font.Regular(), Size = 13, Color = "Muted", Wrap = true,
+				Pos = environment.UDim2.fromOffset(20, 46), Box = environment.UDim2.new(1, -40, 0, height - 108),
+				AlignY = environment.Enum.TextYAlignment.Top, Z = 62})
+		end
+
+		local x = 0
+		for index = #buttons, 1, -1 do
+			local button = buttons[index]
+			local holder = utility.new("TextButton", {Name = "Button", Text = "", AutoButtonColor = false,
+				AnchorPoint = environment.Vector2.new(1, 1), Position = environment.UDim2.new(1, -20 - x, 1, -16),
+				Size = environment.UDim2.new(0, 118, 0, 36), ZIndex = 62, Parent = card})
+			if button.Primary then
+				theme.bind(holder, "BackgroundColor3", "Accent")
+			else
+				theme.bind(holder, "BackgroundColor3", "Surface2")
+			end
+			utility.corner(holder, 10)
+			local buttonStroke = utility.stroke(holder, environment.Color3.new(1, 1, 1), 1, 1)
+			theme.bind(buttonStroke, "Color", "Glass")
+			zec.label({Parent = holder, Text = tostring(button.Text or "OK"), Font = zec.Font.Semi(), Size = 13,
+				Box = environment.UDim2.fromScale(1, 1), AlignX = environment.Enum.TextXAlignment.Center,
+				Color = button.Primary and "OnAccent" or "Text", Z = 63})
+			utility.connect(holder.MouseButton1Click, function()
+				zec.Sound.play("click")
+				close()
+				if button.Callback then environment.pcall(button.Callback) end
+			end, window.Conns)
+			x += 128
+		end
+
+		utility.connect(backdrop.MouseButton1Click, function() close() end, window.Conns)
+		window:OpenPopup({close = close})
+		zec.Motion.tween(card, "Quick", {GroupTransparency = 0})
+		return handle
+	end
+
+	function class.Confirm(window, title, text, callback)
+		if type(title) == "table" then
+			local options = title
+			return window:Dialog({Title = options.Title, Text = options.Text or options.Content,
+				Buttons = {{Text = options.CancelText or "Annuler"},
+					{Text = options.ConfirmText or "Confirmer", Primary = true, Callback = options.Callback or options.OnConfirm}}})
+		end
+
+		return window:Dialog({Title = title, Text = text,
+			Buttons = {{Text = "Annuler"}, {Text = "Confirmer", Primary = true, Callback = callback}}})
 	end
 
 	function class.PointerOverUI(window)
