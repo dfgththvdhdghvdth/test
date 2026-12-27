@@ -1,7 +1,7 @@
 -- ============================================================================
 -- ZEC - library UI extraite du script Pulse Hub (Murder Mystery 2)
 -- Code de rendu original de Pulse Hub (modules ZecUtility -> ZecFoundation).
--- Theme sombre Midnight + preset Crimson, interface 100% identique au vrai
+-- Theme clair Light par defaut + preset Crimson ; bases sombres dispo
 -- client Pulse Hub.
 --
 -- Chargement :
@@ -608,6 +608,8 @@ end
 local ZecTheme = {}
 
 local ZEC_BASES = {
+	{"Light", {Background = "e8eaef", Sidebar = "f5f6f9", Surface = "ffffff", Surface2 = "eef0f4",
+		Elevated = "ffffff", Line = "d8dce6", Text = "171a21", Muted = "5c6373", Faint = "9aa1b0"}},
 	{"Midnight", {Background = "0c0d10", Sidebar = "0f1014", Surface = "14161b", Surface2 = "1b1e25",
 		Elevated = "22252d", Line = "1f2229", Text = "eceef3", Muted = "8a8f9e", Faint = "575c69"}},
 	{"Graphite", {Background = "111214", Sidebar = "141517", Surface = "1a1b1e", Surface2 = "232427",
@@ -633,7 +635,7 @@ function ZecTheme.create(environment, utility, refresh)
 	end
 
 	local theme = {
-		registry = utility.newReg(), listeners = {}, Bases = bases, base = "Midnight",
+		registry = utility.newReg(), listeners = {}, Bases = bases, base = "Light",
 		Presets = {
 			Crimson = fromHex("d64458"), Ember = fromHex("ff7a3d"), Gold = fromHex("f5b94a"),
 			Mint = fromHex("3ddc97"), Ocean = fromHex("3d9bff"), Violet = fromHex("8b6cff"),
@@ -642,9 +644,9 @@ function ZecTheme.create(environment, utility, refresh)
 	}
 
 	theme.tokens = {
-		Background = fromHex("0c0d10"), Sidebar = fromHex("0f1014"), Surface = fromHex("14161b"),
-		Surface2 = fromHex("1b1e25"), Elevated = fromHex("22252d"), Line = fromHex("1f2229"),
-		Text = fromHex("eceef3"), Muted = fromHex("8a8f9e"), Faint = fromHex("575c69"),
+		Background = fromHex("e8eaef"), Sidebar = fromHex("f5f6f9"), Surface = fromHex("ffffff"),
+		Surface2 = fromHex("eef0f4"), Elevated = fromHex("ffffff"), Line = fromHex("d8dce6"),
+		Text = fromHex("171a21"), Muted = fromHex("5c6373"), Faint = fromHex("9aa1b0"),
 		Accent = theme.Presets.Crimson, OnAccent = fromHex("ffffff"), Success = fromHex("3ddc97"),
 		Warning = fromHex("f5b94a"), Danger = fromHex("f0506e"), Glass = fromHex("ffffff"),
 	}
@@ -2244,11 +2246,10 @@ function ZecWindow._applyTheme(environment, theme, window, state, options)
 		theme.set("Accent", options.Accent)
 	end
 
-	local base = state.get("base", options.Base or "Wind Light")
+	local base = state.get("base", options.Base or "Light")
 
-	if base ~= "Wind Light" then
-		theme.setBase(base)
-	end
+	if base == "Wind Light" then base = "Light" end -- ancien nom de la base claire (swap era)
+	theme.setBase(base)
 
 	local panel = state.get("panel", nil)
 
@@ -4157,7 +4158,7 @@ function ZecWindow.createClass(environment, zec)
 		else
 			local saved = state.get("preHw", nil)
 			if type(saved) ~= "table" then saved = window.HalloweenFallback or {} end
-			window:SetBase(saved.base and saved.base ~= "Custom" and saved.base ~= "Halloween" and saved.base or "Wind Light")
+			window:SetBase(saved.base and saved.base ~= "Custom" and saved.base ~= "Halloween" and saved.base or "Light")
 			if saved.panel then environment.pcall(function() window:SetPanelColor(environment.Color3.fromHex(saved.panel)) end) end
 			if saved.accent then environment.pcall(function() window:SetAccent(environment.Color3.fromHex(saved.accent)) end) end
 			window:SetBackground(saved.bgStyle and saved.bgStyle ~= "Halloween" and saved.bgStyle or "Aurora")
@@ -4428,7 +4429,7 @@ function ZecWindow.createClass(environment, zec)
 			if window.OnReset then environment.pcall(window.OnReset) end
 			return
 		end
-		zec.Theme.setBase("Wind Light")
+		zec.Theme.setBase("Light")
 		zec.Theme.set("Accent", zec.Theme.Presets.Ocean)
 		window:SetCornerRadius(1)
 		window:SetFont("Builder Sans")
@@ -5768,6 +5769,7 @@ function ZecWindow.createClass(environment, zec)
 			BackgroundColor3 = environment.Color3.new(0, 0, 0), BackgroundTransparency = 1, BorderSizePixel = 0,
 			ZIndex = 91, Parent = intro})
 		window.Intro, window.IntroFrame, window.IntroActive = intro, frame, true
+		zec.Theme.bind(frame, "BackgroundColor3", "Background")
 		window.IntroToken = (window.IntroToken or 0) + 1
 		local token = window.IntroToken
 
@@ -5806,6 +5808,7 @@ function ZecWindow.createClass(environment, zec)
 			TextColor3 = environment.Color3.new(1, 1, 1), TextTransparency = 1,
 			TextYAlignment = environment.Enum.TextYAlignment.Top, ZIndex = 93, Parent = frame})
 		window.IntroText = text
+		zec.Theme.bind(text, "TextColor3", "Text")
 
 		zec.Motion.tween(frame, environment.TweenInfo.new(0.55, environment.Enum.EasingStyle.Quint,
 			environment.Enum.EasingDirection.Out), {BackgroundTransparency = 0.5})
@@ -5903,9 +5906,9 @@ function ZecWindow.createClass(environment, zec)
 		-- ===== onglet Theme =====
 		local themeTab = window:Tab({Name = "Theme", Icon = "palette"})
 		local appearance = themeTab:Section({Title = "Apparence"})
-		local bases = {"Midnight", "Graphite", "Amoled", "Deep Sea", "Plum", "Forest", "Halloween"}
+		local bases = {"Light", "Midnight", "Graphite", "Amoled", "Deep Sea", "Plum", "Forest", "Halloween"}
 		appearance:Dropdown({Text = "Base", Options = dropdownOptions(bases),
-			Default = window.State.get("base", "Midnight"),
+			Default = window.State.get("base", "Light"),
 			Callback = function(value) window:SetBase(value) end})
 
 		local presetList = {
@@ -6079,9 +6082,9 @@ function ZecWindow.createClass(environment, zec)
 		-- ===== onglet Theme =====
 		local themeTab = window:Tab({Name = "Theme", Icon = "palette"})
 		local appearance = themeTab:Section({Title = "Apparence"})
-		local bases = {"Midnight", "Graphite", "Amoled", "Deep Sea", "Plum", "Forest", "Halloween"}
+		local bases = {"Light", "Midnight", "Graphite", "Amoled", "Deep Sea", "Plum", "Forest", "Halloween"}
 		appearance:Dropdown({Text = "Base", Options = dropdownOptions(bases),
-			Default = window.State.get("base", "Midnight"),
+			Default = window.State.get("base", "Light"),
 			Callback = function(value) window:SetBase(value) end})
 
 		local presetList = {
