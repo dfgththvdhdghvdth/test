@@ -158,6 +158,19 @@ Affiche l'avatar (pastille miniature du joueur, initial en repli) et le
 pseudo dans la sidebar, juste au-dessus du pied de page. Visible quand la
 sidebar est déployée.
 
+### Bouton Discord (obligatoire)
+
+Chaque fenêtre affiche automatiquement un bouton **Discord** dans le pied
+de la sidebar (logo + libellé, dégradé indigo), au-dessus du numéro de
+version et sous le panneau profil s'il est activé. Il est **intégré à la
+library** : aucune option ne permet de le retirer ni de changer son lien
+d'invitation (`https://discord.gg/nqVTXUeDHk`, immuable). Au clic, le lien
+est copié dans le presse-papiers quand l'executor le permet, sinon il
+s'affiche dans une notification. Le logo est une texture générée par la
+library (aucun asset externe requis) ; sur les executors sans APIs
+fichiers, le bouton reste affiché avec le texte seul. Masqué quand la
+sidebar est repliée.
+
 ### Onglets Theme et Config (toujours présents)
 
 La fenêtre crée automatiquement, dans un groupe **Système** toujours affiché
@@ -195,6 +208,14 @@ section:Toggle({ Text = "Kill Aura", Default = false,
 
 section:Slider({ Text = "Radius", Min = 1, Max = 20, Default = 8,
 	Decimals = 1, Suffix = "m", Callback = function(value) end })
+
+-- Barre de progression : pilotable depuis ton code
+local barre = section:ProgressBar({ Text = "Chargement", Default = 0, Min = 0, Max = 100,
+	Suffix = "%", Callback = function(value) end })
+barre:Set(42)          -- valeur + callback
+barre:SetSilent(42)    -- valeur sans callback
+barre:SetRatio(0.42)   -- raccourci 0..1
+local v, r = barre:Get(), barre:GetRatio()
 
 -- Dropdown simple : options au format {code = "...", label = "..."}
 section:Dropdown({ Text = "Gun",

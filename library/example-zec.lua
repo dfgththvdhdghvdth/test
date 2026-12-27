@@ -22,7 +22,7 @@ local window = zec:CreateWindow({
 	-- ecran de chargement au demarrage (textes libres, clic pour passer)
 	Intro = { Title = "Zec Demo", Subtitle = "Chargement de la library...", Duration = 1.8 },
 	-- panneau profil joueur (avatar + pseudo) dans la sidebar
-	UserPanel = true,
+	UserPanel = true, -- bouton Discord obligatoire integre automatiquement a toutes les fenetres (lien immuable, aucune option)
 })
 
 -- les onglets "Theme" et "Config" sont toujours presents (groupe "Systeme", bas de la sidebar) :
@@ -50,6 +50,23 @@ section:Slider({
 section:Dropdown({
 	Text = "Gun", Options = {{code = "alpha", label = "Alpha"}, {code = "beta", label = "Beta"}},
 	Default = "alpha", Callback = function(value) print("[Zec Demo] Gun:", value) end,
+})
+
+local progress = section:ProgressBar({
+	Text = "Progression", Default = 0, Suffix = "%",
+	Callback = function(value) print("[Zec Demo] Progression:", value) end,
+})
+
+section:Button({
+	Text = "Lancer la progression",
+	Callback = function()
+		task.spawn(function()
+			for i = 1, 100 do
+				progress:Set(i)
+				task.wait(0.03)
+			end
+		end)
+	end,
 })
 
 section:Button({
