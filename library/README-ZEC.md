@@ -72,6 +72,8 @@ Exemple complet commenté : [`example-zec.lua`](example-zec.lua)
 | `Density` | `"Compact"` ou `"Comfortable"` |
 | `SearchText` | texte du champ de recherche |
 | `Blur` | fond flouté derrière la fenêtre |
+| `Intro` | table `{ Title, Subtitle, Duration }` : écran de chargement au démarrage (textes libres) |
+| `UserPanel` | `true` : panneau profil joueur (avatar + pseudo) dans la sidebar |
 | `StateDefaults` | valeurs par défaut de l'apparence (accent, densité, opacité...) |
 
 Raccourci sans passer par `create` :
@@ -221,5 +223,5 @@ Sans accès fichiers, tout fonctionne en mémoire.
   les réglages d'apparence de la fenêtre (`SetBase`, `SetAccent`...).
 - `Zec.create(environnement)` accepte un environnement explicite (table
   de globals) ; sans argument, il est construit automatiquement.
-- Fichier source : [`Zec.lua`](Zec.lua) (~8 400 lignes, code de rendu
+- Fichier source : [`Zec.lua`](Zec.lua) (~8 800 lignes, code de rendu
   original de Pulse Hub).
