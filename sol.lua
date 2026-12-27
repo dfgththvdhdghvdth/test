@@ -363,7 +363,7 @@ function ZECWindow.create(environment, nova, layout, parent)
 	local window = nova:CreateWindow({
 		Title = "ZEC", Subtitle = "Murder Mystery 2", Footer = "v1.1", Initial = "Z",
 		GuiName = "ZECMM2Hub", Parent = parent, Logo = "rbxassetid://102076719808486",
-		LogoGlow = environment.Color3.fromRGB(255, 122, 26), Accent = environment.Color3.fromRGB(214, 68, 88),
+		LogoGlow = environment.Color3.fromRGB(255, 122, 26), Accent = environment.Color3.fromRGB(61, 155, 255),
 		Size = environment.Vector2.new(812, 584), Key = environment.Enum.KeyCode.LeftControl,
 		SidebarWidth = 208, Scale = 0.86, Density = "Compact", SearchText = "Search", Blur = false,
 		StateDefaults = layout.NOVA_DEFAULTS,
@@ -6565,6 +6565,8 @@ end
 local NovaTheme = {}
 
 local NOVA_BASES = {
+	{"Wind Light", {Background = "f2f4f8", Sidebar = "ffffff", Surface = "ffffff", Surface2 = "e8ecf3",
+		Elevated = "dde3ed", Line = "d9dfe9", Text = "12141a", Muted = "5c6472", Faint = "9aa2b1"}},
 	{"Midnight", {Background = "0c0d10", Sidebar = "0f1014", Surface = "14161b", Surface2 = "1b1e25",
 		Elevated = "22252d", Line = "1f2229", Text = "eceef3", Muted = "8a8f9e", Faint = "575c69"}},
 	{"Graphite", {Background = "111214", Sidebar = "141517", Surface = "1a1b1e", Surface2 = "232427",
@@ -6590,7 +6592,7 @@ function NovaTheme.create(environment, utility, refresh)
 	end
 
 	local theme = {
-		registry = utility.newReg(), listeners = {}, Bases = bases, base = "Midnight",
+		registry = utility.newReg(), listeners = {}, Bases = bases, base = "Wind Light",
 		Presets = {
 			Crimson = fromHex("d64458"), Ember = fromHex("ff7a3d"), Gold = fromHex("f5b94a"),
 			Mint = fromHex("3ddc97"), Ocean = fromHex("3d9bff"), Violet = fromHex("8b6cff"),
@@ -6599,10 +6601,10 @@ function NovaTheme.create(environment, utility, refresh)
 	}
 
 	theme.tokens = {
-		Background = fromHex("0c0d10"), Sidebar = fromHex("0f1014"), Surface = fromHex("14161b"),
-		Surface2 = fromHex("1b1e25"), Elevated = fromHex("22252d"), Line = fromHex("1f2229"),
-		Text = fromHex("eceef3"), Muted = fromHex("8a8f9e"), Faint = fromHex("575c69"),
-		Accent = theme.Presets.Crimson, OnAccent = fromHex("ffffff"), Success = fromHex("3ddc97"),
+		Background = fromHex("f2f4f8"), Sidebar = fromHex("ffffff"), Surface = fromHex("ffffff"),
+		Surface2 = fromHex("e8ecf3"), Elevated = fromHex("dde3ed"), Line = fromHex("d9dfe9"),
+		Text = fromHex("12141a"), Muted = fromHex("5c6472"), Faint = fromHex("9aa2b1"),
+		Accent = theme.Presets.Ocean, OnAccent = fromHex("ffffff"), Success = fromHex("3ddc97"),
 		Warning = fromHex("f5b94a"), Danger = fromHex("f0506e"), Glass = fromHex("ffffff"),
 	}
 
@@ -6727,6 +6729,23 @@ function NovaTheme.create(environment, utility, refresh)
 
 	function theme.panelFrom(color)
 		local hue, saturation, value = color:ToHSV()
+		local current = theme.tokens.Background
+		if current and current.Value > 0.5 then
+			saturation = environment.math.min(saturation * 0.5, 0.14)
+			local base = environment.math.clamp(value, 0.84, 0.97)
+
+			local function panel(offset)
+				return environment.Color3.fromHSV(hue, saturation, environment.math.clamp(base - offset, 0, 1))
+			end
+
+			return {
+				Background = panel(0), Sidebar = panel(-0.015), Surface = panel(-0.03), Surface2 = panel(0.05),
+				Elevated = panel(0.09), Line = panel(0.075),
+				Text = environment.Color3.fromHSV(hue, environment.math.min(saturation * 1.4, 1), 0.12),
+				Muted = environment.Color3.fromHSV(hue, environment.math.min(saturation * 1.2, 1), 0.38),
+				Faint = environment.Color3.fromHSV(hue, saturation, 0.6),
+			}
+		end
 		saturation = environment.math.min(saturation, 0.9)
 		value = environment.math.clamp(value, 0.025, 0.3)
 
@@ -8179,6 +8198,13 @@ function NovaWindow._mergeDefaults(environment, json, state, defaults)
 end
 
 function NovaWindow._applyTheme(environment, theme, window, state, options)
+	if state.get("windLightMigration", nil) ~= true then
+		state.data.windLightMigration = true
+		state.data.base, state.data.panel = nil, nil
+		window.PanelColor = nil
+		environment.pcall(function() state.save() end)
+	end
+
 	local accent = state.get("accent", nil)
 
 	if environment.type(accent) == "string" then
@@ -8191,9 +8217,9 @@ function NovaWindow._applyTheme(environment, theme, window, state, options)
 		theme.set("Accent", options.Accent)
 	end
 
-	local base = state.get("base", options.Base or "Midnight")
+	local base = state.get("base", options.Base or "Wind Light")
 
-	if base ~= "Midnight" then
+	if base ~= "Wind Light" then
 		theme.setBase(base)
 	end
 
@@ -10046,7 +10072,7 @@ function NovaWindow.createClass(environment, nova)
 		else
 			local saved = state.get("preHw", nil)
 			if type(saved) ~= "table" then saved = window.HalloweenFallback or {} end
-			window:SetBase(saved.base and saved.base ~= "Custom" and saved.base ~= "Halloween" and saved.base or "Midnight")
+			window:SetBase(saved.base and saved.base ~= "Custom" and saved.base ~= "Halloween" and saved.base or "Wind Light")
 			if saved.panel then environment.pcall(function() window:SetPanelColor(environment.Color3.fromHex(saved.panel)) end) end
 			if saved.accent then environment.pcall(function() window:SetAccent(environment.Color3.fromHex(saved.accent)) end) end
 			window:SetBackground(saved.bgStyle and saved.bgStyle ~= "Halloween" and saved.bgStyle or "Aurora")
@@ -10102,8 +10128,8 @@ function NovaWindow.createClass(environment, nova)
 			if window.OnReset then environment.pcall(window.OnReset) end
 			return
 		end
-		nova.Theme.setBase("Midnight")
-		nova.Theme.set("Accent", nova.Theme.Presets.Crimson)
+		nova.Theme.setBase("Wind Light")
+		nova.Theme.set("Accent", nova.Theme.Presets.Ocean)
 		window:SetCornerRadius(1)
 		window:SetFont("Builder Sans")
 		window:SetTextScale(1)
