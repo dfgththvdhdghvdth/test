@@ -1,7 +1,7 @@
 -- ============================================================================
 -- ZEC - library UI extraite du script Pulse Hub (Murder Mystery 2)
 -- Code de rendu original de Pulse Hub (modules ZecUtility -> ZecFoundation).
--- Theme clair Light par defaut + preset Crimson ; bases sombres dispo
+-- Theme clair Light par defaut + preset Ocean (Crimson en sombre)
 -- client Pulse Hub.
 --
 -- Chargement :
@@ -2250,6 +2250,9 @@ function ZecWindow._applyTheme(environment, theme, window, state, options)
 
 	if base == "Wind Light" then base = "Light" end -- ancien nom de la base claire (swap era)
 	theme.setBase(base)
+	if base == "Light" and environment.type(accent) ~= "string" and not options.Accent then
+		theme.set("Accent", theme.Presets.Ocean) -- Ocean sur Light : le rouge ne va pas avec le clair
+	end
 
 	local panel = state.get("panel", nil)
 
@@ -5920,7 +5923,7 @@ function ZecWindow.createClass(environment, zec)
 			presetHex[preset[1]] = preset[2]
 			table.insert(presetOptions, {code = preset[1], label = preset[1]})
 		end
-		local currentAccent = string.lower(tostring(window.State.get("accent", "d64458")))
+		local currentAccent = string.lower(tostring(window.State.get("accent", zec.Theme.base == "Light" and "3d9bff" or "d64458")))
 		local currentPreset = "Crimson"
 		for name, hex in pairs(presetHex) do
 			if hex == currentAccent then currentPreset = name end
@@ -5930,7 +5933,7 @@ function ZecWindow.createClass(environment, zec)
 				if presetHex[value] then window:SetAccent(environment.Color3.fromHex(presetHex[value])) end
 			end})
 		appearance:Colorpicker({Text = "Accent personnalisé",
-			Default = environment.Color3.fromHex(window.State.get("accent", "d64458")),
+			Default = environment.Color3.fromHex(window.State.get("accent", zec.Theme.base == "Light" and "3d9bff" or "d64458")),
 			Callback = function(color) window:SetAccent(color) end})
 		local fonts = {"Builder Sans", "Montserrat", "Nunito", "Roboto", "Ubuntu", "Titillium Web",
 			"Josefin Sans", "Jura", "Source Sans", "Oswald", "Roboto Mono", "Michroma"}
@@ -6096,7 +6099,7 @@ function ZecWindow.createClass(environment, zec)
 			presetHex[preset[1]] = preset[2]
 			table.insert(presetOptions, {code = preset[1], label = preset[1]})
 		end
-		local currentAccent = string.lower(tostring(window.State.get("accent", "d64458")))
+		local currentAccent = string.lower(tostring(window.State.get("accent", zec.Theme.base == "Light" and "3d9bff" or "d64458")))
 		local currentPreset = "Crimson"
 		for name, hex in pairs(presetHex) do
 			if hex == currentAccent then currentPreset = name end
@@ -6106,7 +6109,7 @@ function ZecWindow.createClass(environment, zec)
 				if presetHex[value] then window:SetAccent(environment.Color3.fromHex(presetHex[value])) end
 			end})
 		appearance:Colorpicker({Text = "Accent personnalisé",
-			Default = environment.Color3.fromHex(window.State.get("accent", "d64458")),
+			Default = environment.Color3.fromHex(window.State.get("accent", zec.Theme.base == "Light" and "3d9bff" or "d64458")),
 			Callback = function(color) window:SetAccent(color) end})
 		local fonts = {"Builder Sans", "Montserrat", "Nunito", "Roboto", "Ubuntu", "Titillium Web",
 			"Josefin Sans", "Jura", "Source Sans", "Oswald", "Roboto Mono", "Michroma"}
