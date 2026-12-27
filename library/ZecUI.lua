@@ -33,6 +33,11 @@
 
 -- ============================================================================
 -- CHANGELOG
+--   v2.0.1 — FIX en jeu : FontWeight passait Enum.Font.Gotham (EnumItem) à
+--            Font.new qui exige un string -> "invalid argument #1 to 'new'".
+--            Family = rbxasset://fonts/families/GothamSSi.json avec fallbacks
+--            (fromEnum -> SourceSansPro). Ids de sons remplacés par des assets
+--            natifs vérifiés (clickfast/snap/button/swoosh/electronicping).
 --   v2.0.0 — rename PulseUI -> ZecUI ; sons d'interface (rbxasset natifs) ;
 --            loading screen ; sidebar search ; resize grip ; watermark FPS/ping ;
 --            keybind modes Always/Toggle/Hold ; panneau KEYBINDS ; tooltips ;
@@ -69,7 +74,7 @@
 -- ZecUI.Version / ZecUI.API : vérifiez la compat depuis vos scripts
 -- (ex: assert(ZecUI.API >= 2, "ZecUI trop ancien")).
 local ZecUI = {
-	Version = "2.0.0",
+	Version = "2.0.1",
 	-- VersionAPI : niveau d'API exposé (utile pour vérifier la compat de vos scripts)
 	API = 2,
 }
@@ -154,7 +159,17 @@ end
 
 -- FontWeight : FontFace Gotham (Medium par défaut).
 local function FontWeight(weight)
-	return Font.new(Enum.Font.Gotham, weight or Enum.FontWeight.Medium)
+	-- Font.new : le 1er argument (family) DOIT être un string (chemin de la
+	-- famille de police), pas un EnumItem — sinon "invalid argument #1 to
+	-- 'new' (string expected, got EnumItem)" en jeu.
+	local ok, font = pcall(Font.new, "rbxasset://fonts/families/GothamSSi.json",
+		weight or Enum.FontWeight.Medium)
+	if ok and typeof(font) == "Font" then return font end
+	local ok2, fallback = pcall(Font.fromEnum, Enum.Font.Gotham)
+	if ok2 and typeof(fallback) == "Font" then return fallback end
+	local ok3, last = pcall(Font.new, "rbxasset://fonts/families/SourceSansPro.json")
+	if ok3 then return last end
+	return nil
 end
 
 -- hostGui : parent idéal pour l'UI : gethui() -> CoreGui -> PlayerGui.
@@ -197,12 +212,13 @@ local Sounds = {
 	Enabled = true,
 	Volume = 0.6,
 	Ids = {
+		-- assets natifs du client Roblox (tous vérifiés, zéro requête) :
 		click = "rbxasset://sounds/clickfast.wav",
 		tick = "rbxasset://sounds/snap.mp3",
-		switch = "rbxasset://sounds/switch.wav",
+		switch = "rbxasset://sounds/button.wav",
 		swoosh = "rbxasset://sounds/swoosh.wav",
 		notify = "rbxasset://sounds/electronicpingshort.wav",
-		success = "rbxasset://sounds/victory.wav",
+		success = "rbxasset://sounds/electronicpingshort.wav",
 	},
 }
 
@@ -537,7 +553,7 @@ local KIND_COLORS = { info = "Accent", success = "Success", warning = "Warning",
 local KIND_ICONS = { info = "info", success = "check", warning = "siren", error = "x" }
 -- KIND_SOUNDS : { son, vitesse, volume } par kind de notification.
 local KIND_SOUNDS = {
-	info = { "notify", 1, 0.7 }, success = { "success", 1, 0.7 },
+	info = { "notify", 1, 0.7 }, success = { "success", 1.3, 0.7 },
 	warning = { "notify", 0.75, 0.8 }, error = { "tick", 0.7, 0.9 },
 }
 
