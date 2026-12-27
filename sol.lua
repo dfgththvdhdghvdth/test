@@ -27159,21 +27159,6 @@ Args={"ServiceId"},
 
 New=a.load'n'.New
 },
-luarmor={
-Name="Luarmor",
-Icon="rbxassetid://130918283130165",
-Args={"ScriptId","Discord"},
-
-New=a.load'o'.New
-},
-junkiedevelopment={
-Name="Junkie Development",
-Icon="rbxassetid://106310347705078",
-Args={"ServiceId","ApiKey","Provider"},
-
-New=a.load'p'.New
-},
-
 
 }end function a.r()
 
