@@ -114,7 +114,7 @@ local window = zec:CreateWindow({
 window:FinishIntro()   -- passer l'intro manuellement
 ```
 
-Style Voidware (99 Nights) : fond noir semi-transparent, logo géant qui se réduit en fondu (750→200), halo orange qui monte lentement, textes sous le logo, sortie en zoom du halo. Logo par défaut : l'asset Voidware — remplace-le avec `Intro.Logo` ou l'option `Logo` de la fenêtre, et la teinte du halo avec `LogoGlow`.
+Grand logo qui se réduit en fondu (750→200), halo plein écran qui monte lentement, textes sous le logo, sortie en zoom du halo. Logo : `Intro.Logo` ou l'option `Logo` de la fenêtre, sinon tuile accent avec l'initiale. Teinte du halo : `LogoGlow`, sinon l'accent du thème.
 
 ### Dialogs / confirmations
 
