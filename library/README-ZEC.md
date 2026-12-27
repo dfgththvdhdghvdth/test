@@ -2,7 +2,7 @@
 
 **Library UI extraite du script Pulse Hub (Murder Mystery 2)** — fenêtre claire
 Light par défaut (bases sombres dispo) : sidebar avec recherche, onglets à icônes Lucide, sections
-collapsibles, accent Crimson, sons d'interface, textures générées, watermark,
+collapsibles, accent Ocean (Crimson en sombre), sons d'interface, textures générées, watermark,
 config sauvegardée. Un seul `loadstring`, aucune dépendance.
 
 ```lua
@@ -64,7 +64,7 @@ Exemple complet commenté : [`example-zec.lua`](example-zec.lua)
 | `GuiName` | nom du ScreenGui créé |
 | `Logo` | `rbxassetid://...` du logo |
 | `LogoGlow` | couleur du halo derrière le logo |
-| `Accent` | couleur d'accent (Crimson Pulse : `Color3.fromRGB(214, 68, 88)`) |
+| `Accent` | couleur d'accent (Ocean sur Light par défaut : `Color3.fromRGB(61, 155, 255)` ; Crimson sur les bases sombres) |
 | `Size` | taille de la fenêtre (`Vector2.new(812, 584)` = taille Pulse) |
 | `Key` | touche d'ouverture/fermeture (`Enum.KeyCode.LeftControl`) |
 | `SidebarWidth` | largeur de la sidebar (208 chez Pulse) |
@@ -239,7 +239,7 @@ Sans accès fichiers, tout fonctionne en mémoire.
 ## Notes
 
 - **Version** : `Zec.Version` (`"1.0.0"`).
-- Thème clair **Light** par défaut + preset Crimson ; fond gris clair, boîtes blanches distinctes du fond, dégradés sur les cartes. Bases sombres (Midnight, Graphite…) et accent modifiables via
+- Thème clair **Light** par défaut + preset Ocean sur Light (Crimson sur les bases sombres) ; fond gris clair, boîtes blanches distinctes du fond, dégradés sur les cartes. Bases sombres (Midnight, Graphite…) et accent modifiables via
   les réglages d'apparence de la fenêtre (`SetBase`, `SetAccent`...).
 - `Zec.create(environnement)` accepte un environnement explicite (table
   de globals) ; sans argument, il est construit automatiquement.
