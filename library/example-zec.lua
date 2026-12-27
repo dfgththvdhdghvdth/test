@@ -17,6 +17,10 @@ local window = zec:CreateWindow({
 	LogoGlow = Color3.fromRGB(255, 122, 26), Accent = Color3.fromRGB(214, 68, 88),
 	Size = Vector2.new(812, 584), Key = Enum.KeyCode.LeftControl,
 	SidebarWidth = 208, Scale = 0.86, Density = "Compact", SearchText = "Search", Blur = false,
+	-- ecran de chargement au demarrage (textes libres, clic pour passer)
+	Intro = { Title = "Zec Demo", Subtitle = "Chargement de la library...", Duration = 1.8 },
+	-- panneau profil joueur (avatar + pseudo) dans la sidebar
+	UserPanel = true,
 })
 
 -- groupe d'onglets + onglets
@@ -54,6 +58,22 @@ section:Keybind({
 section:Colorpicker({
 	Text = "ESP Color", Default = Color3.fromRGB(214, 68, 88),
 	Callback = function(color) print("[Zec Demo] ESP:", color) end,
+})
+
+section:Button({
+	Text = "Dialog de confirmation",
+	Callback = function()
+		window:Confirm({
+			Title = "Reinitialiser ?", Text = "Toutes les valeurs de la demo seront remises par defaut.",
+			ConfirmText = "Reinitialiser", CancelText = "Annuler",
+			Callback = function() print("[Zec Demo] dialog confirme") end,
+		})
+	end,
+})
+
+section:Button({
+	Text = "Profils de config",
+	Callback = function() window:OpenProfiles() end,
 })
 
 -- 2e onglet avec dropdown multi + note
