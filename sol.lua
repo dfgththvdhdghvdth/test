@@ -410,6 +410,16 @@ local iconAliases = {home = "house", ["face-winking"] = "party-popper", ["locati
 	["lightning-bolt"] = "zap", ["person-running"] = "footprints", ["bar-chart"] = "chart-bar"}
 
 function ZECTab.create(environment, hub, name, icon, context)
+	-- resolution locale des binds sauvegardes : le global __zecBindFromName
+	-- n'est defini que pendant l'install des features, or ToggleKey/Keybind
+	-- lisent des binds sauvegardes des la construction des onglets (source
+	-- du crash "attempt to call a nil value ToggleKey" au startup).
+	local function bindFromName(name)
+		if type(name) ~= "string" or name == "" then return nil end
+		local ok, key = environment.pcall(function() return environment.Enum.KeyCode[name] end)
+		if ok and environment.typeof(key) == "EnumItem" then return key end
+		return nil
+	end
 	local tab = {_curSub = nil, _subSelectFn = nil}
 	local window, nova, translator, layout = hub.W, hub.Nova, context.translator, context.layout
 	if hub.dead or not window then return emptyZECTab() end
@@ -867,7 +877,7 @@ function ZECTab.create(environment, hub, name, icon, context)
 		local key = not options.NoSave and configKey(options.Text) or nil
 		local value = options.Default
 		local previous = saved(key, "string")
-		if type(previous) == "string" and previous ~= "" then value = environment.getgenv().__pulseBindFromName(previous) or value end
+		if type(previous) == "string" and previous ~= "" then value = bindFromName(previous) or value end
 		local current, nativeHandle = currentSection(), nil
 		environment.pcall(function()
 			nativeHandle = current:Keybind({Text = translate(options.Text), Default = value, Indent = indent(), Active = options.Active, Callback = function(nextValue)
@@ -882,7 +892,7 @@ function ZECTab.create(environment, hub, name, icon, context)
 		if key then
 			context.defaults[key] = environment.typeof(options.Default) == "EnumItem" and options.Default.Name or ""
 			context.setters[key] = function(name)
-				local nextValue = type(name) == "string" and name ~= "" and environment.getgenv().__pulseBindFromName(name) or nil
+				local nextValue = type(name) == "string" and name ~= "" and bindFromName(name) or nil
 				value = nextValue
 				store(key, nextValue and nextValue.Name or "")
 				if nativeHandle then environment.pcall(nativeHandle.Set, nativeHandle, nextValue) end
@@ -905,7 +915,7 @@ function ZECTab.create(environment, hub, name, icon, context)
 		local bindKey = configKey(options.Text .. " Bind")
 		local binding = options.Bind
 		local savedBinding = saved(bindKey, "string")
-		if type(savedBinding) == "string" and savedBinding ~= "" then binding = environment.getgenv().__pulseBindFromName(savedBinding) or binding end
+		if type(savedBinding) == "string" and savedBinding ~= "" then binding = bindFromName(savedBinding) or binding end
 		local current, nativeHandle = currentSection(), nil
 		environment.pcall(function()
 			nativeHandle = current:Toggle({Text = translate(options.Text), Default = value, Tooltip = options.Tooltip and translate(options.Tooltip) or nil,
@@ -942,7 +952,7 @@ function ZECTab.create(environment, hub, name, icon, context)
 		if key then context.setters[key] = function(nextValue) handle.Set(nextValue and true or false) end end
 		context.defaults[bindKey] = environment.typeof(options.Bind) == "EnumItem" and options.Bind.Name or ""
 		context.setters[bindKey] = function(name)
-			local nextBinding = type(name) == "string" and name ~= "" and environment.getgenv().__pulseBindFromName(name) or nil
+			local nextBinding = type(name) == "string" and name ~= "" and bindFromName(name) or nil
 			if nativeHandle and nativeHandle.Bind and nativeHandle.Bind.Set then
 				environment.pcall(nativeHandle.Bind.Set, nextBinding)
 				return
