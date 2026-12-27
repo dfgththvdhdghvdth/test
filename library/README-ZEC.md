@@ -114,7 +114,7 @@ local window = zec:CreateWindow({
 window:FinishIntro()   -- passer l'intro manuellement
 ```
 
-Grand logo qui se réduit en fondu (750→200), halo plein écran qui monte lentement, textes sous le logo, sortie en zoom du halo. Logo : `Intro.Logo` ou l'option `Logo` de la fenêtre, sinon tuile accent avec l'initiale. Teinte du halo : `LogoGlow`, sinon l'accent du thème.
+Grand logo qui se réduit en fondu (750→200), halo plein écran qui monte lentement, textes sous le logo, sortie en zoom du halo. Logo : `Intro.Logo` ou l'option `Logo` de la fenêtre, sinon tuile accent en dégradé avec l'initiale (option `Initial`, 3 lettres max). Teinte du halo : `LogoGlow`, sinon l'accent du thème.
 
 ### Dialogs / confirmations
 

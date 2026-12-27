@@ -1949,7 +1949,7 @@ function ZecWindow.initialize(environment, zec, options)
 	window.MinSize = options.MinSize or environment.Vector2.new(660, 420)
 	window.IsOpen = false
 	window.FloatZ = 10
-	window.Initial = environment.tostring(options.Initial or environment.string.sub(options.Title or "N", 1, 1))
+	window.Initial = environment.string.sub(environment.tostring(options.Initial or environment.string.sub(options.Title or "N", 1, 1)), 1, 3)
 	window.LogoAsset = options.Logo
 	window.LogoGlow = options.LogoGlow
 
@@ -5792,8 +5792,9 @@ function ZecWindow.createClass(environment, zec)
 			utility.new("ImageLabel", {Name = "Mark", BackgroundTransparency = 1, Size = environment.UDim2.fromScale(1, 1),
 				Image = tostring(logoImage), ScaleType = environment.Enum.ScaleType.Fit, ZIndex = 93, Parent = logo})
 		else
-			zec.tile(logo, {Name = "Face", Size = environment.UDim2.fromScale(1, 1), Color = "Accent", Z = 92})
-			zec.label({Parent = logo, Text = tostring(options.Initial or string.sub(title, 1, 1)), Font = zec.Font.Heavy(), Size = 64,
+			local face = zec.tile(logo, {Name = "Face", Size = environment.UDim2.fromScale(1, 1), Color = "Accent", Z = 92})
+			if face then utility.new("UIGradient", {Name = "Shade", Color = environment.ColorSequence.new(environment.Color3.new(1, 1, 1), environment.Color3.fromRGB(148, 148, 156)), Rotation = 45, Parent = face}) end
+			zec.label({Parent = logo, Text = string.sub(tostring(options.Initial or string.sub(title, 1, 1)), 1, 3), Font = zec.Font.Heavy(), Size = 64,
 				Box = environment.UDim2.fromScale(1, 1), AlignX = environment.Enum.TextXAlignment.Center, Color = "OnAccent", Z = 93})
 		end
 		window.IntroLogo = logo
