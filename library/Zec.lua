@@ -31,26 +31,39 @@
 --   tab:Section / SubTabs / Sub / Group / Header / Note / Columns / Grid / PlayerList
 --   section:Toggle / Slider / Dropdown (Multi) / Button / Keybind / ToggleKey /
 --     Colorpicker / Container / Input / Label / Paragraph / Divider / SetCollapsed
+-- Compatibilite : executors faibles comme forts. Aucune API executor
+--   n'est obligatoire : fichiers/gethui/syn/buffer sont optionnels, et
+--   typeof/task/stdlib absents sont completes automatiquement.
 -- ============================================================================
 
 -- environnement par defaut : construit depuis les globales de l'executor
 local function defaultEnvironment()
-	local source
+	local sources = {}
+	local function addSource(candidate)
+		if type(candidate) ~= "table" then return end
+		for _, existing in ipairs(sources) do
+			if existing == candidate then return end
+		end
+		table.insert(sources, candidate)
+	end
 	if type(getfenv) == "function" then
 		local ok, envTable = pcall(getfenv)
-		if ok and type(envTable) == "table" then source = envTable end
+		if ok then addSource(envTable) end
 	end
-	if type(source) ~= "table" then source = _G end
-	local env = setmetatable({}, { __index = source })
-	if env.typeof == nil then
-		env.typeof = function(value)
-			local t = type(value)
-			if t == "table" and type(rawget(value, "ClassName")) == "string" then return "Instance" end
-			return t
+	if type(getgenv) == "function" then
+		local ok, envTable = pcall(getgenv)
+		if ok then addSource(envTable) end
+	end
+	addSource(_G)
+	local env = setmetatable({}, { __index = function(_, key)
+		for _, source in ipairs(sources) do
+			local value = source[key]
+			if value ~= nil then return value end
 		end
-	end
+		return nil
+	end })
 	if env.getgenv == nil then
-		env.getgenv = function() return source end
+		env.getgenv = function() return sources[1] or _G end
 	end
 	if env.game == nil then
 		error("[Zec] game introuvable - utilise un executor Roblox")
@@ -58,6 +71,130 @@ local function defaultEnvironment()
 	return env
 end
 
+-- Compatibilite executor : complete les API absentes (anciens executors ou
+-- env partielle passee a create()). Ne touche a rien si tout est present.
+local function compatProbe(value, key)
+	local ok, result = pcall(function() return value[key] end)
+	if ok then return result end
+	return nil
+end
+
+local function compatTypeof(value)
+	local t = type(value)
+	if t == "table" then
+		if type(rawget(value, "ClassName")) == "string" then return "Instance" end
+		if rawget(value, "EnumType") ~= nil and type(rawget(value, "Name")) == "string" then return "EnumItem" end
+		if type(rawget(value, "R")) == "number" and type(rawget(value, "G")) == "number" and type(rawget(value, "B")) == "number" then return "Color3" end
+		if type(rawget(value, "X")) == "table" and type(rawget(value, "Y")) == "table" then return "UDim2" end
+		if type(rawget(value, "X")) == "number" and type(rawget(value, "Y")) == "number" and type(rawget(value, "Z")) == "number" then return "Vector3" end
+		if type(rawget(value, "Scale")) == "number" and type(rawget(value, "Offset")) == "number" then return "UDim" end
+		if type(rawget(value, "X")) == "number" and type(rawget(value, "Y")) == "number" then return "Vector2" end
+		return t
+	elseif t == "userdata" then
+		if type(compatProbe(value, "ClassName")) == "string" then return "Instance" end
+		if compatProbe(value, "EnumType") ~= nil then return "EnumItem" end
+		if type(compatProbe(value, "R")) == "number" and type(compatProbe(value, "G")) == "number" then return "Color3" end
+		local x = compatProbe(value, "X")
+		if type(x) == "number" then
+			if type(compatProbe(value, "Z")) == "number" then return "Vector3" end
+			return "Vector2"
+		end
+		if x ~= nil and type(compatProbe(x, "Scale")) == "number" then return "UDim2" end
+		if type(compatProbe(value, "Scale")) == "number" and type(compatProbe(value, "Offset")) == "number" then return "UDim" end
+		return "userdata"
+	end
+	return t
+end
+
+local function makeTaskShim(env)
+	local shim = {}
+	local queue = {}
+	local dead = {}
+	local function warn(message)
+		local sink = env.warn or print
+		pcall(sink, "[Zec] task shim: " .. tostring(message))
+	end
+	local function pump()
+		local now = env.os.clock()
+		for i = #queue, 1, -1 do
+			local item = queue[i]
+			if item.time <= now then
+				table.remove(queue, i)
+				if not dead[item.co] then
+					local ok, message
+					if item.isWait then
+						local okDelta, delta = pcall(function() return now - item.started end)
+						if not okDelta or type(delta) ~= "number" then delta = item.waitSeconds or 0 end
+						ok, message = coroutine.resume(item.co, delta)
+					else
+						ok, message = coroutine.resume(item.co, table.unpack(item.args))
+					end
+					if not ok then warn(message) end
+				end
+			end
+		end
+	end
+	local function schedule(seconds, co, args, isWait)
+		local now = env.os.clock()
+		queue[#queue + 1] = {time = now + (seconds or 0), started = now, waitSeconds = seconds or 0, co = co, args = args or {}, isWait = isWait == true}
+	end
+	function shim.spawn(fn, ...)
+		pump()
+		local co = coroutine.create(fn)
+		local ok, message = coroutine.resume(co, ...)
+		if not ok then warn(message) end
+		return co
+	end
+	function shim.defer(fn, ...)
+		pump()
+		local co = coroutine.create(fn)
+		schedule(0, co, {...})
+		return co
+	end
+	function shim.delay(seconds, fn, ...)
+		pump()
+		local co = coroutine.create(fn)
+		schedule(seconds, co, {...})
+		return co
+	end
+	function shim.wait(seconds)
+		if not coroutine.isyieldable() then return seconds or 0 end
+		schedule(seconds, coroutine.running(), {}, true)
+		return coroutine.yield()
+	end
+	function shim.cancel(co)
+		if co then dead[co] = true end
+	end
+	function shim.status(co)
+		return coroutine.status(co)
+	end
+	pcall(function()
+		local runService = env.game:GetService("RunService")
+		if runService and runService.Heartbeat then runService.Heartbeat:Connect(pump) end
+	end)
+	return shim
+end
+
+local function ensureCompat(env)
+	if type(env) ~= "table" then return end
+	if env.math == nil and type(math) == "table" then env.math = math end
+	if env.string == nil and type(string) == "table" then env.string = string end
+	if env.os == nil and type(os) == "table" then env.os = os end
+	if env.table == nil and type(table) == "table" then env.table = table end
+	if env.ipairs == nil and type(ipairs) == "function" then env.ipairs = ipairs end
+	if env.pairs == nil and type(pairs) == "function" then env.pairs = pairs end
+	if env.next == nil and type(next) == "function" then env.next = next end
+	if env.pcall == nil and type(pcall) == "function" then env.pcall = pcall end
+	if env.select == nil and type(select) == "function" then env.select = select end
+	if env.tostring == nil and type(tostring) == "function" then env.tostring = tostring end
+	if env.tonumber == nil and type(tonumber) == "function" then env.tonumber = tonumber end
+	if env.type == nil and type(type) == "function" then env.type = type end
+	if env.coroutine == nil and type(coroutine) == "table" then env.coroutine = coroutine end
+	if env.warn == nil and type(warn) == "function" then env.warn = warn end
+	if env.bit == nil and type(bit32) == "table" then env.bit = bit32 end
+	if env.typeof == nil then env.typeof = compatTypeof end
+	if env.task == nil then env.task = makeTaskShim(env) end
+end
 local ZecUtility = {}
 
 local TEXT_CLASSES = {TextLabel = true, TextButton = true, TextBox = true}
@@ -342,8 +479,9 @@ function ZecUtility.create(environment, windows, connections, services)
 			end
 		end
 
-		if environment.typeof(gui) ~= "Instance" then
-			gui = services.player:WaitForChild("PlayerGui")
+		if environment.typeof(gui) ~= "Instance" and services.player then
+			local ok2, playerGui = environment.pcall(function() return services.player:WaitForChild("PlayerGui") end)
+			if ok2 then gui = playerGui end
 		end
 
 		return gui
@@ -9184,12 +9322,18 @@ end
 local ZecFoundation = {}
 
 function ZecFoundation.create(environment)
+	ensureCompat(environment)
 	local game = environment.game
+	local function getService(name)
+		local ok, service = environment.pcall(function() return game:GetService(name) end)
+		if ok then return service end
+		return nil
+	end
 	local services = {
-		Players = game:GetService("Players"), TweenService = game:GetService("TweenService"),
-		UserInputService = game:GetService("UserInputService"), RunService = game:GetService("RunService"),
-		TextService = game:GetService("TextService"), HttpService = game:GetService("HttpService"),
-		Lighting = game:GetService("Lighting"),
+		Players = getService("Players"), TweenService = getService("TweenService"),
+		UserInputService = getService("UserInputService"), RunService = getService("RunService"),
+		TextService = getService("TextService"), HttpService = getService("HttpService"),
+		Lighting = getService("Lighting"),
 	}
 	local foundation = {Version = "1.0.0", Windows = {}, Conns = {}, Services = services}
 	foundation.tr = function(value) return value end
@@ -9208,7 +9352,7 @@ function ZecFoundation.create(environment)
 	end
 	foundation.Refresh = ZecRefresh.create(environment, foundation.Windows)
 	foundation.U = ZecUtility.create(environment, foundation.Windows, foundation.Conns, {
-		refresh = foundation.Refresh, player = services.Players.LocalPlayer,
+		refresh = foundation.Refresh, player = services.Players and services.Players.LocalPlayer or nil,
 		inputService = services.UserInputService, textService = services.TextService,
 	})
 	foundation.Motion = ZecMotion.create(environment, services.TweenService, foundation.U)
