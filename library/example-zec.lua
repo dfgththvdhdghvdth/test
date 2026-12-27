@@ -12,7 +12,7 @@ print("[Zec Demo] library v" .. tostring(zec.Version) .. " chargee")
 
 -- fenetre style Pulse Hub : noire, accent Crimson, sidebar 208, LeftControl
 local window = zec:CreateWindow({
-	Title = "Zec Demo", Subtitle = "Library Pulse Hub", Footer = "v1.0", Initial = "N",
+	Title = "Zec Demo", Subtitle = "Library Pulse Hub", Footer = "v1.0", Initial = "SOL",
 	GuiName = "ZecDemo", 
 	LogoGlow = Color3.fromRGB(255, 122, 26), Accent = Color3.fromRGB(214, 68, 88),
 	Size = Vector2.new(812, 584), Key = Enum.KeyCode.LeftControl,
