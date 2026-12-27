@@ -1,7 +1,7 @@
 # ZEC
 
-**Library UI extraite du script Pulse Hub (Murder Mystery 2)** — fenêtre sombre
-style Pulse Hub : sidebar avec recherche, onglets à icônes Lucide, sections
+**Library UI extraite du script Pulse Hub (Murder Mystery 2)** — fenêtre claire
+Light par défaut (bases sombres dispo) : sidebar avec recherche, onglets à icônes Lucide, sections
 collapsibles, accent Crimson, sons d'interface, textures générées, watermark,
 config sauvegardée. Un seul `loadstring`, aucune dépendance.
 
