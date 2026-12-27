@@ -7336,6 +7336,46 @@ function NovaTexture.specifications(environment)
 				return 255, 255, 255, noise * noise * 64
 			end
 		end},
+		discord = {w = 144, h = 112, px = function()
+			local function smin(a, b, k)
+				local h = math.clamp(0.5 + 0.5 * (b - a) / k, 0, 1)
+				return b * (1 - h) + a * h - k * h * (1 - h)
+			end
+			local function ell(x, y, cx, cy, rx, ry)
+				local dx, dy = (x - cx) / rx, (y - cy) / ry
+				return (math.sqrt(dx * dx + dy * dy) - 1) * math.min(rx, ry)
+			end
+			local function circ(x, y, cx, cy, r)
+				return math.sqrt((x - cx) ^ 2 + (y - cy) ^ 2) - r
+			end
+			local function superell(x, y, cx, cy, rx, ry, n)
+				local dx, dy = math.abs(x - cx) / rx, math.abs(y - cy) / ry
+				return ((dx ^ n + dy ^ n) ^ (1 / n) - 1) * math.min(rx, ry)
+			end
+			local function field(x, y)
+				local d = superell(x, y, 72, 60, 62, 40, 3)
+				d = math.max(d, ell(x, y, 72, 52, 66, 48))
+				d = smin(d, circ(x, y, 14, 32, 12.5), 7)
+				d = smin(d, circ(x, y, 130, 32, 12.5), 7)
+				d = math.max(d, -circ(x, y, 72, -10, 36))
+				d = math.max(d, -ell(x, y, 52, 60, 7.5, 6.5))
+				d = math.max(d, -ell(x, y, 92, 60, 7.5, 6.5))
+				if y > 54 and math.abs(x - 72) < 23 then
+					local band = math.abs(math.sqrt((x - 72) ^ 2 + (y - 24) ^ 2) - 38) - 2.2
+					d = math.max(d, -band)
+				end
+				return d
+			end
+			return function(x, y)
+				local inside = 0
+				for _, sx in ipairs({0.25, 0.75}) do
+					for _, sy in ipairs({0.25, 0.75}) do
+						if field(x + sx, y + sy) < 0 then inside += 1 end
+					end
+				end
+				return 255, 255, 255, inside * 63.75
+			end
+		end},
 		glow = {w = 256, h = 256, px = function()
 			return function(x, y)
 				local distance = math.sqrt(((x + 0.5) / 128 - 1) ^ 2 + ((y + 0.5) / 128 - 1) ^ 2)
@@ -8530,16 +8570,19 @@ function NovaWindow.createClass(environment, nova)
 
 		local logoX, logoY, searchY, tabTop, footerHeight = 16, 14, 68, 112, 50
 		if collapsed then logoX, logoY, searchY, tabTop, footerHeight = 14, 10, 52, 92, 44 end
+		if not collapsed then footerHeight += 38 end
 		tween(window.LogoButton, info, {Position = environment.UDim2.fromOffset(logoX, logoY)})
 		tween(window.SearchField.Parent, info, {Position = environment.UDim2.fromOffset(0, searchY)})
 		tween(window.TabClip, info, {Position = environment.UDim2.fromOffset(0, tabTop), Size = environment.UDim2.new(1, 0, 1, -(tabTop + footerHeight + 2))})
 		tween(window.Footer, info, {Size = environment.UDim2.new(1, 0, 0, footerHeight)})
+		if window.DiscordButton then tween(window.DiscordButton, info, {Position = environment.UDim2.fromOffset(12, footerHeight - (collapsed and 44 or 50) - 34)}) end
 		tween(window.TitleLabel, fade, {TextTransparency = collapsed and 1 or 0})
 		tween(window.SubtitleLabel, fade, {TextTransparency = collapsed and 1 or 0})
 		tween(window.FooterText, fade, {TextTransparency = collapsed and 1 or 0})
 		tween(window.FooterChip, info, {AnchorPoint = collapsed and environment.Vector2.new(0.5, 0.5) or environment.Vector2.new(1, 0.5),
-			Position = collapsed and environment.UDim2.new(0.5, 0, 0.5, 1) or environment.UDim2.new(1, -14, 0.5, 1)})
+			Position = collapsed and environment.UDim2.new(0.5, 0, 0.5, 1) or environment.UDim2.new(1, -14, 1, -25)})
 		window.FoldButton.Visible = not collapsed
+		if window.DiscordButton then window.DiscordButton.Visible = not collapsed end
 		window.SearchField.Parent.Visible = true
 		window.SearchField.Visible = not collapsed
 		window.SearchTile.Visible = collapsed
@@ -8806,7 +8849,7 @@ function NovaWindow.createClass(environment, nova)
 	function class._sidebarTabs(window)
 		local utility, theme = nova.U, nova.Theme
 		local tabTop = window.SidebarCollapsed and 92 or 112
-		local foot = window.SidebarCollapsed and 44 or 50
+		local foot = (window.SidebarCollapsed and 44 or 50) + ((not window.SidebarCollapsed) and 38 or 0)
 		local clip = utility.new("CanvasGroup", {Name = "TabsClip", Position = environment.UDim2.fromOffset(0, tabTop),
 			Size = environment.UDim2.new(1, 0, 1, -(tabTop + foot + 2)), BackgroundTransparency = 1, ZIndex = 3, Parent = window.Sidebar})
 		window.TabClip = clip
@@ -8838,17 +8881,19 @@ function NovaWindow.createClass(environment, nova)
 
 	function class._sidebarFooter(window, options)
 		local utility, theme = nova.U, nova.Theme
+		local footH = (window.SidebarCollapsed and 44 or 50) + ((not window.SidebarCollapsed) and 38 or 0)
+		local rowH = window.SidebarCollapsed and 44 or 50
 		local footer = utility.new("Frame", {Name = "Footer", AnchorPoint = environment.Vector2.new(0, 1), Position = environment.UDim2.fromScale(0, 1),
-			Size = environment.UDim2.new(1, 0, 0, window.SidebarCollapsed and 44 or 50), BackgroundTransparency = 1, ZIndex = 3, Parent = window.Sidebar})
+			Size = environment.UDim2.new(1, 0, 0, footH), BackgroundTransparency = 1, ZIndex = 3, Parent = window.Sidebar})
 		local line = utility.new("Frame", {Name = "Line", Position = environment.UDim2.fromOffset(14, 0), Size = environment.UDim2.new(1, -28, 0, 1),
 			BorderSizePixel = 0, BackgroundTransparency = 0.88, ZIndex = 3, Parent = footer})
 		theme.bind(line, "BackgroundColor3", "Glass")
 		local point = environment.NumberSequenceKeypoint.new
 		utility.new("UIGradient", {Transparency = environment.NumberSequence.new({point(0, 1), point(0.2, 0), point(0.8, 0), point(1, 1)}), Parent = line})
 		window.FooterText = nova.label({Parent = footer, Text = tostring(options.Footer or ""), Font = nova.Font.Medium(), Size = 11,
-			Pos = environment.UDim2.fromOffset(18, 1), Box = environment.UDim2.new(1, -96, 1, -1), Color = "Faint", Truncate = true, Z = 4, Name = "Version"})
+			Pos = environment.UDim2.fromOffset(18, footH - rowH + 1), Box = environment.UDim2.new(1, -96, 0, rowH - 2), Color = "Faint", Truncate = true, Z = 4, Name = "Version"})
 		local chip = utility.new("TextButton", {Name = "KeyChip", Text = "", AutoButtonColor = false, AnchorPoint = environment.Vector2.new(1, 0.5),
-			Position = environment.UDim2.new(1, -14, 0.5, 1), Size = environment.UDim2.fromOffset(34, 22), BackgroundTransparency = 1, ZIndex = 4, Parent = footer})
+			Position = environment.UDim2.new(1, -14, 1, -rowH / 2), Size = environment.UDim2.fromOffset(34, 22), BackgroundTransparency = 1, ZIndex = 4, Parent = footer})
 		nova.tile(chip, {Name = "Face", Size = environment.UDim2.fromScale(1, 1), Color = "Elevated", Alpha = 0.2, SliceScale = 0.45, Z = 4})
 		local rim = nova.Tex.image(chip, "rim9", {Name = "Rim", Size = environment.UDim2.fromScale(1, 1), SliceScale = 0.45, ImageTransparency = 0.6, ZIndex = 6})
 		if rim then theme.bind(rim, "ImageColor3", "Glass") end
@@ -8859,6 +8904,36 @@ function NovaWindow.createClass(environment, nova)
 		end)
 		window.FooterChip, window.Footer = chip, footer
 		chip.Visible = not window.IsTouch
+		-- Bouton Discord obligatoire (branding de la library, lien immuable)
+		local discordButton = utility.new("TextButton", {Name = "DiscordButton", Text = "", AutoButtonColor = false,
+			BackgroundColor3 = environment.Color3.new(1, 1, 1), Position = environment.UDim2.fromOffset(12, footH - rowH - 34),
+			Size = environment.UDim2.new(1, -24, 0, 32), ZIndex = 4, Parent = footer})
+		utility.corner(discordButton, 16)
+		utility.new("UIGradient", {Rotation = 90, Color = environment.ColorSequence.new(
+			environment.Color3.fromRGB(80, 85, 155), environment.Color3.fromRGB(45, 48, 102)), Parent = discordButton})
+		local discordStroke = utility.stroke(discordButton, environment.Color3.fromRGB(150, 155, 214), 1, 0.45)
+		nova.Tex.image(discordButton, "discord", {Name = "Logo", AnchorPoint = environment.Vector2.new(1, 0.5),
+			Position = environment.UDim2.new(0.5, -5, 0.5, 0), Size = environment.UDim2.fromOffset(24, 19),
+			ScaleType = environment.Enum.ScaleType.Fit, ZIndex = 5})
+		nova.label({Parent = discordButton, Text = "Discord", Font = nova.Font.Semi(), Size = 14,
+			Anchor = environment.Vector2.new(0, 0.5), Pos = environment.UDim2.new(0.5, 5, 0.5, 0),
+			Box = environment.UDim2.fromOffset(72, 20), AlignX = environment.Enum.TextXAlignment.Left,
+			Color = function() return environment.Color3.new(1, 1, 1) end, Z = 5, Name = "Label"})
+		discordButton.MouseEnter:Connect(function() if discordStroke then nova.Motion.tween(discordStroke, "Quick", {Transparency = 0.15}) end end)
+		utility.leave(discordButton, function() if discordStroke then nova.Motion.tween(discordStroke, "Quick", {Transparency = 0.45}) end end)
+		discordButton.MouseButton1Click:Connect(function()
+			local link = "https://discord.gg/nqVTXUeDHk" -- immuable : branding obligatoire de la library
+			local copied = false
+			environment.pcall(function()
+				if environment.setclipboard then environment.setclipboard(link); copied = true
+				elseif environment.toclipboard then environment.toclipboard(link); copied = true
+				elseif environment.syn and environment.syn.write_clipboard then environment.syn.write_clipboard(link); copied = true end
+			end)
+			nova.Sound.play("click")
+			window:Notify({Title = "Discord", Text = copied and "Lien d'invitation copie !" or link, Kind = "info", Duration = 4})
+		end)
+		window.DiscordButton = discordButton
+		discordButton.Visible = not window.SidebarCollapsed
 		window:_sidebarKey(chip, rim)
 		local input = nova.Services.UserInputService
 		utility.connect(input.InputChanged, function(event)
@@ -13477,6 +13552,73 @@ function NovaSection.createClass(environment, nova)
 		return input
 	end
 
+	function class.ProgressBar(section, options)
+		options = options or {}
+		local minimum, maximum = tonumber(options.Min) or 0, tonumber(options.Max) or 100
+		if maximum <= minimum then maximum = minimum + 1 end
+		local decimals = tonumber(options.Decimals) or tonumber(options.Rounding) or 0
+		local utility, theme, window = nova.U, nova.Theme, section.Window
+		local rowHeight = options.Desc and 68 or 56
+		local barY = options.Desc and 48 or 36
+		local row = section:_row({Text = options.Text, Desc = options.Desc, Tooltip = options.Tooltip, Height = rowHeight, Reserve = 90,
+			Indent = options.Indent, Order = options.Order, Parent = options.Parent})
+		row.Title.Position = environment.UDim2.fromOffset(10 + row.Indent, 7)
+		row.Title.Size = environment.UDim2.new(1, -(100 + row.Indent), 0, 20)
+		local display = nova.label({Parent = row.Frame, Text = "", Font = nova.Font.Semi(), Size = 13, Anchor = environment.Vector2.new(1, 0),
+			Pos = environment.UDim2.new(1, -12, 0, 7), Box = environment.UDim2.fromOffset(90, 20), AlignX = environment.Enum.TextXAlignment.Right, Color = "Muted"})
+		row.Right.Visible = false
+		row.OnWidth = function(width)
+			local displayWidth = display.TextBounds.X / math.max(window.Scale.Scale, 0.1)
+			row.Title.Size = environment.UDim2.new(0, math.max(width - (10 + row.Indent) - displayWidth - 28, 40), 0, 20)
+		end
+		display:GetPropertyChangedSignal("TextBounds"):Connect(function() if row.fitTitle then row.fitTitle() end end)
+		local bar = utility.new("Frame", {Name = "Bar", Position = environment.UDim2.new(0, 12 + row.Indent, 0, barY),
+			Size = environment.UDim2.new(1, -(24 + row.Indent), 0, 10), BorderSizePixel = 0, ClipsDescendants = true, ZIndex = 2, Parent = row.Frame})
+		theme.bind(bar, "BackgroundColor3", "Elevated")
+		utility.corner(bar, environment.UDim.new(1, 0))
+		local fill = utility.new("Frame", {Name = "Fill", Size = environment.UDim2.fromScale(0, 1), BorderSizePixel = 0, ZIndex = 3, Parent = bar})
+		theme.bind(fill, "BackgroundColor3", "Accent")
+		utility.corner(fill, environment.UDim.new(1, 0))
+		utility.new("UIGradient", {Color = environment.ColorSequence.new(environment.Color3.fromRGB(200, 200, 200), environment.Color3.new(1, 1, 1)), Parent = fill})
+		local value = utility.clamp(tonumber(options.Default) or tonumber(options.Value) or minimum, minimum, maximum)
+		local progress = {Row = row.Frame, Type = "ProgressBar", Bar = bar, Fill = fill, Display = display}
+		local function format(number)
+			if options.Display then
+				local ok, result = environment.pcall(options.Display, number)
+				if ok and type(result) == "string" then return result end
+			end
+			return utility.fmt(number, decimals) .. (options.Suffix or "")
+		end
+		local function render(immediate)
+			local ratio = (value - minimum) / (maximum - minimum)
+			local info = immediate and environment.TweenInfo.new(0) or environment.TweenInfo.new(0.12, environment.Enum.EasingStyle.Quad, environment.Enum.EasingDirection.Out)
+			nova.Motion.tween(fill, info, {Size = environment.UDim2.fromScale(ratio, 1)})
+			display.Text = format(value)
+		end
+		render(true)
+		local function setValue(nextValue, notify)
+			nextValue = utility.round(utility.clamp(tonumber(nextValue) or minimum, minimum, maximum), decimals)
+			if nextValue == value and notify ~= "force" then return end
+			local previous = value
+			value = nextValue
+			render(false)
+			if notify ~= false then nova.safe(options.Callback, value) end
+			if previous ~= value and progress.Changed then nova.safe(progress.Changed, value) end
+		end
+		progress.Set = function(_, nextValue) setValue(nextValue, true) end
+		progress.SetValue = progress.Set
+		progress.SetSilent = function(_, nextValue) setValue(nextValue, false) end
+		progress.SetRatio = function(_, ratio) setValue(minimum + (maximum - minimum) * utility.clamp(tonumber(ratio) or 0, 0, 1), true) end
+		progress.SetRatioSilent = function(_, ratio) setValue(minimum + (maximum - minimum) * utility.clamp(tonumber(ratio) or 0, 0, 1), false) end
+		progress.Get = function() return value end
+		progress.GetRatio = function() return (value - minimum) / (maximum - minimum) end
+		progress.SetText = function(_, text) row.SetText(text) end
+		progress.SetDesc = function(_, text) row.SetDesc(text) end
+		progress.SetVisible = function(_, visible) row.SetVisible(visible) end
+		progress.SetParentHidden = function(_, hidden) row.SetParentHidden(hidden) end
+		progress.RowObj, progress.Title, progress.DescLabel = row, row.Title, row.Desc
+		return progress
+	end
 	function class.Button(section, options)
 		options = options or {}
 		local window, utility, theme = section.Window, nova.U, nova.Theme
