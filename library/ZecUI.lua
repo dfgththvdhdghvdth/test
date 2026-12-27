@@ -33,6 +33,15 @@
 
 -- ============================================================================
 -- CHANGELOG
+--   v2.2.0 -- correspondance Pulse Hub verifiee contre le vrai client : onglet
+--            actif = TUILE d'icone orange (plus de bandeau), header de carte
+--            avec tuile orange + icone blanche, chip de valeur des dropdowns,
+--            footer sidebar (version + chip touche type "LCtrl"), knob toggle
+--            blanc, noirs plus profonds, lignes compactees 30/31. THEME
+--            INFAILLIBLE : tokens appliques des le chargement du module,
+--            Theme.Get ne retourne jamais nil, Theme.Bind pcall avec fallback
+--            litteral -- les couleurs grises par defaut de Roblox ne peuvent
+--            plus apparaitre (cause du rendu gris clair/texte sombre en jeu).
 --   v2.1.0 — VISUEL répliqué à l'identique de Pulse Hub : sections en cartes
 --            sombres collapsibles (icône + chevron), palette noire + accent
 --            orange chaud + onglet actif rouge sombre, page header titre/desc,
@@ -82,7 +91,7 @@
 -- ZecUI.Version / ZecUI.API : vérifiez la compat depuis vos scripts
 -- (ex: assert(ZecUI.API >= 2, "ZecUI trop ancien")).
 local ZecUI = {
-	Version = "2.1.0",
+	Version = "2.2.0",
 	-- VersionAPI : niveau d'API exposé (utile pour vérifier la compat de vos scripts)
 	API = 2,
 }
@@ -470,22 +479,22 @@ local ThemePresets = {
 	-- Surface2, Elevated, Line, Text, Muted, Faint, OnAccent, Success, Warning,
 	-- Danger, Active (+ Accent ajouté au load).
 	Dark = {
-		Background = Color3.fromHex("0b0b0e"), Sidebar = Color3.fromHex("0e0e12"),
-		Surface = Color3.fromHex("151518"), Surface2 = Color3.fromHex("1b1b20"),
-		Elevated = Color3.fromHex("222227"), Line = Color3.fromHex("232329"),
-		Text = Color3.fromHex("f0f0f3"), Muted = Color3.fromHex("8b8b94"),
-		Faint = Color3.fromHex("55555e"), OnAccent = Color3.fromHex("1a0e00"),
+		Background = Color3.fromHex("0a0a0d"), Sidebar = Color3.fromHex("0a0a0d"),
+		Surface = Color3.fromHex("131316"), Surface2 = Color3.fromHex("1a1a1f"),
+		Elevated = Color3.fromHex("26262b"), Line = Color3.fromHex("202024"),
+		Text = Color3.fromHex("f2f2f5"), Muted = Color3.fromHex("8f8f98"),
+		Faint = Color3.fromHex("5a5a63"), OnAccent = Color3.fromHex("ffffff"),
 		Success = Color3.fromHex("3ddc97"), Warning = Color3.fromHex("f5b94a"),
 		Danger = Color3.fromHex("ff4050"), Active = Color3.fromRGB(125, 0, 12),
 	},
 	-- Crimson = l'accent rouge cardinal que Pulse Hub passe en option
 	-- (Accent = 214,68,88).
 	Crimson = {
-		Background = Color3.fromHex("0b0b0e"), Sidebar = Color3.fromHex("0e0e12"),
-		Surface = Color3.fromHex("151518"), Surface2 = Color3.fromHex("1b1b20"),
-		Elevated = Color3.fromHex("222227"), Line = Color3.fromHex("232329"),
-		Text = Color3.fromHex("f0f0f3"), Muted = Color3.fromHex("8b8b94"),
-		Faint = Color3.fromHex("55555e"), OnAccent = Color3.fromHex("ffffff"),
+		Background = Color3.fromHex("0a0a0d"), Sidebar = Color3.fromHex("0a0a0d"),
+		Surface = Color3.fromHex("131316"), Surface2 = Color3.fromHex("1a1a1f"),
+		Elevated = Color3.fromHex("26262b"), Line = Color3.fromHex("202024"),
+		Text = Color3.fromHex("f2f2f5"), Muted = Color3.fromHex("8f8f98"),
+		Faint = Color3.fromHex("5a5a63"), OnAccent = Color3.fromHex("ffffff"),
 		Success = Color3.fromHex("3ddc97"), Warning = Color3.fromHex("f5b94a"),
 		Danger = Color3.fromHex("ff4050"), Active = Color3.fromRGB(125, 0, 12),
 	},
@@ -528,10 +537,24 @@ function Theme.Load(name, accent)
 end
 
 -- Theme.Get(clef) : couleur courante d'un token (Accent, Surface, Text...).
+-- couleurs litterales de dernier recours : meme si les tokens sont perdus
+-- (Load echoue, executor exotique), aucun widget ne rendra jamais avec les
+-- couleurs par defaut de Roblox (gris clair + texte sombre).
+local FALLBACK_COLORS = {
+	Background = Color3.fromRGB(10, 10, 13), Sidebar = Color3.fromRGB(10, 10, 13),
+	Surface = Color3.fromRGB(19, 19, 22), Surface2 = Color3.fromRGB(26, 26, 31),
+	Elevated = Color3.fromRGB(38, 38, 43), Line = Color3.fromRGB(32, 32, 36),
+	Text = Color3.fromRGB(242, 242, 245), Muted = Color3.fromRGB(143, 143, 152),
+	Faint = Color3.fromRGB(90, 90, 99), OnAccent = Color3.fromRGB(255, 255, 255),
+	Success = Color3.fromRGB(61, 220, 151), Warning = Color3.fromRGB(245, 185, 74),
+	Danger = Color3.fromRGB(255, 64, 80), Active = Color3.fromRGB(125, 0, 12),
+	Accent = Color3.fromRGB(255, 150, 60),
+}
+
 function Theme.Get(key)
 	local value = Theme.Tokens[key]
 	if typeof(value) == "Color3" then return value end
-	return Theme.Tokens.Text
+	return FALLBACK_COLORS[key] or FALLBACK_COLORS.Text
 end
 
 -- interne : lie une propriété d'Instance à un token (repeint au changement).
@@ -539,7 +562,10 @@ function Theme.Bind(object, property, key)
 	local bound = Theme.Registry[object]
 	if not bound then bound = {} Theme.Registry[object] = bound end
 	bound[property] = key
-	object[property] = Theme.Get(key)
+	local value = Theme.Get(key)
+	if not pcall(function() object[property] = value end) then
+		pcall(function() object[property] = FALLBACK_COLORS[key] or FALLBACK_COLORS.Text end)
+	end
 	return object
 end
 
@@ -559,6 +585,10 @@ function Theme.SetAccent(color)
 		end
 	end
 end
+
+-- tokens par defaut appliques des le chargement du module : Theme.Get ne peut
+-- plus jamais retourner nil, meme si CreateWindow n'a pas encore ete appele.
+pcall(Theme.Load, "Dark")
 
 -- ============================================================================
 -- flags (config save/load)
@@ -936,14 +966,6 @@ function ZecUI:CreateWindow(options)
 		Parent = root,
 	})
 
-	if options.Footer then
-		New("TextLabel", {
-			BackgroundTransparency = 1, FontFace = FontWeight(), TextSize = 11,
-			TextXAlignment = Enum.TextXAlignment.Left, Text = tostring(options.Footer),
-			TextColor3 = Theme.Get("Faint"), Position = UDim2.new(0, 12, 1, -22),
-			Size = UDim2.new(0, 200, 0, 14), Parent = root,
-		})
-	end
 
 	local window = setmetatable({
 		_Gui = gui, _Root = root, _Topbar = topbar, _TabHolder = tabHolder,
@@ -955,6 +977,33 @@ function ZecUI:CreateWindow(options)
 	}, WindowClass)
 
 	activeWindow = window
+
+	-- footer de la sidebar style Pulse Hub : version a gauche + chip touche a droite
+	if options.Footer then
+		New("TextLabel", {
+			BackgroundTransparency = 1, FontFace = FontWeight(), TextSize = 11,
+			TextXAlignment = Enum.TextXAlignment.Left, Text = tostring(options.Footer),
+			TextColor3 = Theme.Get("Faint"), Position = UDim2.new(0, 12, 1, -26),
+			Size = UDim2.new(0, 120, 0, 14), Parent = sidebar,
+		})
+	end
+	if options.ToggleKey then
+		local keyChip = New("TextButton", {
+			Name = "KeyChip", Text = "", AutoButtonColor = false, BorderSizePixel = 0,
+			Size = UDim2.fromOffset(68, 24), Position = UDim2.new(1, -74, 1, -30),
+			Parent = sidebar,
+		})
+		paint(keyChip, "BackgroundColor3", "Surface2")
+		Corner(keyChip, 8)
+		New("TextLabel", {
+			BackgroundTransparency = 1, FontFace = FontWeight(Enum.FontWeight.SemiBold), TextSize = 11,
+			Text = tostring(options.ToggleKey.Name or options.ToggleKey),
+			TextColor3 = Theme.Get("Muted"), Size = UDim2.fromScale(1, 1), Parent = keyChip,
+		})
+		keyChip.MouseButton1Click:Connect(function()
+			window:Toggle()
+		end)
+	end
 
 	-- filtre de la sidebar : tape pour trouver un onglet
 	searchBox:GetPropertyChangedSignal("Text"):Connect(function()
@@ -1370,17 +1419,21 @@ function WindowClass:Tab(options, icon)
 		Size = UDim2.new(1, 0, 0, 36), LayoutOrder = self._TabCount * 1000 + 1,
 		Parent = self._TabHolder,
 	})
-	Corner(button, 8)
-	-- fond d'onglet actif : rouge sombre Pulse (token Active)
-	paint(button, "BackgroundColor3", "Active")
-
-	local holder = iconImage(button, options.Icon, 16, Theme.Get("Muted"))
-	holder.Position = UDim2.new(0, 11, 0.5, -8)
+	-- style Pulse Hub : pas de fond de ligne ; l'icone vit dans une tuile
+	-- carree qui s'allume en orange quand l'onglet est actif
+	local tile = New("Frame", {
+		Name = "TabTile", BackgroundTransparency = 1, BorderSizePixel = 0,
+		Size = UDim2.fromOffset(28, 28), Position = UDim2.new(0, 8, 0.5, -14),
+		Parent = button,
+	})
+	Corner(tile, 8)
+	local holder = iconImage(tile, options.Icon, 16, Theme.Get("Muted"))
+	holder.Position = UDim2.new(0.5, -8, 0.5, -8)
 	New("TextLabel", {
 		BackgroundTransparency = 1, FontFace = FontWeight(), TextSize = 13,
 		TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd,
 		Text = name, TextColor3 = Theme.Get("Muted"),
-		Position = UDim2.new(0, 36, 0, 0), Size = UDim2.new(1, -44, 1, 0), Parent = button,
+		Position = UDim2.new(0, 44, 0, 0), Size = UDim2.new(1, -52, 1, 0), Parent = button,
 	})
 
 	local page = New("ScrollingFrame", {
@@ -1412,7 +1465,7 @@ function WindowClass:Tab(options, icon)
 	end
 
 	local tab = setmetatable({
-		_Window = self, _Name = name, _Button = button, _Page = page, _Icon = holder,
+		_Window = self, _Name = name, _Button = button, _Page = page, _Icon = holder, _Tile = tile,
 		_LastSection = nil, _Sections = {}, _ColumnsFrame = nil,
 	}, TabClass)
 	self._Tabs[name] = tab
@@ -1438,20 +1491,20 @@ function WindowClass:SelectTab(tab)
 		local selected = other == tab
 		other._Page.Visible = selected
 		-- style Pulse Hub : onglet actif = fond rouge sombre + texte/icône orange
-		Tween(other._Button, 0.14, {
-			BackgroundColor3 = Theme.Get("Active"),
-			BackgroundTransparency = selected and 0 or 1,
-		})
+		if other._Tile then
+			Tween(other._Tile, 0.14, { BackgroundTransparency = selected and 0 or 1 })
+			pcall(function() other._Tile.BackgroundColor3 = Theme.Get("Accent") end)
+		end
 		local label = other._Button:FindFirstChildOfClass("TextLabel")
 		if label then
 			Tween(label, 0.14, {
-				TextColor3 = selected and Theme.Get("Accent") or Theme.Get("Muted"),
+				TextColor3 = selected and Theme.Get("Text") or Theme.Get("Muted"),
 			})
 		end
 		local icon = other._Icon and other._Icon:FindFirstChild("IconImage")
 		if icon then
 			Tween(icon, 0.14, {
-				ImageColor3 = selected and Theme.Get("Accent") or Theme.Get("Muted"),
+				ImageColor3 = selected and Theme.Get("OnAccent") or Theme.Get("Muted"),
 			})
 		end
 	end
@@ -1548,16 +1601,23 @@ function TabClass:Section(options)
 	})
 	local headerIconHolder
 	if options.Icon then
-		headerIconHolder = iconImage(header, options.Icon, 15, Theme.Get("Accent"))
-		headerIconHolder.Position = UDim2.new(0, 4, 0.5, -7)
+		local headerTile = New("Frame", {
+			Name = "HeaderTile", BorderSizePixel = 0,
+			Size = UDim2.fromOffset(20, 20), Position = UDim2.new(0, 4, 0.5, -10),
+			Parent = header,
+		})
+		paint(headerTile, "BackgroundColor3", "Accent")
+		Corner(headerTile, 6)
+		headerIconHolder = iconImage(headerTile, options.Icon, 13, Theme.Get("OnAccent"))
+		headerIconHolder.Position = UDim2.new(0.5, -6, 0.5, -6)
 	end
 	local headerLabel = New("TextLabel", {
 		Name = "CardTitle", BackgroundTransparency = 1,
 		FontFace = FontWeight(Enum.FontWeight.SemiBold), TextSize = 13,
 		TextXAlignment = Enum.TextXAlignment.Left, Text = name,
 		TextColor3 = Theme.Get("Text"),
-		Size = UDim2.new(1, options.Icon and -50 or -34, 1, 0),
-		Position = UDim2.new(0, options.Icon and 26 or 4, 0, 0), Parent = header,
+		Size = UDim2.new(1, options.Icon and -54 or -34, 1, 0),
+		Position = UDim2.new(0, options.Icon and 30 or 4, 0, 0), Parent = header,
 	})
 	local chevron = New("TextLabel", {
 		Name = "Chevron", BackgroundTransparency = 1,
@@ -1713,7 +1773,7 @@ end
 -- Exemple : sec:Button({ Text = "Rejoin", Icon = "zap" })
 function SectionClass:Button(options)
 	options = options or {}
-	local row = buildRow(self._Body, self._Count + 1, 34, "TextButton")
+	local row = buildRow(self._Body, self._Count + 1, 30, "TextButton")
 	register(self, row)
 	Corner(row, 9)
 	paint(row, "BackgroundColor3", "Surface2")
@@ -1759,7 +1819,7 @@ end
 -- Exemple : sec:Toggle({ Text = "Aim", Default = false, Flag = "aim" })
 function SectionClass:Toggle(options)
 	options = options or {}
-	local row = buildRow(self._Body, self._Count + 1, 36)
+	local row = buildRow(self._Body, self._Count + 1, options.Desc and 40 or 31)
 	register(self, row)
 	rowTitle(row, options)
 
@@ -1773,7 +1833,7 @@ function SectionClass:Toggle(options)
 		Size = UDim2.fromOffset(12, 12), Position = UDim2.new(0, 3, 0.5, -6),
 		BorderSizePixel = 0, Parent = track,
 	})
-	paint(knob, "BackgroundColor3", "Muted")
+	paint(knob, "BackgroundColor3", "Text")
 	Corner(knob, 6)
 
 	local button = New("TextButton", {
@@ -1848,7 +1908,7 @@ function SectionClass:Slider(options)
 	local factor = 10 ^ decimals
 
 	local row = New("Frame", {
-		Size = UDim2.new(1, 0, 0, 52), BackgroundTransparency = 1, BorderSizePixel = 0,
+		Size = UDim2.new(1, 0, 0, 46), BackgroundTransparency = 1, BorderSizePixel = 0,
 		LayoutOrder = self._Count + 1, Parent = self._Body,
 	})
 	register(self, row)
@@ -1879,7 +1939,7 @@ function SectionClass:Slider(options)
 	end
 
 	local track = New("Frame", {
-		Size = UDim2.new(1, 0, 0, 5), Position = UDim2.new(0, 0, 0, 32),
+		Size = UDim2.new(1, 0, 0, 5), Position = UDim2.new(0, 0, 0, 28),
 		BackgroundColor3 = Theme.Get("Elevated"), BorderSizePixel = 0, Parent = row,
 	})
 	Corner(track, 3)
@@ -1986,21 +2046,29 @@ function SectionClass:Dropdown(options)
 	options = options or {}
 	local multi = options.Multi and true or false
 
-	local row = buildRow(self._Body, self._Count + 1, 36)
+	local row = buildRow(self._Body, self._Count + 1, 31)
 	register(self, row)
 	rowTitle(row, options, UDim2.new(1, -160, 1, 0))
 
+	-- chip de valeur style Pulse Hub : fond sombre arrondi + valeur + chevron
+	local valueChip = New("Frame", {
+		Name = "ValueChip", BorderSizePixel = 0, BackgroundTransparency = 0.15,
+		Size = UDim2.fromOffset(128, 24), Position = UDim2.new(1, -36, 0.5, -12),
+		Parent = row,
+	})
+	paint(valueChip, "BackgroundColor3", "Surface2")
+	Corner(valueChip, 8)
 	local selectedLabel = New("TextLabel", {
 		BackgroundTransparency = 1, FontFace = FontWeight(), TextSize = 12,
 		TextXAlignment = Enum.TextXAlignment.Right, TextTruncate = Enum.TextTruncate.AtEnd,
 		Text = tostring(options.PlaceHolder or options.Placeholder or "—"),
-		TextColor3 = Theme.Get("Muted"), Size = UDim2.new(0, 120, 1, 0),
-		Position = UDim2.new(1, -34, 0, 0), Parent = row,
+		TextColor3 = Theme.Get("Muted"), Size = UDim2.new(1, -24, 1, 0),
+		Position = UDim2.new(0, 6, 0, 0), Parent = valueChip,
 	})
 	New("TextLabel", {
 		BackgroundTransparency = 1, FontFace = FontWeight(), TextSize = 11, Text = "▼",
-		TextColor3 = Theme.Get("Faint"), Size = UDim2.fromOffset(16, 16),
-		Position = UDim2.new(1, -22, 0.5, -8), Parent = row,
+		TextColor3 = Theme.Get("Faint"), Size = UDim2.fromOffset(14, 14),
+		Position = UDim2.new(1, -18, 0.5, -7), Parent = valueChip,
 	})
 
 	local list = New("Frame", {
@@ -2225,7 +2293,7 @@ end
 --   OnPressed = function(pressed) end }) ; Always/Toggle/Hold par clic chip.
 function SectionClass:Keybind(options)
 	options = options or {}
-	local row = buildRow(self._Body, self._Count + 1, 34)
+	local row = buildRow(self._Body, self._Count + 1, 30)
 	register(self, row)
 	rowTitle(row, options, UDim2.new(1, -170, 1, 0))
 
@@ -2410,7 +2478,7 @@ end
 --   Alpha = true }) -> callback(color, transparency).
 function SectionClass:Colorpicker(options)
 	options = options or {}
-	local row = buildRow(self._Body, self._Count + 1, 34)
+	local row = buildRow(self._Body, self._Count + 1, 30)
 	register(self, row)
 	rowTitle(row, options, UDim2.new(1, -70, 1, 0))
 
@@ -2682,7 +2750,7 @@ end
 -- Exemple : sec:Input({ Text = "Webhook", Placeholder = "https://..." })
 function SectionClass:Input(options)
 	options = options or {}
-	local row = buildRow(self._Body, self._Count + 1, 36)
+	local row = buildRow(self._Body, self._Count + 1, 31)
 	register(self, row)
 	rowTitle(row, options, UDim2.new(1, -160, 1, 0))
 	local box = New("TextBox", {
