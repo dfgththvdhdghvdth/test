@@ -358,541 +358,82 @@ function Layout.createTabs(window, layout)
 end
 
 -- ============================================================================
--- ZEC UI : couche compat + fenêtre + onglets sur la LIBRARY WINDUI officielle
--- (remplace la library Nova — le code des features n'est pas modifié)
 -- ============================================================================
-
-local WindCompat = {}
-
-function WindCompat.create(environment)
-	local game = environment.game
-	local services = {
-		Players = game:GetService("Players"), TweenService = game:GetService("TweenService"),
-		UserInputService = game:GetService("UserInputService"), RunService = game:GetService("RunService"),
-		HttpService = game:GetService("HttpService"), Lighting = game:GetService("Lighting"),
-	}
-	local compat = {Version = "WindUI", Services = services}
-	compat.tr = function(value) return value end
-	compat.safe = function(callback, ...)
-		if type(callback) ~= "function" then return end
-		local ok, message = environment.pcall(callback, ...)
-		if not ok then environment.warn("[ZEC/WindUI] " .. tostring(message)) end
-	end
-	compat.trace = function() end
-
-	local fromHex = environment.Color3.fromHex
-	local tokens = {
-		Background = fromHex("f2f4f8"), Sidebar = fromHex("ffffff"), Surface = fromHex("ffffff"),
-		Surface2 = fromHex("e8ecf3"), Elevated = fromHex("dde3ed"), Line = fromHex("d9dfe9"),
-		Text = fromHex("12141a"), Muted = fromHex("5c6472"), Faint = fromHex("9aa2b1"),
-		Accent = fromHex("3d9bff"), OnAccent = fromHex("ffffff"), Success = fromHex("3ddc97"),
-		Warning = fromHex("f5b94a"), Danger = fromHex("f0506e"), Glass = fromHex("ffffff"),
-	}
-	local registry = {}
-	local theme = {}
-	theme.base = "Wind Light"
-	theme.tokens = tokens
-	theme.registry = registry
-	function theme.resolve(role)
-		if environment.typeof(role) == "Color3" then return role end
-		if environment.type(role) == "function" then return role(tokens) end
-		return tokens[role] or tokens.Text
-	end
-	function theme.bind(object, property, role)
-		if environment.typeof(object) ~= "Instance" then return object end
-		local properties = registry[object]
-		if not properties then properties = {} registry[object] = properties end
-		properties[property] = role
-		environment.pcall(function() object[property] = theme.resolve(role) end)
-		return object
-	end
-	function theme.applyOne(object)
-		local properties = registry[object]
-		if not properties then return end
-		for property, role in environment.pairs(properties) do
-			environment.pcall(function() object[property] = theme.resolve(role) end)
-		end
-	end
-	function theme.set(role, color)
-		if environment.typeof(color) ~= "Color3" then return end
-		tokens[role] = color
-		for object, properties in environment.pairs(registry) do
-			if properties[role] ~= nil and object.Parent then theme.applyOne(object) end
-		end
-	end
-	function theme.setMany(colors)
-		for role, color in environment.pairs(colors) do
-			if environment.typeof(color) == "Color3" then tokens[role] = color end
-		end
-		for object in environment.pairs(registry) do
-			if object.Parent then theme.applyOne(object) end
-		end
-	end
-	function theme.setBase(name) return false end
-	function theme.onChange(listener) return listener end
-	function theme.accentSoft(amount)
-		return function() return tokens.Surface2:Lerp(tokens.Accent, amount) end
-	end
-	function theme.panelFrom(color)
-		local hue, saturation, value = color:ToHSV()
-		saturation = environment.math.min(saturation * 0.5, 0.14)
-		local base = environment.math.clamp(value, 0.84, 0.97)
-		local function panel(offset)
-			return environment.Color3.fromHSV(hue, saturation, environment.math.clamp(base - offset, 0, 1))
-		end
-		return {
-			Background = panel(0), Sidebar = panel(-0.015), Surface = panel(-0.03), Surface2 = panel(0.05),
-			Elevated = panel(0.09), Line = panel(0.075),
-			Text = environment.Color3.fromHSV(hue, environment.math.min(saturation * 1.4, 1), 0.12),
-			Muted = environment.Color3.fromHSV(hue, environment.math.min(saturation * 1.2, 1), 0.38),
-			Faint = environment.Color3.fromHSV(hue, saturation, 0.6),
-		}
-	end
-	compat.Theme = theme
-
-	local tweenPresets = {Quick = 0.14, Base = 0.25, Slow = 0.4}
-	compat.Motion = {
-		enabled = true,
-		tween = function(object, preset, properties)
-			environment.pcall(function()
-				local duration = tweenPresets[preset] or 0.2
-				services.TweenService:Create(object, environment.TweenInfo.new(duration,
-					environment.Enum.EasingStyle.Quad, environment.Enum.EasingDirection.Out), properties):Play()
-			end)
-		end,
-	}
-
-	local function fontFrom(enum)
-		local ok, value = environment.pcall(environment.Font.fromEnum, enum)
-		if ok and value then return value end
-		return environment.Font.fromEnum(environment.Enum.Font.GothamMedium)
-	end
-	compat.Font = {
-		Regular = function() return fontFrom(environment.Enum.Font.Gotham) end,
-		Medium = function() return fontFrom(environment.Enum.Font.GothamMedium) end,
-		Semi = function() return fontFrom(environment.Enum.Font.GothamSemibold) end,
-		Bold = function() return fontFrom(environment.Enum.Font.GothamBold) end,
-		Heavy = function() return fontFrom(environment.Enum.Font.GothamBlack) end,
-	}
-
-	compat.Sound = (environment.NovaSound and environment.NovaSound.create and environment.NovaSound.create(environment)) or {play = function() end}
-	if type(compat.Sound.play) ~= "function" then compat.Sound.play = function() end end
-	compat.Icons = (environment.NovaIcons and environment.NovaIcons.create and environment.NovaIcons.create(environment)) or {apply = function() end}
-	if type(compat.Icons.apply) ~= "function" then compat.Icons.apply = function() end end
-
-	local function hostGui()
-		local parent
-		environment.pcall(function()
-			if type(environment.gethui) == "function" then parent = environment.gethui() end
-		end)
-		if not parent then
-			environment.pcall(function() parent = game:GetService("CoreGui") end)
-		end
-		if not parent then
-			environment.pcall(function() parent = services.Players.LocalPlayer:FindFirstChildOfClass("PlayerGui") end)
-		end
-		return parent
-	end
-	compat.U = {
-		corner = function(object, radius)
-			environment.pcall(function()
-				local corner = environment.Instance.new("UICorner")
-				corner.CornerRadius = environment.UDim.new(0, tonumber(radius) or 10)
-				corner.Parent = object
-			end)
-			return object
-		end,
-		hostGui = hostGui,
-		leave = function(object, callback)
-			if environment.typeof(object) == "Instance" then
-				environment.pcall(function() object.MouseLeave:Connect(callback) end)
-			end
-		end,
-		connect = function(signal, callback) return signal:Connect(callback) end,
-		new = function(className, properties)
-			local object = environment.Instance.new(className)
-			for key, value in pairs(properties or {}) do
-				environment.pcall(function() object[key] = value end)
-			end
-			return object
-		end,
-	}
-	function compat.icon(props)
-		props = props or {}
-		local icon = environment.Instance.new("ImageLabel")
-		icon.Name, icon.BackgroundTransparency, icon.BorderSizePixel = "Icon", 1, 0
-		icon.Size = props.Size and environment.UDim2.fromOffset(props.Size, props.Size) or environment.UDim2.fromOffset(14, 14)
-		icon.AnchorPoint = props.Anchor or environment.Vector2.zero
-		icon.Position = props.Pos or environment.UDim2.fromOffset(0, 0)
-		icon.ZIndex = props.Z or 1
-		icon.ImageColor3 = theme.resolve(props.Color or "Muted")
-		icon.Parent = props.Parent
-		environment.pcall(function() compat.Icons.apply(icon, props.Icon) end)
-		return icon
-	end
-	function compat.label(props)
-		props = props or {}
-		local label = environment.Instance.new("TextLabel")
-		label.Name, label.BackgroundTransparency, label.BorderSizePixel = "Label", 1, 0
-		label.FontFace = props.Font or compat.Font.Medium()
-		label.TextSize = props.Size or 12
-		label.TextColor3 = theme.resolve(props.Color or "Text")
-		label.Text, label.Parent = tostring(props.Text or ""), props.Parent
-		if props.Box then label.Size = props.Box end
-		if props.Pos then label.Position = props.Pos end
-		if props.Anchor then label.AnchorPoint = props.Anchor end
-		if props.AlignX then label.TextXAlignment = props.AlignX end
-		if props.Truncate then label.TextTruncate = environment.Enum.TextTruncate.AtEnd end
-		if props.Auto then label.AutomaticSize = props.Auto end
-		label.ZIndex = props.Z or 1
-		return label
-	end
-	function compat.paint(object, property, role)
-		environment.pcall(function() object[property] = theme.resolve(role) end)
-	end
-	return compat
-end
-
--- ============================================================================
--- LIBRARY WINDUI officielle — chargée par loadstring (pas de copie embarquée)
--- ============================================================================
-local WINDUI_URLS = {
-	"https://github.com/Footagesus/WindUI/releases/latest/download/main.lua",
-	"https://raw.githubusercontent.com/Footagesus/WindUI/refs/heads/main/dist/main.lua",
-}
-
-local function loadWindUI()
-	for _, url in ipairs(WINDUI_URLS) do
-		local ok, library = pcall(function()
-			local source = game:HttpGet(url)
-			local chunk = loadstring(source)
-			if type(chunk) ~= "function" then error("loadstring failed") end
-			return chunk()
-		end)
-		if ok and type(library) == "table" then return library end
-		warn("[ZECHub] WindUI load failed via " .. url .. ": " .. tostring(library))
-	end
-	return nil
-end
-
-local WindUILib = loadWindUI()
-
+-- ZEC UI : fenetre + onglets sur la LIBRARY NOVA originale de Pulse Hub
+-- (le code des features n'est pas modifie)
 -- ============================================================================
 
 local ZECWindow = {}
 
-local WIND_ICON_ALIASES = {
-	home = "house", ["face-winking"] = "smile", ["lightning-bolt"] = "zap",
-	["location-pin-map"] = "map-pin", ["bar-chart"] = "chart-bar", ["person-running"] = "footprints",
-}
-
-local function windIconName(name)
-	name = tostring(name or "circle")
-	return WIND_ICON_ALIASES[name] or name
-end
-
-local KIND_ICONS = {error = "triangle-alert", warning = "triangle-alert", success = "circle-check-big", info = "info"}
-
 local noopFunction = function() end
 
 function ZECWindow.create(environment, nova, layout, parent)
-	local windOk, windWindow = environment.pcall(function()
-		if type(WindUILib) ~= "table" then error("WindUI library not loaded") end
-		return WindUILib:CreateWindow({
-			Title = "ZEC", Author = "Murder Mystery 2", Icon = "rbxassetid://102076719808486",
-			Theme = "Light", ToggleKey = environment.Enum.KeyCode.LeftControl,
-			Size = environment.UDim2.fromOffset(812, 584),
-			MinSize = environment.Vector2.new(600, 420), MaxSize = environment.Vector2.new(1000, 780),
-			Folder = "ZECHubMM2",
-		})
-	end)
-	if not windOk or type(windWindow) ~= "table" then
-		environment.warn("[ZECHub] WindUI init failed: " .. tostring(windWindow))
-		windOk, windWindow = false, nil
+	if type(nova) ~= "table" or type(nova.CreateWindow) ~= "function" then
+		environment.warn("[ZEC Hub] library Nova non chargee - interface indisponible")
+		local window = {Groups = {}, NovaTabs = {}, Destroyed = true}
+		setmetatable(window, {__index = function() return noopFunction end})
+		return window, {}
 	end
-
-	local window = {Groups = {}, NovaTabs = {}, Destroyed = not windOk, wind = windOk and windWindow or nil}
-	local shadow = {}
-	setmetatable(window, {__index = function(_, key)
-		if type(key) == "string" and not shadow[key] then shadow[key] = noopFunction end
-		return shadow[key]
-	end})
-
-	if windOk then
-		environment.pcall(function()
-			windWindow:OnDestroy(function()
-				window.Destroyed = true
-				if type(window.OnDestroy) == "function" then environment.pcall(window.OnDestroy) end
-			end)
-		end)
-	end
-
-	function window:Notify(options)
-		options = options or {}
-		if not windOk then return end
-		environment.pcall(function()
-			WindUILib:Notify({Title = tostring(options.Title or "ZEC"), Content = tostring(options.Text or ""),
-				Icon = KIND_ICONS[tostring(options.Kind or "info")] or "info", Duration = tonumber(options.Duration) or 4})
-		end)
-	end
-	function window:SelectTab(native)
-		if windOk and type(native) == "table" and native.wind then
-			environment.pcall(windWindow.SelectTab, windWindow, native.wind)
-		end
-	end
-	function window:Toggle()
-		if windOk then environment.pcall(windWindow.Toggle, windWindow) end
-	end
-	function window:TabGroup(name)
-		name = tostring(name or "Group")
-		table.insert(self.Groups, {Label = {zecTitle = name}, Key = name})
-		if windOk then environment.pcall(windWindow.Section, windWindow, {Title = name}) end
-	end
-	function window:Tab(options)
-		options = options or {}
-		local name = tostring(options.Name or "Tab")
-		local titleText = name
-		environment.pcall(function()
-			local hook = environment.getgenv().__zecTabTr
-			if type(hook) == "function" then titleText = tostring(hook(name) or name) end
-		end)
-		local windTab
-		if windOk then
-			environment.pcall(function()
-				windTab = windWindow:Tab({Title = titleText, Icon = windIconName(options.Icon), Desc = options.Desc and tostring(options.Desc) or nil})
-			end)
-		end
-		local native
-		native = {Name = name, wind = windTab, SubDefs = {}, SubButtons = nil,
-			Label = {zecTitle = titleText},
-			SetTitle = function(_, text)
-				text = tostring(text or "")
-				native.Label.zecTitle = text
-				if windTab then environment.pcall(function() windTab:SetTitle(text) end) end
-			end,
-			SelectSub = function() end,
-			SubTabs = function(_, definitions) native.SubDefs = definitions or {} end}
-		self.NovaTabs[name] = native
-		return native
-	end
-
+	environment.getgenv().__zecNovaLangHooks = environment.getgenv().__zecNovaLangHooks or {}
+	local window = nova:CreateWindow({
+		Title = "ZEC", Subtitle = "Murder Mystery 2", Footer = "v1.1", Initial = "Z",
+		GuiName = "ZECMM2Hub", Parent = parent, Logo = "rbxassetid://102076719808486",
+		LogoGlow = environment.Color3.fromRGB(255, 122, 26), Accent = environment.Color3.fromRGB(214, 68, 88),
+		Size = environment.Vector2.new(812, 584), Key = environment.Enum.KeyCode.LeftControl,
+		SidebarWidth = 208, Scale = 0.86, Density = "Compact", SearchText = "Search", Blur = false,
+		StateDefaults = layout.NOVA_DEFAULTS,
+	})
 	local tabs = Layout.createTabs(window, layout)
 	return window, tabs
 end
 
--- ============================================================================
-
 local ZECTab = {}
 
 local function emptyZECTab()
-	local tab = {_curSub = nil, _navSub = nil, _subSelectFn = nil}
-	local noop = noopFunction
-	local handle = {Set = noop, Get = noop, Refresh = noop, SetSilent = noop, SetOptions = noop}
-	tab.SubTabs, tab.Sub, tab.Group, tab.Header, tab.Container, tab.Button, tab.Grid, tab.Invite = noop, noop, noop, noop, noop, noop, noop, noop
-	tab.Columns = function() return {Left = nil, Right = nil} end
-	tab.Section = function() return {Capture = noop, SetOpen = noop, IsOpen = noop, SetToggle = noop} end
-	tab.Note = function() return {Text = ""} end
-	tab.LastSection = function() return nil end
-	tab.Toggle, tab.Keybind, tab.ToggleKey, tab.Slider, tab.Dropdown, tab.Colorpicker = function() return handle end, function() return handle end,
-		function() return handle end, function() return handle end, function() return handle end, function() return handle end
-	tab.IconList = function(_, options) return {Rebuild = noop, Selected = (options or {}).Selected or {}} end
-	tab.ShopList = function(_, options) return {Selected = (options or {}).Selected or {}, RefreshSelection = noop, Refresh = noop} end
-	tab.PlayerList = function() return {GetSelectedId = noop, GetSelected = noop, SetSelected = noop, Refresh = noop} end
+	local tab = {_curSub = nil, _subSelectFn = nil}
+		local function noop() end
+		local handle = {Set = noop, Get = noop, Refresh = noop}
+		tab.SubTabs, tab.Sub, tab.Group, tab.Header, tab.Container, tab.Button, tab.Grid, tab.Invite = noop, noop, noop, noop, noop, noop, noop, noop
+		tab.Columns = function() return {Left = nil, Right = nil} end
+		tab.Section = function() return {Capture = noop, SetOpen = noop, IsOpen = noop, SetToggle = noop} end
+		tab.Note = function() return {Text = ""} end
+		tab.Toggle, tab.Keybind, tab.ToggleKey, tab.Slider, tab.Dropdown, tab.Colorpicker = function() return handle end, function() return handle end,
+			function() return handle end, function() return handle end, function() return handle end, function() return handle end
+		tab.IconList = function() return {Rebuild = noop, Selected = {}} end
+		tab.ShopList = function() return {Selected = {}, RefreshSelection = noop, Refresh = noop} end
+		tab.PlayerList = function() return {GetSelectedId = noop, GetSelected = noop, SetSelected = noop, Refresh = noop} end
 	return tab
 end
 
+-- aliases d'icones vers les noms du catalogue lucide Nova
+local iconAliases = {home = "house", ["face-winking"] = "party-popper", ["location-pin-map"] = "map-pin",
+	["lightning-bolt"] = "zap", ["person-running"] = "footprints", ["bar-chart"] = "chart-bar"}
+
 function ZECTab.create(environment, hub, name, icon, context)
-	local tab = {_curSub = nil, _navSub = nil, _subSelectFn = nil}
+	local tab = {_curSub = nil, _subSelectFn = nil}
 	local window, nova, translator, layout = hub.W, hub.Nova, context.translator, context.layout
 	if hub.dead or not window then return emptyZECTab() end
-	if not window.wind then return emptyZECTab() end
-
-	local function translate(text) return translator.tr(text) end
-
-	local function create(className, properties, owner)
-		local object = environment.Instance.new(className)
-		for key, value in pairs(properties or {}) do
-			environment.pcall(function() object[key] = value end)
-		end
-		object.Parent = owner
-		return object
-	end
 
 	local function findTab(target)
 		if hub.NovaTabs[target] then return hub.NovaTabs[target] end
-		local native = window:Tab({Name = target, Icon = (context.icons and context.icons[icon]) or icon or "circle"})
+		local ok, native = environment.pcall(function() return window:Tab({Name = target, Icon = context.icons[icon] or iconAliases[icon] or icon or "circle"}) end)
+		if not ok or not native then return nil end
+		environment.pcall(function() translator.bind(native.Label, target) end)
 		hub.NovaTabs[target] = native
 		return native
 	end
 	local native = findTab(layout.novaResolve(name, nil, "*"))
-	if not native or not native.wind then return emptyZECTab() end
+	if not native then return emptyZECTab() end
 	tab.Native = native
 	hub.tabs[name] = {name = name, tab = native}
 	table.insert(hub._tabList, hub.tabs[name])
-
-	local section, capture, columns, side = nil, nil, false, 1
-	local columnsBySub, subDefinitions = {}, {}
-	local stacks = {left = nil, right = nil}
-	-- resolve la tab de destination pour une cle de navigation (Sub/Group/Header)
-	local function resolveTabTarget(subKey)
-		if type(layout) ~= "table" or type(layout.map) ~= "table" then return nil end
-		local routes = layout.map
-		local specific = routes[tostring(name) .. "/" .. tostring(subKey)]
-		if type(specific) == "table" then return specific[1] end
-		local subPattern = routes[tostring(name) .. "/" .. tostring(subKey) .. ":*"]
-		if type(subPattern) == "table" then return subPattern[1] end
-		local okRoute, resolved = pcall(layout.novaResolve, name, subKey, "*")
-		if okRoute and type(resolved) == "string" then return resolved end
-		return nil
+	local section, capture, columns, side, subDefinitions = nil, nil, false, 1, {}
+	local columnsBySub = {}
+	local function translate(text) return translator.tr(text) end
+	local function bind(object, text, extra)
+		if environment.typeof(object) ~= "Instance" or text == nil then return end
+		environment.pcall(function() translator.bind(object, text, extra) end)
 	end
-	-- re-binde la tab WindUI native sur la destination mappee ; remet le
-	-- curseur de section et les colonnes a zero (nouvelle tab = nouveau contexte)
-	local function rebindNative(subKey)
-		local target = resolveTabTarget(subKey)
-		if not target or target == native.Name then return end
-		local destination = hub.NovaTabs[target]
-		if type(destination) ~= "table" or destination == native or not destination.wind then return end
-		native = destination
-		tab.Native = native
-		stacks.left, stacks.right = nil, nil
-		section = nil
-		columns = false
-		side = 1
-	end
-
-	local function windSectionFrame(windElement)
-		if type(windElement) ~= "table" then return nil end
-		local ok, frame = environment.pcall(function() return windElement.ElementFrame end)
-		if ok and environment.typeof(frame) == "Instance" then return frame end
-		local ok2, ui = environment.pcall(function() return windElement.UIElements end)
-		if ok2 and type(ui) == "table" then
-			local ok3, main = environment.pcall(function() return ui.Main end)
-			if ok3 and environment.typeof(main) == "Instance" then return main end
-			local ok4, container = environment.pcall(function() return ui.Container end)
-			if ok4 and environment.typeof(container) == "Instance" then return container end
-		end
-		local ok5, frame = environment.pcall(function() return windElement.Frame end)
-		if ok5 and environment.typeof(frame) == "Instance" then return frame end
-		return nil
-	end
-
-	local function sectionContentHost(sectionObject)
-		if type(sectionObject) ~= "table" then return nil end
-		local root = windSectionFrame(sectionObject)
-		if root then
-			local ok, outline = environment.pcall(function() return root:FindFirstChild("Outline") end)
-			if ok and environment.typeof(outline) == "Instance" then
-				local ok2, content = environment.pcall(function() return outline:FindFirstChild("Content") end)
-				if ok2 and environment.typeof(content) == "Instance" then return content end
-			end
-			return root
-		end
-		local ok3, ui = environment.pcall(function() return native.wind.UIElements end)
-		if ok3 and type(ui) == "table" then
-			local ok4, scrolling = environment.pcall(function() return ui.ContainerFrame end)
-			if ok4 and environment.typeof(scrolling) == "Instance" then return scrolling end
-		end
-		return nil
-	end
-
-	local function zecContainer(sectionObject)
-		local host = sectionContentHost(sectionObject)
-		if not host then return nil end
-		local frame = environment.Instance.new("Frame")
-		frame.Name, frame.BackgroundTransparency, frame.BorderSizePixel = "ZECContainer", 1, 0
-		frame.Size = environment.UDim2.new(1, 0, 0, 0)
-		frame.AutomaticSize = environment.Enum.AutomaticSize.Y
-		frame.Parent = host
-		return frame
-	end
-
-	local function createSection(title, requestedSide)
-		-- filet de securite : si une route SPECIFIQUE mappe ce titre vers une
-		-- autre tab, re-binder avant de creer la section (couvre tout chemin
-		-- de navigation oublie ; sans fallback pour ne pas creer de tab fantome)
-		if type(layout) == "table" and type(layout.map) == "table" then
-			local exactRoute = layout.map[tostring(name) .. "/" .. tostring(title)]
-			if type(exactRoute) == "table" and exactRoute[1] ~= nil
-				and tostring(exactRoute[1]) ~= tostring(native.Name) then
-				rebindNative(tostring(title))
-			end
-		end
-		local titleText = translate(tostring(title or "General"))
-		local windSection
-		environment.pcall(function()
-			local container = columns and ((requestedSide == "Right" and stacks.right) or stacks.left) or nil
-			if container then
-				windSection = container:Section({Title = titleText, Opened = true})
-			else
-				windSection = native.wind:Section({Title = titleText, Opened = true})
-			end
-		end)
-		local result
-		result = {wind = windSection, Title = titleText, TitleLabel = {zecTitle = titleText},
-			_zecCount = 0, _zecText = tostring(title or "General"), _zecTarget = name .. "/" .. tostring(tab._navSub or "-"), Hidden = false,
-			Container = function(_, options) return zecContainer(result) end,
-			SetVisible = function(_, visible)
-				result.Hidden = not visible
-				local frame = windSectionFrame(windSection)
-				if frame then environment.pcall(function() frame.Visible = visible and true or false end) end
-			end}
-		if windSection and title ~= nil then
-			environment.pcall(function()
-				table.insert(translator.onChange, function()
-					environment.pcall(function() windSection:SetTitle(translator.tr(tostring(title))) end)
-				end)
-			end)
-		end
-		section = result
-		return result
-	end
-
-	local function currentSection()
-		if not section then createSection("General", columns and "Left" or nil) end
-		return section
-	end
-
-	local function track(handle)
-		if section then section._zecCount = (section._zecCount or 0) + 1 end
-		if capture and handle ~= nil then table.insert(capture, handle) end
-		return handle
-	end
-
-	local function collect(callback, drawer)
-		if not callback then return nil end
-		local previous, oldSection, oldSide = capture, section, side
-		capture = {depth = (previous and (previous.depth or 1) or 0) + 1, drawer = drawer == true}
-		local ok, message = environment.pcall(callback)
-		if not ok then environment.warn("[ZECHub] " .. tostring(message)) end
-		local children = capture
-		capture, section, side = previous, oldSection, oldSide
-		children.detached = nil
-		return children
-	end
-
-	local function setVisible(item, visible)
-		if type(item) == "table" then
-			if item.SetParentHidden then environment.pcall(item.SetParentHidden, item, not visible) end
-			return
-		end
-		if environment.typeof(item) == "Instance" and item:IsA("GuiObject") then item.Visible = visible end
-	end
-
-	local function setChildrenVisible(children, visible)
-		if type(children) ~= "table" then return end
-		for _, child in ipairs(children) do
-			setVisible(child, visible)
-			if type(child) == "table" and child._zecKids then
-				local childVisible = true
-				if child._zecState then
-					local ok, value = environment.pcall(child._zecState)
-					childVisible = ok and value == true
-				end
-				setChildrenVisible(child._zecKids, visible and childVisible)
-			end
-		end
-	end
-
 	local function configKey(text)
 		local key = tostring(name) .. "/" .. tostring(tab._curSub or "-") .. "/" .. tostring(text)
 		local count = (hub._ckeys[key] or 0) + 1
@@ -906,15 +447,121 @@ function ZECTab.create(environment, hub, name, icon, context)
 		return nil
 	end
 	local function store(key, value) if key then context.config[key] = value end end
-
-	local function bindHandle(handle, text)
-		if type(handle) == "table" and handle.SetTitle then
-			environment.pcall(function()
-				table.insert(translator.onChange, function()
-					environment.pcall(handle.SetTitle, handle, translator.tr(text))
-				end)
-			end)
+	local function sideFor(requested)
+		if columns then
+			if requested == "Right" then side = 2 end
+			if requested == "Left" then side = 1 end
+			return side == 2 and "Right" or "Left"
 		end
+		if requested == "Right" or requested == "Left" then return requested end
+		return nil
+	end
+	local function targetFor(title)
+		local sub = #subDefinitions > 0 and (tab._navSub or subDefinitions[1].key) or tab._navSub
+		local target, targetSub, targetTitle = layout.novaResolve(name, sub, tostring(title or "General"))
+		local destination = findTab(target) or native
+		if targetSub and (not destination.SubButtons or not destination.SubButtons[targetSub]) then targetSub = nil end
+		targetSub = targetSub or (destination.SubDefs and destination.SubDefs[1].key)
+		return target, targetSub, targetTitle or tostring(title or "General"), destination
+	end
+	local function createSection(title, requestedSide, pinned)
+		if capture then capture.detached = true end
+		local target, sub, mapped, destination = targetFor(title)
+		local result
+		environment.pcall(function()
+			result = destination:Section({Title = translate(mapped), Icon = layout.NovaSectionIcons[mapped], Sub = sub, Side = pinned and sideFor(requestedSide) or nil})
+		end)
+		if not result then return nil end
+		bind(result.TitleLabel, mapped)
+		result._pulseCount, result._pulseText, result._pulseTarget = 0, mapped, target .. "/" .. tostring(sub)
+		section = result
+		return result
+	end
+	local function currentSection()
+		if not section then createSection("General") end
+		return section
+	end
+	local function indent()
+		if capture and capture.drawer then return 0 end
+		return capture and not capture.detached and (capture.depth or 1) or 0
+	end
+	local function track(handle)
+		if handle == nil then return nil end
+		if section then section._pulseCount = (section._pulseCount or 0) + 1 end
+		if capture and not capture.detached then table.insert(capture, handle) end
+		return handle
+	end
+	local function setVisible(item, visible)
+		if type(item) == "table" then
+			if item.SetParentHidden then environment.pcall(item.SetParentHidden, item, not visible) end
+			return
+		end
+		if environment.typeof(item) == "Instance" and item:IsA("GuiObject") then item.Visible = visible end
+	end
+	local function setChildrenVisible(children, visible)
+		if type(children) ~= "table" then return end
+		for _, child in ipairs(children) do
+			setVisible(child, visible)
+			if type(child) == "table" and child._pulseKids then
+				local childVisible = true
+				if child._pulseState then
+					local ok, value = environment.pcall(child._pulseState)
+					childVisible = ok and value == true
+				end
+				setChildrenVisible(child._pulseKids, visible and childVisible)
+			end
+		end
+	end
+	local function collect(callback, drawer)
+		if not callback then return nil end
+		local previous, oldSection, oldSide = capture, section, side
+		if drawer then
+			capture, section = {depth = 0, drawer = true}, drawer
+			section._pulseCount = 0
+		else
+			capture = {depth = previous and not previous.detached and (previous.depth or 1) + 1 or 1}
+		end
+		local ok, message = environment.pcall(callback)
+		if not ok then environment.warn("[ZEC Hub] " .. tostring(message)) end
+		local children = capture
+		capture, section, side = previous, oldSection, oldSide
+		if not drawer then children.detached = nil end
+		return children
+	end
+	local function bindHandle(handle, text)
+		if type(handle) == "table" and handle.Title then bind(handle.Title, text) end
+	end
+	local function matchesTarget(candidate, title)
+		local currentSub = #subDefinitions > 0 and (tab._navSub or subDefinitions[1].key) or tab._navSub
+		local target, sub = layout.novaResolve(name, currentSub, title)
+		local destination = hub.NovaTabs[target] or native
+		if sub and (not destination.SubButtons or not destination.SubButtons[sub]) then sub = nil end
+		sub = sub or (destination.SubDefs and destination.SubDefs[1].key)
+		return candidate._pulseTarget == target .. "/" .. tostring(sub)
+	end
+	local function reuse(candidate, title)
+		if type(candidate) ~= "table" or not candidate.TitleLabel then return false end
+		if not matchesTarget(candidate, title) then
+			environment.pcall(function()
+				local sections = candidate.Tab.Sections
+				for index = #sections, 1, -1 do if sections[index] == candidate then table.remove(sections, index) end end
+				candidate.Page.Load[candidate.Side] = math.max(0, candidate.Page.Load[candidate.Side] - 1)
+				local object = candidate.Wrap or candidate.Card
+				object:Destroy()
+			end)
+			if section == candidate then section = nil end
+			return false
+		end
+		environment.pcall(function()
+			local image = layout.NovaSectionIcons[title]
+			if image and candidate.HeadIcon then nova.Icons.apply(candidate.HeadIcon, image) end
+		end)
+		candidate._pulseText = title
+		environment.pcall(function()
+			for index = #translator.reg, 1, -1 do if translator.reg[index].inst == candidate.TitleLabel then table.remove(translator.reg, index) end end
+		end)
+		bind(candidate.TitleLabel, title)
+		return true
 	end
 
 	function tab.SubTabs(_, definitions)
@@ -923,141 +570,112 @@ function ZECTab.create(environment, hub, name, icon, context)
 			if type(definition) == "table" and definition.key then table.insert(subDefinitions, definition) end
 		end
 		tab._subSelectFn = function(sub)
-			local target = layout.novaResolve(name, sub, "*")
+			local target, targetSub = layout.novaResolve(name, sub, "*")
 			local destination = hub.NovaTabs[target]
-			if destination then window:SelectTab(destination) end
+			if not destination then return end
+			environment.pcall(function() window:SelectTab(destination) end)
+			if targetSub then environment.pcall(function() destination:SelectSub(targetSub) end) end
 		end
 	end
 	function tab.LastSection() return section end
 	function tab.Sub(_, sub)
 		tab._curSub, tab._navSub = sub, sub
-		section = nil
+		section, side = nil, 1
 		columns = columnsBySub[sub] == true
-		side = 1
-		-- re-binder la tab WindUI selon le mapping du sous-onglet
-		-- (ex: Main/ESP -> Visuals) sinon les elements restent sur la
-		-- tab du bind initial et la tab cible reste vide.
-		rebindNative(sub)
 	end
 	function tab.Columns()
 		columns = true
 		columnsBySub[tab._navSub or "-"] = true
 		side = 1
-		if not stacks.left then
-			environment.pcall(function()
-				local hstack = native.wind:HStack()
-				stacks.left, stacks.right = hstack:VStack(), hstack:VStack()
-			end)
-		end
-		return {Left = stacks.left, Right = stacks.right}
+		return {Left = nil, Right = nil}
 	end
 	function tab.Group(_, options)
 		options = options or {}
 		local requestedSide, title = options.Side or "Left", tostring(options.Title or options.Text or "Section")
-		-- les groupes naviguent aussi (ex: Combat/"Knife Throw" -> Murderer)
-		rebindNative(title)
 		local key = tostring(tab._navSub or "root") .. "/" .. requestedSide .. "/" .. title
 		tab._groups = tab._groups or {}
 		local group = tab._groups[key]
 		if group then
-			section = group.section
-			side = requestedSide == "Right" and 2 or 1
-			tab._curSub = title
+			section, side, tab._curSub = group.section, requestedSide == "Right" and 2 or 1, title
 			return group.handle
 		end
-		createSection(title, requestedSide)
+		createSection(title, requestedSide, options.Pin == true)
 		tab._curSub = title
 		local current = section
-		local handle = {title = current and current.TitleLabel or nil,
+		local handle = {card = current and current.Card or nil, header = current and current.Head or nil,
+			title = current and current.TitleLabel or nil, elements = current and current.Content or nil,
 			SetCollapsed = function(collapsed) if current then current:SetVisible(not collapsed) end end}
 		tab._groups[key] = {section = current, handle = handle}
 		return handle
 	end
 	function tab.Header(_, title, requestedSide)
-		-- les headers naviguent aussi (ex: Combat/"Knife Throw" -> Murderer)
-		rebindNative(tostring(title))
-		if section and (section._zecCount or 0) == 0 and not capture
-			and (requestedSide == nil or requestedSide == section._zecText or true) then
-			section._zecText = tostring(title)
-			section.TitleLabel.zecTitle = tostring(title)
-			if section.wind then environment.pcall(function() section.wind:SetTitle(translate(tostring(title))) end) end
-			return section
-		end
-		return createSection(title, requestedSide)
+		local canReuse = section and not capture and (section._pulseCount or 0) == 0
+			and (requestedSide == nil or sideFor(requestedSide) == nil or (sideFor(requestedSide) == "Right") == (section.Side == 2))
+		if canReuse and reuse(section, title) then return section.Card end
+		local result = createSection(title, requestedSide)
+		return result and result.Card or nil
 	end
 	function tab.Note(_, options)
 		options = options or {}
 		local current = currentSection()
+		if not current then return {Text = ""} end
 		local handle
-		environment.pcall(function()
-			handle = current.wind:Paragraph({Title = translate(tostring(options.Text or ""))})
-		end)
-		if not handle then return {Text = tostring(options.Text or "")} end
+		environment.pcall(function() handle = current:Label({Text = translate(options.Text or ""), Indent = indent()}) end)
+		if not handle then return {Text = ""} end
+		bind(handle.Label, options.Text)
 		track(handle)
-		local shim
-		shim = setmetatable({Text = tostring(options.Text or "")}, {
-			__newindex = function(_, _, value)
-				rawset(shim, "Text", tostring(value))
-				environment.pcall(function() handle:SetTitle(tostring(value)) end)
-			end,
-		})
-		return shim
+		return handle.Label
 	end
-	tab.Container = function(_, options)
+	function tab.Container()
 		local current = currentSection()
-		local frame = zecContainer(current)
-		track(frame)
-		return frame
+		local result = current and current.Container and current:Container({Gap = 8, Pad = 2}) or nil
+		track(result)
+		return result
 	end
-
 	function tab.Toggle(_, options)
 		local key = not options.NoSave and configKey(options.Text) or nil
 		if key then context.defaults[key] = options.Default and true or false end
 		local previous = saved(key, "boolean")
 		if previous ~= nil then options.Default = previous end
 		local value = options.Default and true or false
-		local settingsChildren = nil
-		local current = currentSection()
-		local windElement
+		local current, nativeHandle = currentSection(), nil
 		environment.pcall(function()
-			windElement = current.wind:Toggle({Title = translate(options.Text),
-				Desc = options.Desc and translate(options.Desc) or nil,
-				Value = value,
+			nativeHandle = current:Toggle({Text = translate(options.Text), Desc = options.Desc and translate(options.Desc) or nil, Default = value,
+				Tooltip = options.Tooltip and translate(options.Tooltip) or nil, Indent = indent(), Locked = options.Locked, Drawer = options.Settings ~= nil,
 				Callback = function(nextValue)
 					value = nextValue and true or false
 					store(key, value)
-					if settingsChildren then setChildrenVisible(settingsChildren, value) end
 					if options.Callback then options.Callback(value) end
 				end})
 		end)
-		bindHandle(windElement and {SetTitle = function(_, text) environment.pcall(function() windElement:SetTitle(tostring(text)) end) end} or nil, options.Text)
-		track(windElement)
-		local handle = {Row = nil, wind = windElement}
+		bindHandle(nativeHandle, options.Text)
+		if nativeHandle and nativeHandle.DescLabel and options.Desc then bind(nativeHandle.DescLabel, options.Desc) end
+		track(nativeHandle)
+		local handle = {Row = nativeHandle and nativeHandle.Row or nil}
 		handle.Get = function() return value end
 		handle.Set = function(nextValue)
 			value = nextValue and true or false
 			store(key, value)
-			if windElement then environment.pcall(windElement.Set, windElement, value, false) end
+			if nativeHandle then environment.pcall(nativeHandle.SetSilent, nativeHandle, value) end
 			if options.Callback then options.Callback(value) end
 		end
 		handle.SetSilent = function(nextValue)
 			value = nextValue and true or false
 			store(key, value)
-			if windElement then environment.pcall(windElement.Set, windElement, value, false) end
-		end
-		handle.SetParentHidden = function(_, hidden)
-			local frame = windSectionFrame(windElement)
-			if frame then environment.pcall(function() frame.Visible = not hidden end) end
+			if nativeHandle then environment.pcall(nativeHandle.SetSilent, nativeHandle, value) end
 		end
 		if key then context.setters[key] = function(nextValue) handle.Set(nextValue and true or false) end end
 		if options.Settings then
-			settingsChildren = collect(options.Settings)
-			setChildrenVisible(settingsChildren, value)
+			if nativeHandle and nativeHandle.Drawer then
+				collect(options.Settings, nativeHandle.Drawer)
+			else
+				local children = collect(options.Settings)
+				setChildrenVisible(children, value)
+			end
 		end
 		environment.pcall(function() if options.Callback then options.Callback(value) end end)
 		return handle
 	end
-
 	function tab.Slider(_, options)
 		local minimum, maximum, decimals = options.Min or 0, options.Max or 1, options.Decimals or 0
 		local key = not options.NoSave and configKey(options.Text) or nil
@@ -1066,134 +684,92 @@ function ZECTab.create(environment, hub, name, icon, context)
 		if previous ~= nil then options.Default = math.clamp(previous, minimum, maximum) end
 		local factor = 10 ^ math.max(0, math.floor(tonumber(decimals) or 0))
 		local value = math.floor(math.clamp(tonumber(options.Default) or minimum, minimum, maximum) * factor + 0.5) / factor
-		local current = currentSection()
-		local windElement
+		local current, nativeHandle = currentSection(), nil
 		environment.pcall(function()
-			windElement = current.wind:Slider({Title = translate(options.Text),
-				Value = {Min = minimum, Max = maximum, Default = value},
-				Step = factor > 1 and 1 / factor or 1,
-				Callback = function(nextValue)
-					value = tonumber(nextValue) or value
-					store(key, value)
-					if options.Callback then options.Callback(value) end
-				end})
+			nativeHandle = current:Slider({Text = translate(options.Text), Min = minimum, Max = maximum, Default = value, Decimals = decimals,
+				Suffix = options.Suffix or "", Tooltip = options.Tooltip and translate(options.Tooltip) or nil, Indent = indent(), Display = options.Display,
+				Callback = function(nextValue) value = nextValue; store(key, value); if options.Callback then options.Callback(value) end end})
 		end)
-		bindHandle(windElement and {SetTitle = function(_, text) environment.pcall(function() windElement:SetTitle(tostring(text)) end) end} or nil, options.Text)
-		track(windElement)
-		local handle = {Row = nil, wind = windElement}
+		bindHandle(nativeHandle, options.Text)
+		track(nativeHandle)
+		local handle = {Row = nativeHandle and nativeHandle.Row or nil}
 		handle.Get = function() return value end
 		handle.SetSilent = function(nextValue)
 			value = math.clamp(tonumber(nextValue) or minimum, minimum, maximum)
 			store(key, value)
-			if windElement then environment.pcall(windElement.Set, windElement, value) end
+			if nativeHandle then environment.pcall(nativeHandle.SetSilent, nativeHandle, value) end
 		end
 		handle.Set = function(nextValue)
 			handle.SetSilent(nextValue)
 			if options.Callback then options.Callback(value) end
 		end
-		handle.Refresh = function() if windElement then environment.pcall(windElement.Set, windElement, value) end end
-		handle.SetParentHidden = function(_, hidden)
-			local frame = windSectionFrame(windElement)
-			if frame then environment.pcall(function() frame.Visible = not hidden end) end
-		end
+		handle.Refresh = function() if nativeHandle then environment.pcall(nativeHandle.SetSilent, nativeHandle, value) end end
 		if key then context.setters[key] = function(nextValue) if tonumber(nextValue) then handle.Set(nextValue) end end end
 		if options.Settings then collect(options.Settings) end
 		if options.Callback then options.Callback(value) end
 		return handle
 	end
-
 	function tab.Dropdown(_, options)
 		local function mappedOptions(values)
-			local labels, list = {}, {}
+			local result = {}
 			for _, item in ipairs(values or {}) do
 				local label = tostring(item.label or item.code)
 				if options.TranslateOptions ~= false then label = translate(label) end
-				labels[tostring(item.code)] = label
-				table.insert(list, label)
+				table.insert(result, {code = item.code, label = label, image = item.image})
 			end
-			return labels, list
+			return result
 		end
 		if options.Multi then
 			local value = type(options.Default) == "table" and options.Default or {}
-			local current = currentSection()
-			local windElement
-			local function build()
-				local labels, list = mappedOptions(options.Options)
-				local selected = {}
-				for _, code in ipairs(value) do
-					if labels[tostring(code)] then table.insert(selected, labels[tostring(code)]) end
-				end
-				environment.pcall(function()
-					windElement = current.wind:Dropdown({Title = translate(options.Text), Values = list,
-						Value = selected, Multi = true,
-						Callback = function(nextLabels)
-							local codes = {}
-							for _, label in ipairs(type(nextLabels) == "table" and nextLabels or {}) do
-								for code, label2 in pairs(labels) do
-									if label2 == label then table.insert(codes, code) break end
-								end
-							end
-							value = codes
-							if options.Callback then options.Callback(value) end
-						end})
-				end)
-			end
-			build()
-			track(windElement)
-			return {Row = nil, Get = function() return value end,
+			local current, nativeHandle = currentSection(), nil
+			environment.pcall(function()
+				nativeHandle = current:Dropdown({Text = translate(options.Text), Options = mappedOptions(options.Options), Multi = true, Default = value,
+					Placeholder = options.Placeholder and translate(options.Placeholder) or nil, Tooltip = options.Tooltip and translate(options.Tooltip) or nil,
+					Indent = indent(), Callback = function(nextValue)
+						value = type(nextValue) == "table" and nextValue or {}
+						if options.Callback then options.Callback(value) end
+					end})
+			end)
+			bindHandle(nativeHandle, options.Text)
+			track(nativeHandle)
+			return {Row = nativeHandle and nativeHandle.Row or nil, Get = function() return value end,
 				Set = function(nextValue)
 					value = type(nextValue) == "table" and nextValue or {}
-					build()
+					if nativeHandle then environment.pcall(nativeHandle.Set, nativeHandle, value, true) end
 					if options.Callback then environment.pcall(options.Callback, value) end
 				end,
-				SetOptions = function(values) options.Options = values; build() end,
-				SetParentHidden = function(_, hidden)
-					local frame = windSectionFrame(windElement)
-					if frame then environment.pcall(function() frame.Visible = not hidden end) end
+				SetOptions = function(values)
+					options.Options = values
+					if nativeHandle then environment.pcall(nativeHandle.SetOptions, nativeHandle, mappedOptions(values)) end
 				end}
 		end
 		local key = not options.NoSave and configKey(options.Text) or nil
 		if key then context.defaults[key] = options.Default end
-		local labels, order = {}, {}
-		for _, item in ipairs(options.Options or {}) do
-			local code = tostring(item.code)
-			labels[code] = tostring(item.label or item.code)
-			table.insert(order, code)
-		end
+		local labels = {}
+		for _, item in ipairs(options.Options or {}) do labels[item.code] = tostring(item.label or item.code) end
 		local previous = saved(key, "string")
 		if previous ~= nil and labels[previous] then options.Default = previous end
-		local value = options.Default
-		local current = currentSection()
-		local windElement
-		local function build()
-			local list = {}
-			for _, code in ipairs(order) do table.insert(list, labels[code]) end
-			environment.pcall(function()
-				windElement = current.wind:Dropdown({Title = translate(options.Text), Values = list,
-					Value = value ~= nil and labels[tostring(value)] or nil,
-					AllowNone = options.AllowNone == true,
-					Callback = function(nextLabel)
-						if nextLabel == nil then return end
-						for code, label in pairs(labels) do
-							if label == nextLabel then
-								value = code
-								store(key, code)
-								if options.Callback then options.Callback(code) end
-								return
-							end
-						end
-					end})
-			end)
-		end
-		build()
-		bindHandle(windElement and {SetTitle = function(_, text) environment.pcall(function() windElement:SetTitle(tostring(text)) end) end} or nil, options.Text)
-		track(windElement)
-		local handle = {Row = nil, Get = function() return value end}
+		local value, current, nativeHandle = options.Default, currentSection(), nil
+		environment.pcall(function()
+			nativeHandle = current:Dropdown({Text = translate(options.Text), Options = mappedOptions(options.Options), Default = value,
+				Tooltip = options.Tooltip and translate(options.Tooltip) or nil, Indent = indent(), Callback = function(nextValue)
+					if nextValue == nil then return end
+					value = nextValue
+					store(key, nextValue)
+					if options.Callback then options.Callback(nextValue) end
+				end})
+		end)
+		bindHandle(nativeHandle, options.Text)
+		track(nativeHandle)
+		environment.pcall(function()
+			table.insert(environment.getgenv().__zecNovaLangHooks, function() nativeHandle:SetOptions(mappedOptions(options.Options)) end)
+		end)
+		local handle = {Row = nativeHandle and nativeHandle.Row or nil, Get = function() return value end}
 		handle.SetSilent = function(nextValue)
-			if labels[tostring(nextValue)] == nil then return false end
+			if labels[nextValue] == nil then return false end
 			value = nextValue
 			store(key, nextValue)
-			build()
+			if nativeHandle then environment.pcall(nativeHandle.Set, nativeHandle, nextValue, true) end
 			return true
 		end
 		handle.Set = function(nextValue)
@@ -1201,18 +777,9 @@ function ZECTab.create(environment, hub, name, icon, context)
 			if options.Callback then environment.pcall(options.Callback, nextValue) end
 		end
 		handle.SetOptions = function(values)
-			options.Options = values
-			labels, order = {}, {}
-			for _, item in ipairs(values or {}) do
-				local code = tostring(item.code)
-				labels[code] = tostring(item.label or item.code)
-				table.insert(order, code)
-			end
-			build()
-		end
-		handle.SetParentHidden = function(_, hidden)
-			local frame = windSectionFrame(windElement)
-			if frame then environment.pcall(function() frame.Visible = not hidden end) end
+			options.Options, labels = values, {}
+			for _, item in ipairs(values or {}) do labels[item.code] = tostring(item.label or item.code) end
+			if nativeHandle then environment.pcall(nativeHandle.SetOptions, nativeHandle, mappedOptions(values)) end
 		end
 		if key then context.setters[key] = function(nextValue) handle.Set(nextValue) end end
 		if options.Settings then collect(options.Settings) end
@@ -1224,7 +791,8 @@ function ZECTab.create(environment, hub, name, icon, context)
 		local key = not options.NoSave and configKey(options.Text) or nil
 		local value = environment.typeof(options.Default) == "Color3" and options.Default or environment.Color3.fromRGB(255, 255, 255)
 		if key then
-			environment.pcall(function() context.defaults[key] = value:ToHex() end)
+			local _, hex = environment.pcall(function() return value:ToHex() end)
+			context.defaults[key] = hex
 		end
 		local previous = saved(key, "string")
 		if type(previous) == "string" then
@@ -1234,37 +802,31 @@ function ZECTab.create(environment, hub, name, icon, context)
 		local function saveColor(color)
 			if key then environment.pcall(function() context.config[key] = color:ToHex() end) end
 		end
-		local current = currentSection()
-		local windElement
+		local current, nativeHandle = currentSection(), nil
 		environment.pcall(function()
-			windElement = current.wind:Colorpicker({Title = translate(options.Text),
-				Value = value,
-				Transparency = options.Alpha == true and 0 or nil,
-				Callback = function(color, alpha)
+			nativeHandle = current:Colorpicker({Text = translate(options.Text), Default = value, Alpha = options.Alpha == true, DefaultAlpha = options.DefaultAlpha,
+				Indent = indent(), Callback = function(color, alpha)
 					if environment.typeof(color) ~= "Color3" then return end
 					value = color
 					saveColor(color)
 					if options.Callback then options.Callback(color, alpha) end
 				end})
 		end)
-		track(windElement)
-		local handle = {Row = nil, Get = function() return value end}
+		bindHandle(nativeHandle, options.Text)
+		track(nativeHandle)
+		local handle = {Row = nativeHandle and nativeHandle.Row or nil, Get = function() return value end}
 		handle.SetSilent = function(color)
 			if environment.typeof(color) ~= "Color3" then return false end
 			value = color
 			saveColor(color)
-			if windElement then environment.pcall(windElement.Set, windElement, color) end
+			if nativeHandle then environment.pcall(nativeHandle.SetSilent, nativeHandle, color) end
 			return true
 		end
 		handle.Set = function(color)
 			if not handle.SetSilent(color) then return end
 			if options.Callback then options.Callback(color) end
 		end
-		handle.SetAlpha = function(alpha) if windElement then environment.pcall(windElement.Set, windElement, value, alpha) end end
-		handle.SetParentHidden = function(_, hidden)
-			local frame = windSectionFrame(windElement)
-			if frame then environment.pcall(function() frame.Visible = not hidden end) end
-		end
+		handle.SetAlpha = function(alpha) if nativeHandle then environment.pcall(nativeHandle.SetSilent, nativeHandle, value, alpha) end end
 		if key then
 			context.setters[key] = function(hex)
 				if type(hex) ~= "string" then return end
@@ -1278,60 +840,59 @@ function ZECTab.create(environment, hub, name, icon, context)
 	end
 
 	function tab.Button(_, options)
-		local current = currentSection()
-		local windElement
+		local current, nativeHandle = currentSection(), nil
 		environment.pcall(function()
-			windElement = current.wind:Button({Title = translate(options.Text),
-				Icon = options.Icon and tostring(options.Icon) or nil,
-				Callback = function() if options.Callback then options.Callback() end end})
+			local confirm
+			if type(options.Confirm) == "table" then
+				confirm = setmetatable({}, {__index = function(_, key)
+					local value = options.Confirm[key]
+					if type(value) == "string" and key ~= "Icon" then return translator.tr(value) end
+					return value
+				end})
+			end
+			nativeHandle = current:Button({Text = translate(options.Text), Tooltip = options.Tooltip and translate(options.Tooltip) or nil,
+				DoubleClick = options.DoubleClick == true, ConfirmText = translate("Click again to confirm"), Confirm = confirm,
+				Icon = options.Icon, Indent = indent(), Callback = function() if options.Callback then options.Callback() end end})
 		end)
-		track(windElement)
-		if windElement and options.Text ~= nil then
+		if nativeHandle and nativeHandle.SetText then
 			environment.pcall(function()
-				table.insert(translator.onChange, function()
-					environment.pcall(function() windElement:SetTitle(translator.tr(options.Text)) end)
-				end)
+				table.insert(environment.getgenv().__zecNovaLangHooks, function() nativeHandle:SetText(translator.tr(options.Text)) end)
 			end)
 		end
-		return {SetText = function(_, text)
-			if windElement then environment.pcall(function() windElement:SetTitle(tostring(text)) end) end
-		end, Base = windElement}
+		track(nativeHandle)
+		return nativeHandle and nativeHandle.Base or nil
 	end
 
 	function tab.Keybind(_, options)
 		local key = not options.NoSave and configKey(options.Text) or nil
 		local value = options.Default
 		local previous = saved(key, "string")
-		if type(previous) == "string" and previous ~= "" then value = environment.getgenv().__zecBindFromName(previous) or value end
-		local current = currentSection()
-		local windElement
+		if type(previous) == "string" and previous ~= "" then value = environment.getgenv().__pulseBindFromName(previous) or value end
+		local current, nativeHandle = currentSection(), nil
 		environment.pcall(function()
-			windElement = current.wind:Keybind({Title = translate(options.Text),
-				Value = value and value.Name or "F",
-				Callback = function(keyName)
-					local mapped = keyName == "MouseLeft" and "MouseButton1" or keyName == "MouseRight" and "MouseButton2" or keyName
-					local enumItem = environment.getgenv().__zecBindFromName(mapped)
-					if enumItem == nil and keyName ~= nil then return end
-					value = enumItem
-					store(key, enumItem and enumItem.Name or "")
-					if options.Callback then environment.task.defer(function() environment.pcall(options.Callback, enumItem) end) end
-				end})
-		end)
-		track(windElement)
-		if key then
-			context.defaults[key] = environment.typeof(options.Default) == "EnumItem" and options.Default.Name or ""
-			context.setters[key] = function(keyName)
-				local nextValue = type(keyName) == "string" and keyName ~= "" and environment.getgenv().__zecBindFromName(keyName) or nil
+			nativeHandle = current:Keybind({Text = translate(options.Text), Default = value, Indent = indent(), Active = options.Active, Callback = function(nextValue)
+				if environment.typeof(nextValue) ~= "EnumItem" and nextValue ~= nil then return end
 				value = nextValue
 				store(key, nextValue and nextValue.Name or "")
-				if windElement then environment.pcall(windElement.Set, windElement, nextValue and nextValue.Name or "") end
+				if options.Callback then environment.task.defer(function() environment.pcall(options.Callback, nextValue) end) end
+			end})
+		end)
+		bindHandle(nativeHandle, options.Text)
+		track(nativeHandle)
+		if key then
+			context.defaults[key] = environment.typeof(options.Default) == "EnumItem" and options.Default.Name or ""
+			context.setters[key] = function(name)
+				local nextValue = type(name) == "string" and name ~= "" and environment.getgenv().__pulseBindFromName(name) or nil
+				value = nextValue
+				store(key, nextValue and nextValue.Name or "")
+				if nativeHandle then environment.pcall(nativeHandle.Set, nativeHandle, nextValue) end
 				if options.Callback then environment.task.defer(function() environment.pcall(options.Callback, nextValue) end) end
 			end
 		end
-		return {Row = nil, Get = function() return value end, Set = function(_, nextValue)
+		return {Row = nativeHandle and nativeHandle.Row or nil, Get = function() return value end, Set = function(nextValue)
 			value = nextValue
 			store(key, nextValue and nextValue.Name or "")
-			if windElement then environment.pcall(windElement.Set, windElement, nextValue and nextValue.Name or "") end
+			if nativeHandle then environment.pcall(nativeHandle.Set, nativeHandle, nextValue) end
 		end}
 	end
 
@@ -1344,55 +905,50 @@ function ZECTab.create(environment, hub, name, icon, context)
 		local bindKey = configKey(options.Text .. " Bind")
 		local binding = options.Bind
 		local savedBinding = saved(bindKey, "string")
-		if type(savedBinding) == "string" and savedBinding ~= "" then binding = environment.getgenv().__zecBindFromName(savedBinding) or binding end
-		local current = currentSection()
-		local windElement
+		if type(savedBinding) == "string" and savedBinding ~= "" then binding = environment.getgenv().__pulseBindFromName(savedBinding) or binding end
+		local current, nativeHandle = currentSection(), nil
 		environment.pcall(function()
-			windElement = current.wind:Toggle({Title = translate(options.Text),
-				Value = value,
+			nativeHandle = current:Toggle({Text = translate(options.Text), Default = value, Tooltip = options.Tooltip and translate(options.Tooltip) or nil,
+				Indent = indent(), Bind = true, Keybind = binding, KeyToggle = true, Drawer = options.Settings ~= nil,
+				OnBind = function(nextBinding)
+					if environment.typeof(nextBinding) ~= "EnumItem" and nextBinding ~= nil then return end
+					binding = nextBinding
+					context.config[bindKey] = nextBinding and nextBinding.Name or ""
+					if options.OnBind then environment.task.defer(function() environment.pcall(options.OnBind, nextBinding) end) end
+				end,
 				Callback = function(nextValue)
 					value = nextValue and true or false
 					store(key, value)
 					if options.Callback then options.Callback(value) end
 				end})
 		end)
-		local windBind
-		environment.pcall(function()
-			windBind = current.wind:Keybind({Title = translate(options.Text) .. " (bind)",
-				Value = binding and binding.Name or "",
-				Callback = function(keyName)
-					local mapped = keyName == "MouseLeft" and "MouseButton1" or keyName == "MouseRight" and "MouseButton2" or keyName
-					local nextBinding = environment.getgenv().__zecBindFromName(mapped)
-					binding = nextBinding
-					context.config[bindKey] = nextBinding and nextBinding.Name or ""
-					if options.OnBind then environment.task.defer(function() environment.pcall(options.OnBind, nextBinding) end) end
-					value = not value
-					store(key, value)
-					if windElement then environment.pcall(windElement.Set, windElement, value, false) end
-					if options.Callback then options.Callback(value) end
-				end})
-		end)
-		bindHandle(windElement and {SetTitle = function(_, text) environment.pcall(function() windElement:SetTitle(tostring(text)) end) end} or nil, options.Text)
-		track(windElement)
-		if options.Settings then collect(options.Settings) end
-		local handle = {Row = nil, Get = function() return value end}
+		bindHandle(nativeHandle, options.Text)
+		track(nativeHandle)
+		if options.Settings then
+			if nativeHandle and nativeHandle.Drawer then
+				collect(options.Settings, nativeHandle.Drawer)
+			else
+				local children = collect(options.Settings)
+				setChildrenVisible(children, value)
+			end
+		end
+		local handle = {Row = nativeHandle and nativeHandle.Row or nil, Get = function() return value end}
 		handle.Set = function(nextValue)
 			value = nextValue and true or false
 			store(key, value)
-			if windElement then environment.pcall(windElement.Set, windElement, value, false) end
+			if nativeHandle then environment.pcall(nativeHandle.SetSilent, nativeHandle, value) end
 			if options.Callback then options.Callback(value) end
-		end
-		handle.SetParentHidden = function(_, hidden)
-			local frame = windSectionFrame(windElement)
-			if frame then environment.pcall(function() frame.Visible = not hidden end) end
 		end
 		if key then context.setters[key] = function(nextValue) handle.Set(nextValue and true or false) end end
 		context.defaults[bindKey] = environment.typeof(options.Bind) == "EnumItem" and options.Bind.Name or ""
-		context.setters[bindKey] = function(keyName)
-			local nextBinding = type(keyName) == "string" and keyName ~= "" and environment.getgenv().__zecBindFromName(keyName) or nil
+		context.setters[bindKey] = function(name)
+			local nextBinding = type(name) == "string" and name ~= "" and environment.getgenv().__pulseBindFromName(name) or nil
+			if nativeHandle and nativeHandle.Bind and nativeHandle.Bind.Set then
+				environment.pcall(nativeHandle.Bind.Set, nextBinding)
+				return
+			end
 			binding = nextBinding
 			context.config[bindKey] = nextBinding and nextBinding.Name or ""
-			if windBind then environment.pcall(windBind.Set, windBind, nextBinding and nextBinding.Name or "") end
 			if options.OnBind then environment.task.defer(function() environment.pcall(options.OnBind, nextBinding) end) end
 		end
 		environment.pcall(function() if options.Callback then options.Callback(value) end end)
@@ -1403,34 +959,28 @@ function ZECTab.create(environment, hub, name, icon, context)
 	function tab.Section(_, options)
 		options = options or {}
 		local current
-		if section and (section._zecCount or 0) == 0 and not capture then
+		if section and not capture and (section._pulseCount or 0) == 0 and reuse(section, options.Text or "Section") then
 			current = section
-			if options.Text then
-				current._zecText = tostring(options.Text)
-				if current.wind then environment.pcall(function() current.wind:SetTitle(translate(tostring(options.Text))) end) end
-			end
 		else
-			current = createSection(options.Text or "Section")
+			current = createSection(options.Text)
 		end
-		local value = options.Toggle and true or false
-		local windToggle
+		local value, nativeToggle = options.Toggle and true or false, nil
 		if current and (options.Toggle ~= nil or options.OnToggle ~= nil) then
 			environment.pcall(function()
-				windToggle = current.wind:Toggle({Title = translate(tostring(options.Text or "Section")),
-					Value = value,
-					Callback = function(nextValue)
-						value = nextValue and true or false
-						if options.OnToggle then environment.pcall(options.OnToggle, value) end
-					end})
+				nativeToggle = current:Toggle({Text = translate(options.Text), Default = value, Callback = function(nextValue)
+					value = nextValue and true or false
+					if options.OnToggle then environment.pcall(options.OnToggle, value) end
+				end})
 			end)
-			track(windToggle)
+			bindHandle(nativeToggle, options.Text)
+			track(nativeToggle)
 		end
 		return {Native = current, Capture = function(_, callback) if callback then environment.pcall(callback) end end,
 			SetOpen = function(open) if current then current:SetVisible(open ~= false) end end,
 			IsOpen = function() return current and not current.Hidden or false end,
 			SetToggle = function(nextValue)
 				value = nextValue and true or false
-				if windToggle then environment.pcall(windToggle.Set, windToggle, value, false) end
+				if nativeToggle then environment.pcall(nativeToggle.SetSilent, nativeToggle, value) end
 			end}
 	end
 
@@ -1442,7 +992,7 @@ function ZECTab.create(environment, hub, name, icon, context)
 		local height, gap = tonumber(options.Height) or 58, tonumber(options.Gap) or 8
 		local container = current:Container({Gap = 0, Pad = 4})
 		local frame = environment.Instance.new("Frame")
-		frame.Name = "ZECGrid"
+		frame.Name = "PulseGrid"
 		frame.BackgroundTransparency, frame.BorderSizePixel = 1, 0
 		frame.Size = environment.UDim2.new(1, 0, 0, 0)
 		local layout = environment.Instance.new("UIGridLayout")
@@ -1708,7 +1258,6 @@ function ZECTab.create(environment, hub, name, icon, context)
 
 	return tab
 end
-
 
 local FovRenderer = {}
 
@@ -7034,8 +6583,6 @@ end
 local NovaTheme = {}
 
 local NOVA_BASES = {
-	{"Wind Light", {Background = "f2f4f8", Sidebar = "ffffff", Surface = "ffffff", Surface2 = "e8ecf3",
-		Elevated = "dde3ed", Line = "d9dfe9", Text = "12141a", Muted = "5c6472", Faint = "9aa2b1"}},
 	{"Midnight", {Background = "0c0d10", Sidebar = "0f1014", Surface = "14161b", Surface2 = "1b1e25",
 		Elevated = "22252d", Line = "1f2229", Text = "eceef3", Muted = "8a8f9e", Faint = "575c69"}},
 	{"Graphite", {Background = "111214", Sidebar = "141517", Surface = "1a1b1e", Surface2 = "232427",
@@ -7061,7 +6608,7 @@ function NovaTheme.create(environment, utility, refresh)
 	end
 
 	local theme = {
-		registry = utility.newReg(), listeners = {}, Bases = bases, base = "Wind Light",
+		registry = utility.newReg(), listeners = {}, Bases = bases, base = "Midnight",
 		Presets = {
 			Crimson = fromHex("d64458"), Ember = fromHex("ff7a3d"), Gold = fromHex("f5b94a"),
 			Mint = fromHex("3ddc97"), Ocean = fromHex("3d9bff"), Violet = fromHex("8b6cff"),
@@ -7070,10 +6617,10 @@ function NovaTheme.create(environment, utility, refresh)
 	}
 
 	theme.tokens = {
-		Background = fromHex("f2f4f8"), Sidebar = fromHex("ffffff"), Surface = fromHex("ffffff"),
-		Surface2 = fromHex("e8ecf3"), Elevated = fromHex("dde3ed"), Line = fromHex("d9dfe9"),
-		Text = fromHex("12141a"), Muted = fromHex("5c6472"), Faint = fromHex("9aa2b1"),
-		Accent = theme.Presets.Ocean, OnAccent = fromHex("ffffff"), Success = fromHex("3ddc97"),
+		Background = fromHex("0c0d10"), Sidebar = fromHex("0f1014"), Surface = fromHex("14161b"),
+		Surface2 = fromHex("1b1e25"), Elevated = fromHex("22252d"), Line = fromHex("1f2229"),
+		Text = fromHex("eceef3"), Muted = fromHex("8a8f9e"), Faint = fromHex("575c69"),
+		Accent = theme.Presets.Crimson, OnAccent = fromHex("ffffff"), Success = fromHex("3ddc97"),
 		Warning = fromHex("f5b94a"), Danger = fromHex("f0506e"), Glass = fromHex("ffffff"),
 	}
 
@@ -7198,23 +6745,6 @@ function NovaTheme.create(environment, utility, refresh)
 
 	function theme.panelFrom(color)
 		local hue, saturation, value = color:ToHSV()
-		local current = theme.tokens.Background
-		if current and current.Value > 0.5 then
-			saturation = environment.math.min(saturation * 0.5, 0.14)
-			local base = environment.math.clamp(value, 0.84, 0.97)
-
-			local function panel(offset)
-				return environment.Color3.fromHSV(hue, saturation, environment.math.clamp(base - offset, 0, 1))
-			end
-
-			return {
-				Background = panel(0), Sidebar = panel(-0.015), Surface = panel(-0.03), Surface2 = panel(0.05),
-				Elevated = panel(0.09), Line = panel(0.075),
-				Text = environment.Color3.fromHSV(hue, environment.math.min(saturation * 1.4, 1), 0.12),
-				Muted = environment.Color3.fromHSV(hue, environment.math.min(saturation * 1.2, 1), 0.38),
-				Faint = environment.Color3.fromHSV(hue, saturation, 0.6),
-			}
-		end
 		saturation = environment.math.min(saturation, 0.9)
 		value = environment.math.clamp(value, 0.025, 0.3)
 
@@ -7242,6 +6772,7 @@ function NovaTheme.create(environment, utility, refresh)
 
 	return theme
 end
+
 
 local NovaFont = {}
 
@@ -14761,6 +14292,66 @@ function NovaTab.createClass(environment, nova)
 
 	return class
 end
+
+local NovaFoundation = {}
+
+function NovaFoundation.create(environment)
+	local game = environment.game
+	local services = {
+		Players = game:GetService("Players"), TweenService = game:GetService("TweenService"),
+		UserInputService = game:GetService("UserInputService"), RunService = game:GetService("RunService"),
+		TextService = game:GetService("TextService"), HttpService = game:GetService("HttpService"),
+		Lighting = game:GetService("Lighting"),
+	}
+	local foundation = {Version = "1.0.0", Windows = {}, Conns = {}, Services = services}
+	foundation.tr = function(value) return value end
+	foundation.safe = function(callback, ...)
+		if type(callback) ~= "function" then return end
+		local ok, message = environment.pcall(callback, ...)
+		if not ok then environment.warn("[Nova] " .. tostring(message)) end
+	end
+	foundation.trace = function(message)
+		local ok, globals = environment.pcall(environment.getgenv)
+
+		if ok and globals and globals.NOVA_TRACE and environment.appendfile then
+			environment.pcall(environment.appendfile, "PulseHub/nova_trace.txt",
+				environment.string.format("%.3f %s\n", environment.os.clock(), environment.tostring(message)))
+		end
+	end
+	foundation.Refresh = NovaRefresh.create(environment, foundation.Windows)
+	foundation.U = NovaUtility.create(environment, foundation.Windows, foundation.Conns, {
+		refresh = foundation.Refresh, player = services.Players.LocalPlayer,
+		inputService = services.UserInputService, textService = services.TextService,
+	})
+	foundation.Motion = NovaMotion.create(environment, services.TweenService, foundation.U)
+	foundation.Theme = NovaTheme.create(environment, foundation.U, foundation.Refresh)
+	foundation.Font = NovaFont.create(environment, foundation.U, foundation.Refresh)
+	foundation.Icons = NovaIcons.create(environment)
+	foundation.Sound = NovaSound.create(environment)
+	foundation.Store = NovaStore.create(environment, services.HttpService)
+	table.insert(foundation.Refresh.full, function(object) foundation.Theme.applyOne(object) end)
+	table.insert(foundation.Refresh.full, foundation.U.radiusOne)
+	table.insert(foundation.Refresh.full, foundation.Font.fontOne)
+	table.insert(foundation.Refresh.full, foundation.Font.sizeOne)
+	foundation.Tex = NovaTexture.create(environment, foundation.U, foundation.Refresh)
+	NovaWidgets.install(environment, foundation)
+	foundation.SectionClass = NovaSection.createClass(environment, foundation)
+	foundation.TabClass = NovaTab.createClass(environment, foundation)
+	foundation.WindowClass = NovaWindow.createClass(environment, foundation)
+	foundation.CreateWindow = function(_, options)
+		return NovaWindow.create(environment, foundation, options)
+	end
+	foundation.Notify = function(_, options)
+		local window = foundation.Windows[#foundation.Windows]
+		if window and not window.Destroyed then return window:Notify(options) end
+	end
+	foundation.screenFactor = function(viewport)
+		return NovaWindow.screenFactor(environment, foundation.U, viewport)
+	end
+
+	return foundation
+end
+
 
 local Translation = {}
 
@@ -26038,19 +25629,21 @@ function ZECApplication.create(environment, parent, versions)
 	translation.setLang(settings.ui.lang)
 	InputBindings.install(environment, inputService)
 
-	local nova = WindCompat.create(environment)
+	local nova = nil
+	environment.pcall(function() nova = NovaFoundation.create(environment) end)
+	if type(nova) ~= "table" then environment.warn("[ZEC Hub] NovaFoundation.create a echoue") end
 	local layout = Layout.create()
 	environment.getgenv().__zecTabTr = function(name) return translation.tr(name) end
 	local window, tabs = ZECWindow.create(environment, nova, layout, parent)
 	environment.getgenv().__zecMM2Nova = window
 	-- marqueur de build : permet de verifier en jeu que la version executee
 	-- est bien la derniere (getgenv().__ZECBuild + toast + console)
-	environment.getgenv().__ZECBuild = "tabs-3"
+	environment.getgenv().__ZECBuild = "tabs-4"
 	environment.pcall(function()
-		environment.warn("[ZEC Hub] build tabs-3 charge - fix onglets actif")
+		environment.warn("[ZEC Hub] build tabs-4 charge - fix onglets actif")
 	end)
 	environment.pcall(function()
-		window:Notify({Title = "ZEC Hub", Text = "build tabs-3 actif", Duration = 5})
+		window:Notify({Title = "ZEC Hub", Text = "build tabs-4 actif", Duration = 5})
 	end)
 	for _, group in ipairs(window.Groups) do translation.bind(group.Label, group.Key) end
 	for name, tab in pairs(tabs) do translation.bind(tab.Label, name) end
