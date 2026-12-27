@@ -5748,106 +5748,70 @@ function ZecWindow.createClass(environment, zec)
 
 
 
+
 	function class._startIntro(window, options)
 		if window.IntroActive or window.Destroyed then
 			return
 		end
 
 		local cfg = type(options.Intro) == "table" and options.Intro or {}
-		local title = tostring(cfg.Title or options.LoadingTitle or options.Title or "Zec")
-		local subtitle = tostring(cfg.Subtitle or options.LoadingSubtitle or options.Subtitle or "")
-		local duration = environment.math.clamp(environment.tonumber(cfg.Duration or options.LoadingDuration) or 2.2, 0.5, 10)
-		local utility, theme = zec.U, zec.Theme
-		local white = environment.Color3.new(1, 1, 1)
+		local title = tostring(cfg.Title or options.Title or "Zec")
+		local subtitle = tostring(cfg.Subtitle or options.LoadingSubtitle or "💬 discord.gg/voidware\n🌐 vapevoidware.xyz")
+		local wait = environment.math.clamp(environment.tonumber(cfg.Duration or options.LoadingDuration) or 2.2, 0.1, 10)
+		local utility = zec.U
+		local highlight = options.LogoGlow or environment.Color3.fromRGB(255, 149, 0)
+		local logoImage = tostring(cfg.Logo or options.Logo or "rbxassetid://109622127856677")
 
 		local intro = utility.new("CanvasGroup", {Name = "Intro", Size = environment.UDim2.fromScale(1, 1),
-			BackgroundColor3 = environment.Color3.new(0, 0, 0), BackgroundTransparency = 0, GroupTransparency = 0,
-			ZIndex = 90, Parent = window.Gui})
-		window.Intro, window.IntroActive = intro, true
+			BackgroundTransparency = 1, GroupTransparency = 0, ZIndex = 90, Parent = window.Gui})
+		local frame = utility.new("Frame", {Name = "IntroFrame", Size = environment.UDim2.fromScale(1, 1),
+			BackgroundColor3 = environment.Color3.new(0, 0, 0), BackgroundTransparency = 1, BorderSizePixel = 0,
+			ZIndex = 91, Parent = intro})
+		window.Intro, window.IntroFrame, window.IntroActive = intro, frame, true
 		window.IntroToken = (window.IntroToken or 0) + 1
 		local token = window.IntroToken
 
-		local center = utility.new("Frame", {Name = "Center", AnchorPoint = environment.Vector2.new(0.5, 0.5),
-			Position = environment.UDim2.fromScale(0.5, 0.5), Size = environment.UDim2.new(0, 560, 0, 260),
-			BackgroundTransparency = 1, ZIndex = 91, Parent = intro})
+		local glow = utility.new("ImageLabel", {Name = "Glow", AnchorPoint = environment.Vector2.new(0.5, 0.5),
+			Position = environment.UDim2.fromScale(0.5, 0.5), Size = environment.UDim2.fromScale(1, 1),
+			BackgroundTransparency = 1, Image = "rbxassetid://18720640102", ImageColor3 = highlight,
+			ImageTransparency = 1, ZIndex = 91, Parent = frame})
+		window.IntroGlow = glow
 
-		-- halo pulsant derriere le logo (signature Pulse : LogoGlow)
-		local glow = utility.new("Frame", {Name = "Glow", AnchorPoint = environment.Vector2.new(0.5, 0.5),
-			Position = environment.UDim2.new(0.5, 0, 0, 84), Size = environment.UDim2.fromOffset(210, 210),
-			BackgroundTransparency = 0.74, BorderSizePixel = 0, ZIndex = 91, Parent = center})
-		if options.LogoGlow then
-			glow.BackgroundColor3 = options.LogoGlow
-		else
-			theme.bind(glow, "BackgroundColor3", "Accent")
-		end
-		utility.corner(glow, environment.UDim.new(1, 0))
-		zec.Motion.tween(glow, environment.TweenInfo.new(0.85, environment.Enum.EasingStyle.Sine,
-			environment.Enum.EasingDirection.InOut, -1, true), {BackgroundTransparency = 0.45})
+		local logo = utility.new("ImageLabel", {Name = "Logo", AnchorPoint = environment.Vector2.new(0.5, 0.5),
+			Position = environment.UDim2.fromScale(0.5, 0.5), Size = environment.UDim2.fromOffset(750, 750),
+			BackgroundTransparency = 1, Image = logoImage, ImageTransparency = 1, ScaleType = environment.Enum.ScaleType.Fit,
+			ZIndex = 92, Parent = frame})
+		window.IntroLogo = logo
 
-		-- logo : apparition elastique
-		local holder = utility.new("Frame", {Name = "Tile", AnchorPoint = environment.Vector2.new(0.5, 0.5),
-			Position = environment.UDim2.new(0.5, 0, 0, 84), Size = environment.UDim2.fromOffset(38, 38),
-			BackgroundTransparency = 1, ZIndex = 92, Parent = center})
-		if options.Logo then
-			utility.new("ImageLabel", {Name = "Mark", BackgroundTransparency = 1, Size = environment.UDim2.fromScale(1, 1),
-				Image = options.Logo, ScaleType = environment.Enum.ScaleType.Fit, ZIndex = 93, Parent = holder})
-		else
-			zec.tile(holder, {Name = "Face", Size = environment.UDim2.fromScale(1, 1), Color = "Accent", Z = 92})
-			zec.label({Parent = holder, Text = tostring(options.Initial or string.sub(title, 1, 1)), Font = zec.Font.Heavy(), Size = 30,
-				Box = environment.UDim2.fromScale(1, 1), AlignX = environment.Enum.TextXAlignment.Center, Color = "OnAccent", Z = 93})
-		end
-		zec.Motion.tween(holder, "Pop", {Size = environment.UDim2.fromOffset(68, 68)})
+		local text = utility.new("TextLabel", {Name = "IntroText", AnchorPoint = environment.Vector2.new(0.5, 0),
+			Position = environment.UDim2.new(0.5, 0, 0.7, 0), Size = environment.UDim2.new(1, 0, 0, 110),
+			BackgroundTransparency = 1, Text = title .. "\n" .. subtitle, FontFace = zec.Font.Medium(), TextSize = 26,
+			TextColor3 = environment.Color3.new(1, 1, 1), TextTransparency = 1,
+			TextYAlignment = environment.Enum.TextYAlignment.Top, ZIndex = 93, Parent = frame})
+		window.IntroText = text
 
-		-- titre et sous-titre : fondu + montee en cascade
-		local titleLabel = zec.label({Parent = center, Text = title, Font = zec.Font.Bold(), Size = 26,
-			Pos = environment.UDim2.fromOffset(0, 142), Box = environment.UDim2.new(1, 0, 0, 34),
-			AlignX = environment.Enum.TextXAlignment.Center, Z = 92})
-		titleLabel.TextTransparency = 1
-		local subtitleLabel = nil
-		if subtitle ~= "" then
-			subtitleLabel = zec.label({Parent = center, Text = subtitle, Font = zec.Font.Regular(), Size = 13, Color = "Muted",
-				Pos = environment.UDim2.fromOffset(0, 182), Box = environment.UDim2.new(1, 0, 0, 20),
-				AlignX = environment.Enum.TextXAlignment.Center, Z = 92})
-			subtitleLabel.TextTransparency = 1
-		end
-		environment.task.delay(0.18, function()
+		zec.Motion.tween(frame, environment.TweenInfo.new(0.55, environment.Enum.EasingStyle.Quint,
+			environment.Enum.EasingDirection.Out), {BackgroundTransparency = 0.5})
+		environment.task.delay(0.5, function()
 			if window.IntroToken ~= token then return end
-			zec.Motion.tween(titleLabel, environment.TweenInfo.new(0.5, environment.Enum.EasingStyle.Quint,
-				environment.Enum.EasingDirection.Out), {TextTransparency = 0, Position = environment.UDim2.fromOffset(0, 134)})
-		end)
-		if subtitleLabel then
-			environment.task.delay(0.38, function()
+			zec.Motion.tween(logo, environment.TweenInfo.new(0.75, environment.Enum.EasingStyle.Quint,
+				environment.Enum.EasingDirection.Out), {ImageTransparency = 0.01, Size = environment.UDim2.fromOffset(200, 200)})
+			environment.task.delay(0.25, function()
 				if window.IntroToken ~= token then return end
-				zec.Motion.tween(subtitleLabel, environment.TweenInfo.new(0.5, environment.Enum.EasingStyle.Quint,
-					environment.Enum.EasingDirection.Out), {TextTransparency = 0, Position = environment.UDim2.fromOffset(0, 174)})
+				zec.Motion.tween(glow, environment.TweenInfo.new(5), {ImageTransparency = 0.2})
+				environment.task.delay(1.5, function()
+					if window.IntroToken ~= token then return end
+					zec.Motion.tween(text, environment.TweenInfo.new(1.5, environment.Enum.EasingStyle.Quint,
+						environment.Enum.EasingDirection.Out), {TextTransparency = 0})
+				end)
 			end)
-		end
-
-		-- barre de progression (degrade comme les boutons de l'UI)
-		local track = utility.new("Frame", {Name = "ProgressTrack", Position = environment.UDim2.new(0.5, -110, 0, 210),
-			Size = environment.UDim2.new(0, 220, 0, 6), BorderSizePixel = 0, ZIndex = 92, Parent = center})
-		theme.bind(track, "BackgroundColor3", "Surface2")
-		utility.corner(track, 3)
-		local fill = utility.new("Frame", {Name = "Fill", Size = environment.UDim2.new(0, 0, 1, 0), BorderSizePixel = 0, ZIndex = 93, Parent = track})
-		theme.bind(fill, "BackgroundColor3", "Accent")
-		utility.corner(fill, 3)
-		utility.new("UIGradient", {Color = environment.ColorSequence.new(white, environment.Color3.fromRGB(205, 207, 214)), Rotation = 90, Parent = fill})
-		zec.Motion.tween(fill, environment.TweenInfo.new(duration, environment.Enum.EasingStyle.Quad, environment.Enum.EasingDirection.InOut),
-			{Size = environment.UDim2.new(0, 220, 1, 0)})
-
-		local hint = zec.label({Parent = center, Text = "Clique pour passer", Font = zec.Font.Regular(), Size = 11, Color = "Faint",
-			Pos = environment.UDim2.fromOffset(0, 228), Box = environment.UDim2.new(1, 0, 0, 16),
-			AlignX = environment.Enum.TextXAlignment.Center, Z = 92})
-		hint.TextTransparency = 1
-		environment.task.delay(0.9, function()
-			if window.IntroToken ~= token then return end
-			zec.Motion.tween(hint, "Base", {TextTransparency = 0})
 		end)
 
 		local skip = utility.new("TextButton", {Name = "Skip", Text = "", AutoButtonColor = false,
 			Size = environment.UDim2.fromScale(1, 1), BackgroundTransparency = 1, ZIndex = 95, Parent = intro})
 		utility.connect(skip.MouseButton1Click, function() window:FinishIntro() end, window.Conns)
-		environment.task.delay(duration + 0.05, function()
+		window.IntroSkip = skip
+		environment.task.delay(0.5 + 0.25 + wait, function()
 			if window.IntroToken == token then window:FinishIntro() end
 		end)
 	end
@@ -5859,19 +5823,43 @@ function ZecWindow.createClass(environment, zec)
 
 		window.IntroActive = false
 		window.IntroToken = (window.IntroToken or 0) + 1
-		local intro = window.Intro
-		window.Intro = nil
-		if intro then
-			zec.Motion.tween(intro, "Base", {GroupTransparency = 1})
-			environment.task.delay(0.4, function()
-				environment.pcall(function() intro:Destroy() end)
-			end)
+		local token = window.IntroToken
+		local intro, frame, glow, logo, text = window.Intro, window.IntroFrame, window.IntroGlow, window.IntroLogo, window.IntroText
+		window.Intro, window.IntroFrame, window.IntroGlow, window.IntroLogo, window.IntroText = nil, nil, nil, nil, nil
+		if window.IntroSkip then
+			environment.pcall(function() window.IntroSkip:Destroy() end)
+			window.IntroSkip = nil
 		end
+		if not intro then
+			if not window.Destroyed and not window.IsOpen then window:Open() end
+			return
+		end
+
+		local easing, direction = environment.Enum.EasingStyle, environment.Enum.EasingDirection
+		if glow then
+			zec.Motion.tween(glow, environment.TweenInfo.new(3, easing.Quint, direction.InOut), {Size = environment.UDim2.new(2, 0, 2, 0)})
+		end
+		if logo then
+			zec.Motion.tween(logo, environment.TweenInfo.new(0.75, easing.Quint, direction.InOut), {ImageTransparency = 1})
+		end
+		if text then
+			zec.Motion.tween(text, environment.TweenInfo.new(0.75, easing.Quint, direction.Out), {TextTransparency = 1})
+		end
+		if frame then
+			zec.Motion.tween(frame, environment.TweenInfo.new(1.5, easing.Quint, direction.InOut), {BackgroundTransparency = 1})
+		end
+		environment.task.delay(0.1, function()
+			if glow then
+				zec.Motion.tween(glow, environment.TweenInfo.new(1, easing.Quint, direction.InOut), {ImageTransparency = 1})
+			end
+		end)
 		if not window.Destroyed and not window.IsOpen then
 			window:Open()
 		end
+		environment.task.delay(3.2, function()
+			environment.pcall(function() intro:Destroy() end)
+		end)
 	end
-
 
 	function class._buildSystemTabs(window, options)
 		local utility, theme = zec.U, zec.Theme
