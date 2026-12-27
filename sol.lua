@@ -807,6 +807,16 @@ function ZECTab.create(environment, hub, name, icon, context)
 	end
 
 	local function createSection(title, requestedSide)
+		-- filet de securite : si une route SPECIFIQUE mappe ce titre vers une
+		-- autre tab, re-binder avant de creer la section (couvre tout chemin
+		-- de navigation oublie ; sans fallback pour ne pas creer de tab fantome)
+		if type(layout) == "table" and type(layout.map) == "table" then
+			local exactRoute = layout.map[tostring(name) .. "/" .. tostring(title)]
+			if type(exactRoute) == "table" and exactRoute[1] ~= nil
+				and tostring(exactRoute[1]) ~= tostring(native.Name) then
+				rebindNative(tostring(title))
+			end
+		end
 		local titleText = translate(tostring(title or "General"))
 		local windSection
 		environment.pcall(function()
@@ -26033,6 +26043,15 @@ function ZECApplication.create(environment, parent, versions)
 	environment.getgenv().__zecTabTr = function(name) return translation.tr(name) end
 	local window, tabs = ZECWindow.create(environment, nova, layout, parent)
 	environment.getgenv().__zecMM2Nova = window
+	-- marqueur de build : permet de verifier en jeu que la version executee
+	-- est bien la derniere (getgenv().__ZECBuild + toast + console)
+	environment.getgenv().__ZECBuild = "tabs-3"
+	environment.pcall(function()
+		environment.warn("[ZEC Hub] build tabs-3 charge - fix onglets actif")
+	end)
+	environment.pcall(function()
+		window:Notify({Title = "ZEC Hub", Text = "build tabs-3 actif", Duration = 5})
+	end)
 	for _, group in ipairs(window.Groups) do translation.bind(group.Label, group.Key) end
 	for name, tab in pairs(tabs) do translation.bind(tab.Label, name) end
 	local globals = environment.getgenv()
