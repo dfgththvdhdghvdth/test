@@ -19616,36 +19616,7 @@ function FarmMotion.canShootAt(context, position, root)
 	return false
 end
 
-function FarmMotion.findShootSpot(context, root, position, startDepth)
-	local vector = context.environment.Vector3
-	local minimum = context.workspace.FallenPartsDestroyHeight + 25
-	local depth = startDepth or 0
-	for offset = depth, depth + 48, 2 do
-		local candidate = position - vector.new(0, offset, 0)
-		if candidate.Y < minimum then break end
-		if FarmMotion.canShootAt(context, candidate, root) then return candidate, offset end
-	end
-	return position - vector.new(0, depth, 0), depth
-end
 
-function FarmMotion.shootSpot(context, state, motion, root, now)
-	local spot = motion.spot
-	local vector = context.environment.Vector3
-	if not spot or vector.new(spot.X - root.Position.X, 0, spot.Z - root.Position.Z).Magnitude > 10 then
-		motion.spotBase = FarmMotion.hideAt(context, state, motion, root, now)
-		motion.spot, motion.spotD = FarmMotion.findShootSpot(context, root, motion.spotBase, 0)
-		motion.spotT = now
-		return motion.spot
-	end
-	if (spot - root.Position).Magnitude < 1 and now - (motion.spotT or 0) > 1 then
-		local guard = rawget(context.environment.getgenv(), "__zecMuzzle")
-		if type(guard) == "table" and guard.at and now - guard.at < 0.2 and guard.blocked then
-			motion.spot, motion.spotD = FarmMotion.findShootSpot(context, root, motion.spotBase or spot, (motion.spotD or 0) + 2)
-		end
-		motion.spotT = now
-	end
-	return motion.spot
-end
 
 function FarmMotion.skip(context, state, coin)
 	state.skipped[coin] = true
@@ -21782,7 +21753,6 @@ function EspBox.create(context, parent, playerId)
 	local box, glow, outer = frame(layer, "Box", 3), frame(layer, "Glow", 2), frame(layer, "BoxOutline", 2)
 	local edge = stroke(box, 1.5)
 	local result = {layer = layer, box = box, edge = edge, glow = glow, outer = outer,
-		fillGradient = create("UIGradient", {Rotation = 90}, box),
 		edgeGradient = create("UIGradient", {Rotation = 90}, edge),
 		round = create("UICorner", {CornerRadius = environment.UDim.new(0, 0)}, box),
 		glowStroke = stroke(glow, 6), glowRound = create("UICorner", {}, glow),
