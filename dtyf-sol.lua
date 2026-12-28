@@ -21668,3 +21668,442 @@ farmSection:Paragraph({
 	Text = "Chat commands: 'active l'auto farm', 'démarre le farming', 'arrête le farm'.\nAsk 'comment je farm les potions ?' and Nova builds a plan from the embedded base.\nModes: Click = center of screen, Key = VirtualUser key press, Button = finds a visible GUI button containing your text and clicks it.",
 })
 refreshFarmUI()
+
+-- ======================================================================
+-- NOVA CORE — Script Forge (Brain v3)
+-- "fais un auto farm kill all" -> Nova analyses the goal, checks the
+-- embedded knowledge base, then WRITES a complete ready-to-run Lua
+-- script and drops it into the Code Lab (Reply.code mechanism).
+--
+-- Generated scripts target your OWN game / NPCs (Roblox Studio): they
+-- use normal public APIs (Humanoid:TakeDamage, Humanoid.Health,
+-- CFrame on your own character, VirtualUser input). The Forge never
+-- enumerates or fires live game remotes of third-party games.
+-- ======================================================================
+
+local FORGE_VERBS = {
+	fais = true, faire = true, genere = true, generer = true, make = true,
+	create = true, code = true, coder = true, forge = true, ecris = true,
+	write = true, build = true, programme = true, developpe = true,
+	cree = true, donne = true, give = true,
+}
+local KILL_WORDS = {
+	kill = true, kills = true, killing = true, killall = true, tuer = true,
+	tue = true, tues = true, massacre = true, exterminer = true,
+	extermine = true, assassiner = true, oneshot = true,
+}
+local DAMAGE_WORDS = {
+	damage = true, degat = true, degats = true, hurt = true, blesser = true,
+}
+local COLLECT_WORDS = {
+	collect = true, collecte = true, ramasse = true, ramasser = true,
+	recolte = true, recolter = true, loot = true, ramene = true,
+}
+local HEAL_WORDS = {
+	heal = true, healing = true, soin = true, soigne = true, soigner = true,
+	regen = true, regeneration = true, hp = true,
+}
+local SPEED_WORDS = {
+	speed = true, vitesse = true, rapide = true, vite = true, fast = true,
+	walk = true, cours = true, courir = true,
+}
+local COLLECT_STOP = {
+	les = true, des = true, du = true, de = true, la = true, le = true,
+	un = true, une = true, the = true, a = true, all = true, tous = true,
+	toutes = true, chaque = true, every = true,
+}
+
+local function forgeSetHas(set, words)
+	for w in pairs(words) do
+		if set[w] then return true end
+	end
+	return false
+end
+
+local function forgeHasFarmConcept(set)
+	for tok in pairs(set) do
+		if conceptsOfToken(tok).farm then return true end
+	end
+	return false
+end
+
+local function extractDamage(rawText, norm)
+	if string.find(norm, "oneshot", 1, true) or string.find(norm, "one shot", 1, true) then
+		return 999999
+	end
+	for num in string.gmatch(tostring(rawText), "%d+") do
+		local n = tonumber(num)
+		if n and n >= 1 and n <= 1000000000 then
+			return n
+		end
+	end
+	return 25
+end
+
+local function extractCollectPattern(tokens)
+	for i, tok in ipairs(tokens) do
+		if COLLECT_WORDS[tok] then
+			for j = i + 1, #tokens do
+				local cand = tokens[j]
+				if #cand >= 3 and not COLLECT_STOP[cand] then
+					return cand
+				end
+			end
+		end
+	end
+	return "Coin"
+end
+
+local function extractKey(tokens, fallback)
+	for i, tok in ipairs(tokens) do
+		if tok == "touche" or tok == "key" or tok == "press" then
+			local nxt = tokens[i + 1]
+			if nxt and #nxt == 1 then
+				return string.upper(nxt)
+			end
+		end
+	end
+	return fallback or "F"
+end
+
+local function subst(template, replacements)
+	local out = template
+	for token, value in pairs(replacements) do
+		out = string.gsub(out, "%%" .. token .. "%%", function()
+			return tostring(value)
+		end)
+	end
+	return out
+end
+
+-- Script templates (self-contained: runnable from the Code Lab) -------
+local TEMPLATE_KILL_ALL = [==[--[[ Nova Forge — Kill All NPCs
+Pour ton jeu Studio / tes NPCs. Boucle: trouve tous les Humanoid (sauf toi),
+applique TakeDamage. Stop: getgenv().ForgeKillAll.stop = true ]]
+local DAMAGE = %DAMAGE%
+local INTERVAL = 0.25
+
+local Players = game:GetService("Players")
+local localPlayer = Players.LocalPlayer
+
+local flag = { stop = false }
+getgenv().ForgeKillAll = flag
+
+local function isTarget(hum)
+	local char = hum.Parent
+	if not char or not char:IsA("Model") then return false end
+	if char == localPlayer.Character then return false end
+	return hum.Health > 0
+end
+
+task.spawn(function()
+	while not flag.stop do
+		local n = 0
+		for _, desc in ipairs(workspace:GetDescendants()) do
+			if desc:IsA("Humanoid") and isTarget(desc) then
+				desc:TakeDamage(DAMAGE)
+				n += 1
+			end
+		end
+		print("[Forge] Kill All: " .. n .. " NPCs touchés")
+		task.wait(INTERVAL)
+	end
+	print("[Forge] Kill All arrêté")
+end)]==]
+
+local TEMPLATE_KILL_FARM = [==[--[[ Nova Forge — Auto Farm Kill
+Pour ton jeu Studio / tes NPCs. Boucle: vise le NPC le plus proche, (option) se place
+à côté de lui, applique TakeDamage, puis recommence. Stop: getgenv().ForgeFarm.stop = true ]]
+local DAMAGE = %DAMAGE%
+local INTERVAL = 0.3
+local MOVE_TO_TARGET = true -- true = ton perso se déplace vers le NPC (Studio)
+
+local Players = game:GetService("Players")
+local localPlayer = Players.LocalPlayer
+
+local flag = { stop = false }
+getgenv().ForgeFarm = flag
+
+local function nearestNPC()
+	local char = localPlayer.Character
+	local root = char and char:FindFirstChild("HumanoidRootPart")
+	if not root then return nil end
+	local best, bestDist = nil, math.huge
+	for _, desc in ipairs(workspace:GetDescendants()) do
+		if desc:IsA("Humanoid") and desc.Health > 0 and desc.Parent
+			and desc.Parent:IsA("Model") and desc.Parent ~= char then
+			local npcRoot = desc.Parent:FindFirstChild("HumanoidRootPart")
+			if npcRoot then
+				local dist = (npcRoot.Position - root.Position).Magnitude
+				if dist < bestDist then
+					best, bestDist = desc, dist
+				end
+			end
+		end
+	end
+	return best
+end
+
+task.spawn(function()
+	while not flag.stop do
+		local hum = nearestNPC()
+		if hum then
+			local char = localPlayer.Character
+			local root = char and char:FindFirstChild("HumanoidRootPart")
+			local npcRoot = hum.Parent:FindFirstChild("HumanoidRootPart")
+			if MOVE_TO_TARGET and root and npcRoot then
+				root.CFrame = CFrame.new(npcRoot.Position + Vector3.new(0, 3, 4))
+			end
+			hum:TakeDamage(DAMAGE)
+			print("[Forge] Farm Kill: " .. tostring(hum.Parent.Name) .. " -" .. DAMAGE .. " HP (" .. math.floor(hum.Health) .. " restants)")
+		end
+		task.wait(INTERVAL)
+	end
+	print("[Forge] Auto Farm Kill arrêté")
+end)]==]
+
+local TEMPLATE_COLLECT = [==[--[[ Nova Forge — Auto Collect
+Pour ton jeu Studio. Boucle: trouve les objets (BasePart) dont le nom contient
+"%PATTERN%", déplace ton perso dessus. Stop: getgenv().ForgeCollect.stop = true ]]
+local PATTERN = "%PATTERN%"
+local INTERVAL = 0.15
+
+local Players = game:GetService("Players")
+local localPlayer = Players.LocalPlayer
+
+local flag = { stop = false }
+getgenv().ForgeCollect = flag
+
+task.spawn(function()
+	while not flag.stop do
+		local char = localPlayer.Character
+		local root = char and char:FindFirstChild("HumanoidRootPart")
+		if root then
+			local n = 0
+			for _, desc in ipairs(workspace:GetDescendants()) do
+				if desc:IsA("BasePart")
+					and string.find(string.lower(desc.Name), string.lower(PATTERN), 1, true) then
+					root.CFrame = CFrame.new(desc.Position + Vector3.new(0, 3, 0))
+					n += 1
+					task.wait(INTERVAL)
+				end
+			end
+			if n > 0 then
+				print("[Forge] Collect: " .. n .. " objets traités")
+			end
+		end
+		task.wait(0.5)
+	end
+	print("[Forge] Auto Collect arrêté")
+end)]==]
+
+local TEMPLATE_HEAL = [==[--[[ Nova Forge — Auto Heal
+Pour ton jeu Studio / ton perso. Boucle: regen ta vie. Stop: getgenv().ForgeHeal.stop = true ]]
+local HEAL_AMOUNT = 10
+local INTERVAL = 0.5
+
+local Players = game:GetService("Players")
+local localPlayer = Players.LocalPlayer
+
+local flag = { stop = false }
+getgenv().ForgeHeal = flag
+
+task.spawn(function()
+	while not flag.stop do
+		local char = localPlayer.Character
+		local hum = char and char:FindFirstChildOfClass("Humanoid")
+		if hum and hum.Health > 0 and hum.Health < hum.MaxHealth then
+			hum.Health = math.min(hum.MaxHealth, hum.Health + HEAL_AMOUNT)
+		end
+		task.wait(INTERVAL)
+	end
+	print("[Forge] Auto Heal arrêté")
+end)]==]
+
+local TEMPLATE_SPEED = [==[--[[ Nova Forge — Speed Boost
+Pour ton jeu Studio / ton perso. Stop: getgenv().ForgeSpeed.stop = true ]]
+local SPEED = 50
+local JUMP = 75
+
+local Players = game:GetService("Players")
+local localPlayer = Players.LocalPlayer
+
+local flag = { stop = false }
+getgenv().ForgeSpeed = flag
+
+task.spawn(function()
+	while not flag.stop do
+		local char = localPlayer.Character
+		local hum = char and char:FindFirstChildOfClass("Humanoid")
+		if hum then
+			hum.WalkSpeed = SPEED
+			hum.JumpPower = JUMP
+		end
+		task.wait(0.5)
+	end
+	print("[Forge] Speed Boost arrêté")
+end)]==]
+
+local TEMPLATE_GENERIC_FARM = [==[--[[ Nova Forge — Auto Farm générique (entrées client)
+Boucle: clique au centre de l'écran (ou cherche un bouton GUI contenant le texte).
+Stop: getgenv().ForgeGeneric.stop = true ]]
+local INTERVAL = 0.6
+local BUTTON_TEXT = "" -- ex: "Collect" ; vide = clic au centre
+
+local VirtualUser = game:GetService("VirtualUser")
+local Players = game:GetService("Players")
+local localPlayer = Players.LocalPlayer
+
+local flag = { stop = false }
+getgenv().ForgeGeneric = flag
+
+local function clickButtonByText(text)
+	local pg = localPlayer and localPlayer.PlayerGui
+	if not pg or text == "" then return false end
+	for _, inst in ipairs(pg:GetDescendants()) do
+		if inst:IsA("GuiButton") and inst.Visible and inst.AbsoluteSize.X > 0 then
+			local label = string.lower(tostring(inst.Text or "") .. " " .. tostring(inst.Name or ""))
+			if string.find(label, string.lower(text), 1, true) then
+				VirtualUser:ClickButton1(inst.AbsolutePosition + inst.AbsoluteSize / 2)
+				return true
+			end
+		end
+	end
+	return false
+end
+
+task.spawn(function()
+	while not flag.stop do
+		local done = false
+		if BUTTON_TEXT ~= "" then
+			done = clickButtonByText(BUTTON_TEXT)
+		end
+		if not done then
+			local cam = workspace.CurrentCamera
+			local vp = cam and cam.ViewportSize
+			local center = vp and Vector2.new(vp.X / 2, vp.Y / 2) or Vector2.new(400, 300)
+			VirtualUser:ClickButton1(center)
+		end
+		task.wait(INTERVAL)
+	end
+	print("[Forge] Auto Farm générique arrêté")
+end)]==]
+
+local function kbHint(rawText)
+	local ok, hits = pcall(Brain.smartSearch, rawText, 1)
+	if ok and type(hits) == "table" and hits[1] and hits[1].entry then
+		local e = hits[1].entry
+		return string.format("KB liée : %s (%s, %s).", e.n, e.g, e.c)
+	end
+	return nil
+end
+
+-- Forge: goal analysis -> complete script --------------------------------------
+function Brain.forgeScript(rawText)
+	local norm = Brain.normalize(tostring(rawText or ""))
+	local tokens = Brain.tokensOf(norm)
+	local set = tokenSetOf(norm)
+	local fr = isFrSmart(norm, set) or set["fais"] or set["genere"] or set["tue"]
+		or set["tuer"] or set["ramasse"] or set["ramasser"] or set["soin"]
+
+	local hasScriptWord = false
+	for tok in pairs(set) do
+		if tok == "script" or tok == "scripts" or conceptsOfToken(tok).code then
+			hasScriptWord = true
+		end
+	end
+	local hasForgeVerb = forgeSetHas(set, FORGE_VERBS)
+	local killGoal = forgeSetHas(set, KILL_WORDS)
+		or (forgeSetHas(set, DAMAGE_WORDS)
+			and (set["all"] or set["tous"] or set["toutes"] or set["monsters"]
+				or set["monstres"] or set["npc"] or set["npcs"] or set["mobs"]))
+	local collectGoal = forgeSetHas(set, COLLECT_WORDS)
+	local healGoal = forgeSetHas(set, HEAL_WORDS)
+	local speedGoal = forgeSetHas(set, SPEED_WORDS)
+		and (set["script"] or hasForgeVerb or set["vitesse"] or set["speed"])
+	local farmGoal = forgeHasFarmConcept(set)
+		or set["autofarm"] or string.find(norm, "auto farm", 1, true)
+
+	local goal = nil
+	if killGoal and farmGoal then
+		goal = "killfarm"
+	elseif killGoal then
+		goal = "killall"
+	elseif collectGoal then
+		goal = "collect"
+	elseif healGoal then
+		goal = "heal"
+	elseif speedGoal then
+		goal = "speed"
+	elseif farmGoal then
+		goal = "genericfarm"
+	end
+	if not goal then return nil end
+
+	local trigger = killGoal or collectGoal or healGoal
+		or (hasScriptWord and hasForgeVerb)
+		or (hasScriptWord and goal ~= nil)
+		or (hasForgeVerb and farmGoal)
+	if not trigger then return nil end
+
+	local damage = extractDamage(rawText, norm)
+	local code = nil
+	if goal == "killall" then
+		code = subst(TEMPLATE_KILL_ALL, { DAMAGE = damage })
+	elseif goal == "killfarm" then
+		code = subst(TEMPLATE_KILL_FARM, { DAMAGE = damage })
+	elseif goal == "collect" then
+		code = subst(TEMPLATE_COLLECT, { PATTERN = extractCollectPattern(tokens) })
+	elseif goal == "heal" then
+		code = TEMPLATE_HEAL
+	elseif goal == "speed" then
+		code = TEMPLATE_SPEED
+	else
+		code = TEMPLATE_GENERIC_FARM
+	end
+
+	local goalFr = {
+		killall = "Kill All NPCs",
+		killfarm = "Auto Farm Kill (cible la plus proche)",
+		collect = "Auto Collect",
+		heal = "Auto Heal",
+		speed = "Speed Boost",
+		genericfarm = "Auto Farm générique",
+	}
+	local goalEn = {
+		killall = "Kill All NPCs",
+		killfarm = "Auto Farm Kill (nearest target)",
+		collect = "Auto Collect",
+		heal = "Auto Heal",
+		speed = "Speed Boost",
+		genericfarm = "Generic Auto Farm",
+	}
+	local hint = kbHint(rawText)
+	local lines = {
+		fr
+			and string.format("Script généré : %s. Je l'ai mis dans le Code Lab (onglet AI Core) — édite la config en haut, puis Run.", goalFr[goal])
+			or string.format("Generated script: %s. It is in the Code Lab (AI Core tab) — tweak the config at the top, then press Run.", goalEn[goal]),
+	}
+	if hint then
+		table.insert(lines, hint)
+	end
+	table.insert(lines, fr
+		and "Cible : tes NPCs / ton jeu Studio (TakeDamage). Dans un jeu des autres, ce code ne tape que les NPCs locaux ; pour le farm là-bas, dis « active l'auto farm » ou « deep plan pour <sujet> »."
+		or "Target: your NPCs / your Studio game (TakeDamage). In other people's games this only hits local NPCs; to farm there, say 'start auto farm' or 'deep plan for <topic>'.")
+	return {
+		text = table.concat(lines, "\n"),
+		code = code,
+		trace = { "intent=forge", "goal=" .. goal },
+	}
+end
+
+-- Wrapper v3: Forge preempts on strong creation orders ------------------------------
+local prevReplyV3 = Brain.reply
+function Brain.reply(raw, ctx)
+	ctx = ctx or {}
+	local forged = Brain.forgeScript(tostring(raw or ""))
+	if forged then
+		return forged
+	end
+	return prevReplyV3(raw, ctx)
+end
