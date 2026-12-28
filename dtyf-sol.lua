@@ -17,6 +17,8 @@
 	   Games (recherche registry + fonctionnalites), Tools, Explorer
 	   (base de connaissances, dossiers, bibliotheque de snippets),
 	   Settings (+ Theme/Config automatiques de la library).
+	7) Smart Brain v2: stemming FR/EN, concepts, synthese semantique sur
+	   paraphrases jamais vues + Auto Farm universel pilote par le chat.
 
 	Lancement : execute ce fichier dans ton executor, dans n'importe quel jeu.
 	La library et le registry sont embarques: rien a telecharger.
@@ -18806,8 +18808,8 @@ function Brain.reply(raw, ctx)
 	if hasPhrase("qui es tu", "who are you", "ton nom", "your name", "t es qui", "presente toi", "introduce yourself") then
 		table.insert(trace, "intent=identity")
 		return say(L(
-			"I am Nova, the offline brain built into this hub. I run 100% inside the script: no API, no key, no network calls for my answers. I scan the embedded registry (612 features), my memory and your session sensors to reason about your questions.",
-			"Je suis Nova, le cerveau offline intégré à ce hub. Je tourne 100% dans le script : aucun API, aucune clé, aucun appel réseau pour mes réponses. Je scanne le registry embarqué (612 fonctionnalités), ma mémoire et les capteurs de ta session pour réfléchir à tes questions."))
+			"I am Nova, the offline brain built into this hub. I run 100% inside the script: no API, no key, no network calls for my answers. I scan the embedded registry (111 features), my memory and your session sensors to reason about your questions.",
+			"Je suis Nova, le cerveau offline intégré à ce hub. Je tourne 100% dans le script : aucun API, aucune clé, aucun appel réseau pour mes réponses. Je scanne le registry embarqué (111 fonctionnalités), ma mémoire et les capteurs de ta session pour réfléchir à tes questions."))
 	end
 
 	-- help -----------------------------------------------------------------------------------
@@ -18816,7 +18818,7 @@ function Brain.reply(raw, ctx)
 		return say(L([[
 Things I can do, offline:
 - Tell you about any supported game: version, status, Place ID, link, feature count ("info about Anime Power 2")
-- Search all 612 features: "which feature handles remote alerts?"
+- Search all 111 features: "which feature handles remote alerts?"
 - Scan the knowledge base: "scan remote features"
 - Session sensors: "my fps", "my ping", "my username", "current time"
 - Math: "calculate (15% of 240)", "sqrt(144) + 7^2"
@@ -18829,7 +18831,7 @@ Things I can do, offline:
 		[[
 Ce que je sais faire, hors-ligne :
 - Infos sur n'importe quel jeu supporté : version, statut, Place ID, lien, nombre de fonctionnalités (« infos sur Anime Power 2 »)
-- Chercher parmi les 612 fonctionnalités : « quelle fonctionnalité gère les alertes remote ? »
+- Chercher parmi les 111 fonctionnalités : « quelle fonctionnalité gère les alertes remote ? »
 - Scanner la base de connaissances : « scan des fonctionnalités remote »
 - Capteurs de session : « mon fps », « mon ping », « mon pseudo », « l'heure »
 - Calculs : « calculer (15% de 240) », « sqrt(144) + 7^2 »
@@ -20891,3 +20893,778 @@ snippetSection:Button({
 		end
 	end,
 })
+
+-- ======================================================================
+-- NOVA CORE — Smart Brain v2 + Smart Auto Farm
+-- Goal: understand questions that were never seen before (any phrasing,
+-- FR or EN). Techniques, all 100% local:
+--   * light FR/EN stemming (plural/verb endings stripped consistently on
+--     both the query side and the knowledge side)
+--   * concept expansion: words are grouped by meaning (farm, sell, gear,
+--     teleport, stuff...) so any paraphrase reaches the same knowledge
+--   * synonym dictionary (SYNONYMS) in both directions
+--   * word-number calculator ("combien font douze fois huit" -> 96)
+--   * deep rescue v2: when every other layer fell back, semantic search
+--     over the embedded base still answers with the best matching entries
+-- The Auto Farm below is fully driven by this brain: say
+-- "active l'auto farm" / "start farming" in the AI Core chat, or use the
+-- Smart Auto Farm section in the Tools tab.
+-- ======================================================================
+
+local VU = VirtualUser -- nil outside Roblox (offline tests): everything is guarded
+
+-- Light stemmer ------------------------------------------------------------
+-- Applied identically to query tokens and knowledge tokens, so imperfect
+-- French/English morphology still matches (heros/héros/heroines, farming/farm...).
+local function stem(word)
+	local w = tostring(word or "")
+	if #w <= 3 then return w end
+	if string.sub(w, -2) == "'s" then w = string.sub(w, 1, -3) end
+	if string.sub(w, -3) == "ies" and #w > 4 then
+		return string.sub(w, 1, -4) .. "y"
+	end
+	local suffixes = {
+		"ingly", "edly", "ations", "ation", "ances", "ance", "ences", "ence",
+		"ing", "edly", "ed", "ies", "eaux", "aux", "iez", "ent", "ez", "er",
+		"es", "s",
+	}
+	for _, suf in ipairs(suffixes) do
+		if string.sub(w, -#suf) == suf and #w - #suf >= 3 then
+			w = string.sub(w, 1, -#suf - 1)
+			break
+		end
+	end
+	return w
+end
+
+local function stemSetOf(text)
+	local set = {}
+	for _, tok in ipairs(Brain.tokensOf(Brain.normalize(tostring(text or "")))) do
+		set[stem(tok)] = true
+	end
+	return set
+end
+
+-- Concept map: meaning groups (any word of a group expands to the group) ----
+local CONCEPTS = {
+	farm = {
+		"farm", "farming", "farmer", "farmable", "grind", "grinding", "grinder",
+		"xp", "exp", "experience", "leveling", "levelup", "gain", "gaining",
+		"earn", "earning", "collect", "collecting", "harvest", "gather", "afk",
+	},
+	sell = {
+		"sell", "selling", "sold", "sale", "vendre", "vente", "vendu", "recycler",
+		"recycle", "dispose", "liquidation", "revendre",
+	},
+	buy = {
+		"buy", "buying", "purchase", "shop", "store", "acheter", "achat",
+		"boutique", "magasin", "commande", "bought",
+	},
+	teleport = {
+		"teleport", "teleporting", "warp", "travel", "voyage", "rejoindre", "join",
+		"aller", "deplacement", "tp", "destination",
+	},
+	gear = {
+		"gear", "equipment", "equip", "equipped", "stuff", "item", "items",
+		"weapon", "weapons", "armor", "armour", "trinket", "trinkets",
+		"equipement", "materiel", "arme", "armes", "loadout", "build",
+	},
+	hero = {
+		"hero", "heroes", "heros", "personnage", "personnages", "team", "equipe",
+		"squad", "compagnon", "pets", "pet", "familier",
+	},
+	roll = {
+		"roll", "rolling", "rolls", "reroll", "tirage", "relancer", "relance",
+		"invoquer", "invocation", "summon", "summoning", "egg", "eggs", "oeuf",
+		"oeufs", "hatch", "hatching", "eclore",
+	},
+	upgrade = {
+		"upgrade", "upgrading", "upgraded", "ameliorer", "amelioration",
+		"enhance", "boost", "booster", "progression", "ameliore",
+	},
+	prestige = {
+		"prestige", "rebirth", "renaissance", "ascend", "ascension", "reset",
+	},
+	raid = {
+		"raid", "raids", "dungeon", "donjon", "tower", "towers", "tour", "tours",
+	},
+	potion = {
+		"potion", "potions", "buff", "buffs", "elixir", "elixirs",
+	},
+	luck = {
+		"luck", "chance", "odds", "fortune", "clover", "trefle", "probability",
+		"probabilite",
+	},
+	event = {
+		"event", "evenement", "storm", "tempete", "seasonal", "saison",
+	},
+	webhook = {
+		"webhook", "webhooks", "discord", "alerte", "alertes", "notification",
+		"notifications",
+	},
+	reward = {
+		"reward", "rewards", "recompense", "recompenses", "daily", "quotidien",
+		"quotidienne", "gift", "cadeau", "gifts", "free", "gratuit", "claim",
+		"claims", "reclamer", "recuperer", "collecter",
+	},
+	config = {
+		"config", "configuration", "settings", "parametres", "reglages",
+		"sauvegarde", "save", "sauvegarder", "profil", "profiles",
+	},
+	code = {
+		"code", "script", "snippet", "exemple", "exemples", "programme",
+		"fonction", "module", "bout", "bouts", "extraits",
+	},
+	feature = {
+		"feature", "features", "fonctionnalite", "fonctionnalites", "fonction",
+		"fonctions", "truc", "astuce", "option", "options", "capabilities",
+		"capacites",
+	},
+	money = {
+		"gold", "argent", "monnaie", "currency", "devise", "gem", "gems",
+		"gemme", "gemmes", "cristal", "crystal", "coins", "coin", "money",
+		"ticket", "tickets", "billets",
+	},
+	stats = {
+		"stats", "statistiques", "statistique", "combien", "total", "nombre",
+		"count", "category", "categories", "categorie",
+	},
+	time = {
+		"heure", "time", "date", "jour", "aujourd", "clock", "horloge", "midi",
+	},
+	damage = {
+		"damage", "degat", "degats", "dps", "health", "sante", "vie", "defense",
+		"bouclier", "shield", "power", "puissance",
+	},
+	speed = {
+		"speed", "vitesse", "rapide", "rapidement", "fast", "vite", "lent",
+		"slow", "delay", "delai", "cooldown",
+	},
+}
+
+local CONCEPT_REVERSE = {}
+local CONCEPT_REVERSE_STEM = {}
+for concept, words in pairs(CONCEPTS) do
+	for _, w in ipairs(words) do
+		CONCEPT_REVERSE[w] = CONCEPT_REVERSE[w] or {}
+		CONCEPT_REVERSE[w][concept] = true
+		local sw = stem(w)
+		CONCEPT_REVERSE_STEM[sw] = CONCEPT_REVERSE_STEM[sw] or {}
+		CONCEPT_REVERSE_STEM[sw][concept] = true
+	end
+end
+
+local SYNONYMS_REVERSE = {}
+for frTok, enTok in pairs(SYNONYMS or {}) do
+	if not SYNONYMS_REVERSE[enTok] then
+		SYNONYMS_REVERSE[enTok] = frTok
+	end
+end
+
+local function conceptsOfToken(tok)
+	local out = {}
+	local byWord = CONCEPT_REVERSE[tok]
+	if byWord then
+		for c in pairs(byWord) do out[c] = true end
+	end
+	local byStem = CONCEPT_REVERSE_STEM[stem(tok)]
+	if byStem then
+		for c in pairs(byStem) do out[c] = true end
+	end
+	return out
+end
+
+-- Smart semantic search over KNOWLEDGE --------------------------------------
+function Brain.smartSearch(query, limit)
+	local normTxt = Brain.normalize(tostring(query or ""))
+	local toks = Brain.tokensOf(normTxt)
+	local candidates = {}
+	local function addCandidate(word)
+		candidates[stem(word)] = true
+	end
+	for _, tok in ipairs(toks) do
+		addCandidate(tok)
+		local en = SYNONYMS and SYNONYMS[tok]
+		if en then addCandidate(en) end
+		local frWord = SYNONYMS_REVERSE[tok]
+		if frWord then addCandidate(frWord) end
+		for cname in pairs(conceptsOfToken(tok)) do
+			for _, w in ipairs(CONCEPTS[cname] or {}) do
+				addCandidate(w)
+			end
+		end
+	end
+	local results = {}
+	for _, e in ipairs(KNOWLEDGE or {}) do
+		local hayStems = stemSetOf(kbHaystack(e))
+		local nameStems = stemSetOf((e.n or "") .. " " .. (e.g or "") .. " " .. (e.c or ""))
+		local score = 0
+		for cs in pairs(candidates) do
+			if hayStems[cs] then score += 1 end
+			if nameStems[cs] then score += 1 end
+		end
+		local nn = Brain.normalize(e.n or "")
+		if nn ~= "" and #nn >= 4 and string.find(normTxt, nn, 1, true) then
+			score += 3
+		end
+		if score >= 3 then
+			table.insert(results, { entry = e, score = score })
+		end
+	end
+	table.sort(results, function(x, y) return x.score > y.score end)
+	local res = {}
+	for i = 1, math.min(limit or 3, #results) do
+		res[i] = results[i]
+	end
+	return res, #results
+end
+
+function Brain.smartPlan(raw, fr)
+	local hits, total = Brain.smartSearch(raw, 3)
+	local lines = {}
+	if #hits == 0 then
+		table.insert(lines, fr
+			and "Je n'ai rien trouvé de concret pour ce sujet précis. Essaie avec des synonymes : farm/grind, vendre/sell, stuff/équipement, téléporter/tp..."
+			or "I found nothing concrete for that exact topic. Try synonyms: farm/grind, sell/vendre, stuff/gear, teleport/tp...")
+		return table.concat(lines, "\n")
+	end
+	table.insert(lines, fr
+		and string.format("Voici ce que la base embarquée connaît sur ce sujet (%d fiches liées) :", total)
+		or string.format("Here is what the embedded base knows about that topic (%d related entries):", total))
+	local stepNo = 0
+	for hi, hit in ipairs(hits) do
+		local e = hit.entry
+		table.insert(lines, "")
+		table.insert(lines, string.format("%d) %s — %s (%s)", hi, e.n, e.g, e.c))
+		if e.d and e.d ~= "" then
+			table.insert(lines, "   " .. e.d)
+		end
+		for _, step in ipairs(e.s or {}) do
+			stepNo += 1
+			table.insert(lines, string.format("   %d. %s", stepNo, step))
+		end
+	end
+	table.insert(lines, "")
+	table.insert(lines, fr
+		and "Astuce : dis « active l'auto farm » pour farmer automatiquement sur place."
+		or "Tip: say 'start auto farm' to farm automatically right here.")
+	return table.concat(lines, "\n")
+end
+
+-- Smart Auto Farm (universal, GUI/input based, fully guarded) -----------------
+local farmState = {
+	enabled = false,
+	mode = (type(settings) == "table" and settings.farmMode) or "Click",
+	interval = (type(settings) == "table" and tonumber(settings.farmInterval)) or 0.6,
+	target = (type(settings) == "table" and settings.farmTarget) or "",
+	key = (type(settings) == "table" and settings.farmKey) or "F",
+	clicks = 0,
+	lastAction = "-",
+	startedAt = 0,
+}
+local farmLoopStarted = false
+local farmStatusUpdaters = {}
+local farmToggleHandle = nil
+
+local function saveFarmSettings()
+	if type(settings) ~= "table" then return end
+	settings.farmMode = farmState.mode
+	settings.farmInterval = farmState.interval
+	settings.farmTarget = farmState.target
+	settings.farmKey = farmState.key
+	pcall(saveSettings)
+end
+
+local function farmStatusText(fr)
+	local stateTxt = farmState.enabled
+		and (fr and "ACTIF" or "RUNNING")
+		or (fr and "arrêté" or "stopped")
+	local uptime = farmState.enabled and math.max(0, os.time() - (farmState.startedAt or os.time())) or 0
+	if fr then
+		return string.format(
+			"Auto Farm %s · mode %s · toutes les %.2fs · clics %d · dernière action %s · uptime %ds\nKey: %s · Cible bouton: %s",
+			stateTxt, farmState.mode, farmState.interval, farmState.clicks,
+			tostring(farmState.lastAction), uptime, tostring(farmState.key),
+			farmState.target ~= "" and farmState.target or "(mode Click/Key)")
+	end
+	return string.format(
+		"Auto Farm %s · mode %s · every %.2fs · clicks %d · last action %s · uptime %ds\nKey: %s · Button target: %s",
+		stateTxt, farmState.mode, farmState.interval, farmState.clicks,
+		tostring(farmState.lastAction), uptime, tostring(farmState.key),
+		farmState.target ~= "" and farmState.target or "(Click/Key mode)")
+end
+
+local function refreshFarmUI()
+	for _, fn in ipairs(farmStatusUpdaters) do
+		pcall(fn)
+	end
+	if farmToggleHandle then
+		pcall(function()
+			if farmToggleHandle.SetSilent then
+				farmToggleHandle:SetSilent(farmState.enabled)
+			elseif farmToggleHandle.SetValue then
+				farmToggleHandle:SetValue(farmState.enabled)
+			end
+		end)
+	end
+end
+
+local function farmTick()
+	if not farmState.enabled then return false end
+	local acted = false
+	local mode = farmState.mode
+	if mode == "Key" then
+		if VU and VU.SendKeyEvent and Enum and Enum.KeyCode then
+			local keyEnum = Enum.KeyCode[farmState.key]
+			if keyEnum then
+				pcall(function()
+					VU:SendKeyEvent(true, keyEnum, false, game)
+				end)
+				if type(task) == "table" and task.wait then task.wait(0.05) end
+				pcall(function()
+					VU:SendKeyEvent(false, keyEnum, false, game)
+				end)
+				acted = true
+			end
+		end
+	elseif mode == "Button" then
+		local targetNorm = Brain.normalize(farmState.target or "")
+		if targetNorm ~= "" and LocalPlayer and LocalPlayer.PlayerGui then
+			pcall(function()
+				for _, inst in ipairs(LocalPlayer.PlayerGui:GetDescendants()) do
+					if inst:IsA("GuiButton") then
+						local label = Brain.normalize(tostring(inst.Text or "") .. " " .. tostring(inst.Name or ""))
+						if string.find(label, targetNorm, 1, true)
+							and inst.AbsoluteSize.X > 0 and inst.AbsoluteSize.Y > 0
+							and inst.Visible then
+							local center = inst.AbsolutePosition + inst.AbsoluteSize / 2
+							if VU and VU.ClickButton1 then
+								VU:ClickButton1(center)
+								acted = true
+								farmState.lastAction = "button: " .. tostring(inst.Name)
+							end
+							break
+						end
+					end
+				end
+			end)
+		end
+	else -- Click
+		if VU and VU.ClickButton1 then
+			local center = Vector2.new(400, 300)
+			pcall(function()
+				local cam = workspace and workspace.CurrentCamera
+				local vp = cam and cam.ViewportSize
+				if vp then
+					center = Vector2.new(vp.X / 2, vp.Y / 2)
+				end
+				VU:ClickButton1(center)
+			end)
+			acted = true
+		end
+	end
+	if acted then
+		farmState.clicks += 1
+		if farmState.lastAction == "-" or mode ~= "Button" then
+			farmState.lastAction = tostring(os.date("%H:%M:%S"))
+		end
+	end
+	return acted
+end
+
+local function setFarmEnabled(on)
+	farmState.enabled = on == true
+	if farmState.enabled then
+		farmState.startedAt = os.time()
+	end
+	if farmState.enabled and not farmLoopStarted and VU ~= nil then
+		farmLoopStarted = true
+		if type(task) == "table" and task.spawn then
+			task.spawn(function()
+				while running ~= false do
+					if farmState.enabled then
+						pcall(farmTick)
+					end
+					if type(task) == "table" and task.wait then
+						task.wait(math.max(0.05, tonumber(farmState.interval) or 0.6))
+					else
+						break
+					end
+				end
+				farmLoopStarted = false
+			end)
+		end
+	end
+	refreshFarmUI()
+	return farmState.enabled
+end
+
+Brain.farmState = farmState
+Brain.setFarmEnabled = setFarmEnabled
+Brain.farmStatusText = farmStatusText
+
+-- Word-number calculator ---------------------------------------------------------
+local NUMWORDS = {
+	zero = 0, one = 1, two = 2, three = 3, four = 4, five = 5, six = 6,
+	seven = 7, eight = 8, nine = 9, ten = 10, eleven = 11, twelve = 12,
+	thirteen = 13, fourteen = 14, fifteen = 15, sixteen = 16, seventeen = 17,
+	eighteen = 18, nineteen = 19, twenty = 20, thirty = 30, forty = 40,
+	fifty = 50, sixty = 60, seventy = 70, eighty = 80, ninety = 90,
+	un = 1, une = 1, deux = 2, trois = 3, quatre = 4, cinq = 5, sept = 7,
+	huit = 8, neuf = 9, dix = 10, onze = 11, douze = 12, treize = 13,
+	quatorze = 14, quinze = 15, seize = 16, vingt = 20, trente = 30,
+	quarante = 40, cinquante = 50, soixante = 60,
+}
+local NUM_SKIP = {
+	combien = true, how = true, much = true, is = true, font = true, fait = true,
+	que = true, est = true, le = true, la = true, les = true, de = true,
+	des = true, du = true, au = true, aux = true, vaut = true, equals = true,
+	equal = true, egal = true, egale = true, donne = true, what = true,
+	par = true, by = true, s = true, calculate = true, calculer = true,
+	compute = true, y = true, a = true, il = true, elle = true, result = true,
+	resultat = true, ca = true,
+}
+local NUM_OPS = {
+	fois = "*", times = "*", multiplie = "*", multipliepar = "*",
+	plus = "+", add = "+", moins = "-", minus = "-", divise = "/",
+	divided = "/", sur = "/",
+}
+
+local function wordNumberExpr(rawText)
+	local norm = Brain.normalize(tostring(rawText or ""))
+	local toks = Brain.tokensOf(norm)
+	local parts = {}
+	local sawNumber, sawOp = false, false
+	for _, tok in ipairs(toks) do
+		if NUMWORDS[tok] ~= nil then
+			table.insert(parts, tostring(NUMWORDS[tok]))
+			sawNumber = true
+		elseif tok == "hundred" or tok == "cent" then
+			if #parts > 0 and tonumber(parts[#parts]) then
+				parts[#parts] = tostring(tonumber(parts[#parts]) * 100)
+				sawNumber = true
+			end
+		elseif tok == "thousand" or tok == "mille" then
+			if #parts > 0 and tonumber(parts[#parts]) then
+				parts[#parts] = tostring(tonumber(parts[#parts]) * 1000)
+				sawNumber = true
+			end
+		elseif NUM_OPS[tok] then
+			table.insert(parts, NUM_OPS[tok])
+			sawOp = true
+		elseif NUM_SKIP[tok] then
+			-- filler word, ignored
+		elseif tonumber(tok) ~= nil then
+			table.insert(parts, tok)
+			sawNumber = true
+		else
+			return nil
+		end
+	end
+	if not sawNumber or not sawOp or #parts < 3 then return nil end
+	return table.concat(parts, " ")
+end
+
+-- Farm intent detection ------------------------------------------------------------
+local FARM_STEMS = {}
+for _, w in ipairs(CONCEPTS.farm) do
+	FARM_STEMS[stem(w)] = true
+end
+local ON_VERBS = {
+	active = true, activer = true, demarre = true, demarrer = true, lance = true,
+	lancer = true, start = true, enable = true, go = true,
+	launch = true, run = true, demarrez = true,
+}
+local OFF_VERBS = {
+	arrete = true, arreter = true, stop = true, desactive = true, desactiver = true,
+	coupe = true, couper = true, pause = true, eteins = true, eteindre = true,
+	off = true, arretez = true,
+}
+local HOW_WORDS = {
+	comment = true, how = true, moyen = true, moyens = true, best = true,
+	meilleur = true, meilleure = true, facon = true, methode = true,
+	astuce = true, tips = true, rapidement = true, vite = true, fast = true,
+	quick = true, efficace = true, efficacite = true, marche = true,
+	fonctionne = true, explique = true, explain = true,
+}
+
+local function detectFarmIntent(set, norm)
+	local hasFarm = false
+	for tok in pairs(set) do
+		if FARM_STEMS[stem(tok)] or CONCEPT_REVERSE[tok] then
+			local cs = conceptsOfToken(tok)
+			if cs.farm then hasFarm = true end
+		end
+		if FARM_STEMS[stem(tok)] then hasFarm = true end
+	end
+	if set["autofarm"] or string.find(norm, "auto farm", 1, true) then
+		hasFarm = true
+	end
+	if not hasFarm then return nil end
+	local hasOn, hasOff, hasHow = false, false, false
+	for tok in pairs(set) do
+		if ON_VERBS[tok] then hasOn = true end
+		if OFF_VERBS[tok] then hasOff = true end
+		if HOW_WORDS[tok] then hasHow = true end
+	end
+	if hasOff then return "off" end
+	if hasOn then return "on" end
+	local tokenCount = 0
+	for _ in pairs(set) do tokenCount += 1 end
+	if hasHow or tokenCount >= 4 then return "how" end
+	return "status"
+end
+
+-- Smart wrapper (v2) around the deep wrapper -----------------------------------------
+local function isFrSmart(norm, set)
+	if detectFr(norm) then return true end
+	if set["l"] or set["d"] or set["combien"] or set["quel"] or set["quelle"]
+		or set["quoi"] or set["quels"] or set["quelles"] or set["le"] or set["la"] then
+		return true
+	end
+	return false
+end
+
+local prevReplyV2 = Brain.reply
+function Brain.reply(raw, ctx)
+	ctx = ctx or {}
+	local rawText = tostring(raw or "")
+	local norm = Brain.normalize(rawText)
+	local setEarly = tokenSetOf(norm)
+	local fr = isFrSmart(norm, setEarly)
+	local set = tokenSetOf(norm)
+	local function deep(text, tag)
+		return { text = text, trace = { "intent=smart", "source=" .. tostring(tag or "brain-v2") } }
+	end
+
+	local farmIntent = detectFarmIntent(set, norm)
+	if farmIntent == "on" then
+		setFarmEnabled(true)
+		return deep(
+			(fr and "Auto Farm activé. Mode " or "Auto Farm enabled. Mode ")
+				.. farmState.mode .. (fr and ", toutes les " or ", every ")
+				.. string.format("%.2fs", farmState.interval)
+				.. (fr and ".\n" .. farmStatusText(true)
+					.. "\nRègle le mode (Click/Key/Button), l'intervalle et la cible dans Tools → Smart Auto Farm. Dis « arrête l'auto farm » pour stopper."
+					or ".\n" .. farmStatusText(false)
+					.. "\nTweak mode (Click/Key/Button), interval and target in Tools → Smart Auto Farm. Say 'stop auto farm' to halt."),
+			"autofarm-on")
+	elseif farmIntent == "off" then
+		setFarmEnabled(false)
+		return deep(
+			fr and ("Auto Farm arrêté après " .. farmState.clicks .. " clics. " .. farmStatusText(true))
+				or ("Auto Farm stopped after " .. farmState.clicks .. " clicks. " .. farmStatusText(false)),
+			"autofarm-off")
+	elseif farmIntent == "how" then
+		return deep(Brain.smartPlan(rawText, fr), "farm-how")
+	elseif farmIntent == "status" then
+		return deep(farmStatusText(fr), "farm-status")
+	end
+
+	-- Word-number calc preempts the older KB rescue (which would answer nonsense).
+	local wantsCalcEarly = string.find(norm, "combien", 1, true) or string.find(norm, "how much", 1, true)
+		or string.sub(norm, 1, 7) == "what is" or setEarly["fois"] or setEarly["times"]
+		or setEarly["divise"] or setEarly["multiplie"]
+	if wantsCalcEarly then
+		local exprEarly = wordNumberExpr(rawText)
+		if exprEarly then
+			local okEarly, valueEarly = pcall(Brain.evalCalc, exprEarly)
+			if okEarly and type(valueEarly) == "number" then
+				return deep(rawText .. " = " .. tostring(valueEarly), "word-calc")
+			end
+		end
+	end
+
+	local reply = prevReplyV2(raw, ctx)
+
+	local fellBack = false
+	for _, t in ipairs(reply.trace or {}) do
+		if string.find(tostring(t), "intent=fallback", 1, true) then fellBack = true end
+	end
+	if not fellBack then return reply end
+	if reply.action then return reply end
+
+	-- Rescue 1: numbers written as words ("combien font douze fois huit")
+	local wantsCalc = string.find(norm, "combien", 1, true) or string.find(norm, "how much", 1, true)
+		or string.sub(norm, 1, 7) == "what is" or set["fois"] or set["times"]
+		or set["divise"] or set["multiplie"]
+	if wantsCalc then
+		local expr = wordNumberExpr(rawText)
+		if expr then
+			local ok, value = pcall(Brain.evalCalc, expr)
+			if ok and type(value) == "number" then
+				return deep(rawText .. " = " .. tostring(value), "word-calc")
+			end
+		end
+	end
+
+	-- Rescue 2: time / date questions
+	if set["heure"] or set["time"] or set["date"] or set["horloge"] or set["clock"] then
+		local now = os.date("*t")
+		local stamp = string.format("%02d:%02d:%02d", now.hour, now.min, now.sec)
+		local day = string.format("%04d-%02d-%02d", now.year, now.month, now.day)
+		return deep(
+			fr and ("Il est " .. stamp .. " (aujourd'hui : " .. day .. ").")
+				or ("It is " .. stamp .. " (today: " .. day .. ")."),
+			"time")
+	end
+
+	-- Rescue 3: identity questions
+	if string.find(norm, "qui es tu", 1, true) or string.find(norm, "who are you", 1, true)
+		or string.find(norm, "ton nom", 1, true) or string.find(norm, "your name", 1, true)
+		or string.find(norm, "comment tu t", 1, true) then
+		return deep(
+			fr and "Je suis Nova, l'IA embarquée de Nova Core : 100% locale, aucune API. Je connais les 6 jeux du registry, leurs 111 fonctionnalités, et je peux lancer un Auto Farm (« active l'auto farm »)."
+				or "I am Nova, the embedded AI of Nova Core: 100% local, no API calls. I know the 6 registry games and their 111 features, and I can run an Auto Farm ('start auto farm').",
+			"identity")
+	end
+
+	-- Rescue 4: smart semantic search (stems + concepts + synonyms)
+	if not (set["heure"] or set["time"]) then
+		local hits, total = Brain.smartSearch(rawText, 3)
+		if #hits > 0 then
+			local lines = {
+				fr and string.format("J'ai compris l'idée derrière ta question — la base donne %d piste(s) pertinente(s) :", total)
+					or string.format("I understood the idea behind your question — the base gives %d relevant lead(s):", total),
+			}
+			for _, hit in ipairs(hits) do
+				local e = hit.entry
+				table.insert(lines, "")
+				table.insert(lines, string.format("- %s · %s (%s) — %s", e.n, e.g, e.c, e.d or ""))
+				local steps = e.s or {}
+				if steps[1] then
+					table.insert(lines, "  → " .. steps[1])
+				end
+			end
+			table.insert(lines, "")
+			table.insert(lines, fr
+				and "Reformule avec « deep plan pour <sujet> » pour le plan complet, ou « active l'auto farm » pour farmer."
+				or "Rephrase with 'deep plan for <topic>' for the full plan, or 'start auto farm' to farm.")
+			return deep(table.concat(lines, "\n"), "smart-rescue")
+		end
+	end
+
+	return reply
+end
+
+-- <<FARMUI-START>>
+-- Smart Auto Farm UI section (Tools tab) ---------------------------------------------
+local farmSection = toolsTab:Section({ Title = "Smart Auto Farm" })
+local farmStatusPara = farmSection:Paragraph({
+	Title = "Auto Farm status",
+	Text = farmStatusText(false),
+})
+table.insert(farmStatusUpdaters, function()
+	farmStatusPara:SetText(farmStatusText(false))
+end)
+
+farmToggleHandle = farmSection:Toggle({
+	Text = "Enable Auto Farm",
+	Desc = "Brain-driven universal farm: clicks, key presses or GUI button clicks.",
+	Default = farmState.enabled,
+	Callback = function(value)
+		setFarmEnabled(value == true)
+		notify("Nova Core", farmState.enabled and "Auto Farm enabled." or "Auto Farm stopped.", farmState.enabled and "success" or "info")
+	end,
+})
+
+farmSection:Dropdown({
+	Text = "Mode",
+	Options = {
+		{ code = "Click", label = "Click (screen center)" },
+		{ code = "Key", label = "Key press" },
+		{ code = "Button", label = "GUI button by text" },
+	},
+	Default = farmState.mode,
+	Callback = function(value)
+		farmState.mode = tostring(value)
+		saveFarmSettings()
+		refreshFarmUI()
+	end,
+})
+
+farmSection:Slider({
+	Text = "Interval",
+	Min = 0.1,
+	Max = 5,
+	Step = 0.1,
+	Default = tonumber(farmState.interval) or 0.6,
+	Suffix = " s",
+	Callback = function(value)
+		farmState.interval = tonumber(value) or 0.6
+		saveFarmSettings()
+		refreshFarmUI()
+	end,
+})
+
+farmSection:Input({
+	Text = "Button text (Button mode)",
+	Placeholder = "e.g. Collect, Claim, Farm...",
+	Width = 420,
+	Callback = function(value)
+		farmState.target = tostring(value or "")
+		saveFarmSettings()
+		refreshFarmUI()
+	end,
+	Finished = function(value, _enter)
+		farmState.target = tostring(value or "")
+		saveFarmSettings()
+		refreshFarmUI()
+	end,
+})
+
+farmSection:Input({
+	Text = "Key (Key mode)",
+	Placeholder = "Single letter, e.g. F or E",
+	Width = 420,
+	Callback = function(value)
+		local k = string.upper(string.sub(tostring(value or ""), 1, 1))
+		if k ~= "" then
+			farmState.key = k
+			saveFarmSettings()
+			refreshFarmUI()
+		end
+	end,
+	Finished = function(value, _enter)
+		local k = string.upper(string.sub(tostring(value or ""), 1, 1))
+		if k ~= "" then
+			farmState.key = k
+			saveFarmSettings()
+			refreshFarmUI()
+		end
+	end,
+})
+
+farmSection:Button({
+	Text = "Refresh status",
+	Callback = function()
+		refreshFarmUI()
+	end,
+})
+farmSection:Button({
+	Text = "Start Auto Farm via Brain chat",
+	Style = "Primary",
+	Callback = function()
+		local ok, r = pcall(function()
+			return Brain.reply("active l'auto farm", brainCtx())
+		end)
+		if ok and type(r) == "table" and r.text then
+			appendBot(r.text)
+		else
+			setFarmEnabled(true)
+		end
+		refreshFarmUI()
+	end,
+})
+farmSection:Button({
+	Text = "Stop Auto Farm",
+	Callback = function()
+		setFarmEnabled(false)
+		notify("Nova Core", "Auto Farm stopped after " .. farmState.clicks .. " clicks.", "info")
+	end,
+})
+farmSection:Paragraph({
+	Title = "How the Brain farms",
+	Text = "Chat commands: 'active l'auto farm', 'démarre le farming', 'arrête le farm'.\nAsk 'comment je farm les potions ?' and Nova builds a plan from the embedded base.\nModes: Click = center of screen, Key = VirtualUser key press, Button = finds a visible GUI button containing your text and clicks it.",
+})
+refreshFarmUI()
