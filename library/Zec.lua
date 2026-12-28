@@ -1512,46 +1512,206 @@ function ZecTexture.specifications(environment)
 			end
 		end},
 		discord = {w = 128, h = 104, px = function()
-			local function smin(a, b, k)
-				local h = math.clamp(0.5 + 0.5 * (b - a) / k, 0, 1)
-				return b * (1 - h) + a * h - k * h * (1 - h)
+			-- Vrai logo Discord : path officiel rasterise hors-ligne, alpha 128x104 en base64
+			local DATA = "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+				.. "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+				.. "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+				.. "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+				.. "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+				.. "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+				.. "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+				.. "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+				.. "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+				.. "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+				.. "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+				.. "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+				.. "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+				.. "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+				.. "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+				.. "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP2+P"
+				.. "TwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAE+Pbz8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+				.. "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD0+Pz//////fAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+				.. "AAAAAAAAAAAA3/////+/j08PAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+				.. "AAAAAAAAAAAAAAAAAAAAAAAAAAA/j8////////////9fAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAF/////////////Pjy8A"
+				.. "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAE+f7///"
+				.. "/////////////98AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA3////////////////++fTwAAAAAAAAAAAAAAAAAAAAAAAAAA"
+				.. "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP5/v/////////////////////18AAAAAAAAAAAAA"
+				.. "AAAAAAAAAAAAAAAAAAAAAF//////////////////////758vAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+				.. "AAAAAAAAAAAAAAAAAAAAAAAAAAAPb9//////////////////////////3wAAAB8/P29/f39/r7+/r39/f39vPz8PAAAA3///////"
+				.. "///////////////////fbw8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/n///"
+				.. "////////////////////////////v9//////////////////////////////37///////////////////////////////58vAAAA"
+				.. "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPv///////////////////////////////////"
+				.. "//////////////////////////////////////////////////////////////////+/DwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+				.. "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAK//////////////////////////////////////////////////////////////////"
+				.. "//////////////////////////////////////+PAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+				.. "AAA/////////////////////////////////////////////////////////////////////////////////////////////////"
+				.. "//////////8/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD9//////////////////////////"
+				.. "/////////////////////////////////////////////////////////////////////////////////98PAAAAAAAAAAAAAAAA"
+				.. "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB/////////////////////////////////////////////////////////"
+				.. "/////////////////////////////////////////////////////38AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+				.. "AAAAAAAAAAAAH///////////////////////////////////////////////////////////////////////////////////////"
+				.. "/////////////////////////y8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAC/////////////////"
+				.. "////////////////////////////////////////////////////////////////////////////////////////////////vwAA"
+				.. "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAT///////////////////////////////////////////////"
+				.. "////////////////////////////////////////////////////////////////////TwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+				.. "AAAAAAAAAAAAAAAAAAAAAADf////////////////////////////////////////////////////////////////////////////"
+				.. "///////////////////////////////////////fAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAX///////"
+				.. "////////////////////////////////////////////////////////////////////////////////////////////////////"
+				.. "//////////9/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/v////////////////////////////////////"
+				.. "/////////////////////////////////////////////////////////////////////////////////+8PAAAAAAAAAAAAAAAA"
+				.. "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAf///////////////////////////////////////////////////////////////////"
+				.. "/////////////////////////////////////////////////////38AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+				.. "AA/v////////////////////////////////////////////////////////////////////////////////////////////////"
+				.. "////////////////////////7w8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAf///////////////////////////"
+				.. "////////////////////////////////////////////////////////////////////////////////////////////////fwAA"
+				.. "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/v////////////////////////////////////////////////////////"
+				.. "///////////////////////////////////////////////////////////////////vDwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+				.. "AAAAAAAAAAAAX///////////////////////////////////////////////////////////////////////////////////////"
+				.. "//////////////////////////////////////9/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADf////////////////"
+				.. "////////////////////////////////////////////////////////////////////////////////////////////////////"
+				.. "/////////98AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAX///////////////////////////////////////////////"
+				.. "/////////////////////////////////////////////////////////////////////////////////18AAAAAAAAAAAAAAAAA"
+				.. "AAAAAAAAAAAAAAAAAAAAAAC/////////////////////////////////////////////////////////////////////////////"
+				.. "////////////////////////////////////////////////////zwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH///////"
+				.. "////////////////////////////////////////////////////////////////////////////////////////////////////"
+				.. "////////////////////////LwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACP////////////////////////////////////"
+				.. "//////////////////////////////////////////////////////////////////////////////////////////////+fAAAA"
+				.. "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAO//////////////////////////////////////////////////////////////////"
+				.. "/////////////////////////////////////////////////////////////////+8PAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+				.. "AABf////////////////////////////////////////////////////////////////////////////////////////////////"
+				.. "/////////////////////////////////////18AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAK//////////////////////////"
+				.. "////////////////////////////////////////////////////////////////////////////////////////////////////"
+				.. "////////rwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP////////////////////////////////////////////////////////"
+				.. "////////////////////////////////////////////////////////////////////////////////HwAAAAAAAAAAAAAAAAAA"
+				.. "AAAAAAAAAAAAAF//////////////////////////////////////////////////////////////////////////////////////"
+				.. "//////////////////////////////////////////////////9fAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAr///////////////"
+				.. "////////////////////////////////////////////////////////////////////////////////////////////////////"
+				.. "/////////////////////68AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//////////////////////////////////////////////"
+				.. "/////////////////////////////////////////////////////////////////////////////////////////////w8AAAAA"
+				.. "AAAAAAAAAAAAAAAAAAAAAAAAT///////////////////////////////////////////////////////////////////////////"
+				.. "////////////////////////////////////////////////////////////////XwAAAAAAAAAAAAAAAAAAAAAAAAAAAACf////"
+				.. "///////////////////////////////////fby8AAAA/f9//////////////////////////////////////748/AAAAL2/P////"
+				.. "//////////////////////////////////+fAAAAAAAAAAAAAAAAAAAAAAAAAAAAAN//////////////////////////////////"
+				.. "///vbwAAAAAAAAAAAH///////////////////////////////////48PAAAAAAAAAABf7///////////////////////////////"
+				.. "/////+8AAAAAAAAAAAAAAAAAAAAAAAAAAAAf////////////////////////////////////7y8AAAAAAAAAAAAAAC/v////////"
+				.. "//////////////////////9fAAAAAAAAAAAAAAAfz////////////////////////////////////y8AAAAAAAAAAAAAAAAAAAAA"
+				.. "AAAAAF///////////////////////////////////+8vAAAAAAAAAAAAAAAAAC//////////////////////////////XwAAAAAA"
+				.. "AAAAAAAAAAAP7///////////////////////////////////bwAAAAAAAAAAAAAAAAAAAAAAAAAAn///////////////////////"
+				.. "////////////TwAAAAAAAAAAAAAAAAAAAH///////////////////////////48AAAAAAAAAAAAAAAAAAAA/////////////////"
+				.. "//////////////////+fAAAAAAAAAAAAAAAAAAAAAAAAAADf/////////////////////////////////78AAAAAAAAAAAAAAAAA"
+				.. "AAAAAN/////////////////////////vDwAAAAAAAAAAAAAAAAAAAACf/////////////////////////////////98AAAAAAAAA"
+				.. "AAAAAAAAAAAAAAAAD///////////////////////////////////TwAAAAAAAAAAAAAAAAAAAAAAX///////////////////////"
+				.. "/38AAAAAAAAAAAAAAAAAAAAAAC///////////////////////////////////w8AAAAAAAAAAAAAAAAAAAAAAAA/////////////"
+				.. "/////////////////////+8AAAAAAAAAAAAAAAAAAAAAAAAP////////////////////////HwAAAAAAAAAAAAAAAAAAAAAAAM//"
+				.. "////////////////////////////////PwAAAAAAAAAAAAAAAAAAAAAAAH//////////////////////////////////rwAAAAAA"
+				.. "AAAAAAAAAAAAAAAAAAC//////////////////////98AAAAAAAAAAAAAAAAAAAAAAAAAj///////////////////////////////"
+				.. "//9/AAAAAAAAAAAAAAAAAAAAAAAAn/////////////////////////////////9/AAAAAAAAAAAAAAAAAAAAAAAAAJ//////////"
+				.. "////////////vwAAAAAAAAAAAAAAAAAAAAAAAABv/////////////////////////////////68AAAAAAAAAAAAAAAAAAAAAAAC/"
+				.. "/////////////////////////////////28AAAAAAAAAAAAAAAAAAAAAAAAAf/////////////////////+PAAAAAAAAAAAAAAAA"
+				.. "AAAAAAAAAD//////////////////////////////////zwAAAAAAAAAAAAAAAAAAAAAAAP//////////////////////////////"
+				.. "////TwAAAAAAAAAAAAAAAAAAAAAAAAB//////////////////////38AAAAAAAAAAAAAAAAAAAAAAAAAP///////////////////"
+				.. "////////////////AAAAAAAAAAAAAAAAAAAAAAAP//////////////////////////////////9/AAAAAAAAAAAAAAAAAAAAAAAA"
+				.. "AH//////////////////////rwAAAAAAAAAAAAAAAAAAAAAAAABP//////////////////////////////////8fAAAAAAAAAAAA"
+				.. "AAAAAAAAAD///////////////////////////////////48AAAAAAAAAAAAAAAAAAAAAAAAAv/////////////////////+/AAAA"
+				.. "AAAAAAAAAAAAAAAAAAAAAH///////////////////////////////////z8AAAAAAAAAAAAAAAAAAAAAX///////////////////"
+				.. "////////////////zwAAAAAAAAAAAAAAAAAAAAAAAADv//////////////////////8AAAAAAAAAAAAAAAAAAAAAAAAAr///////"
+				.. "////////////////////////////XwAAAAAAAAAAAAAAAAAAAAB/////////////////////////////////////HwAAAAAAAAAA"
+				.. "AAAAAAAAAAAAP////////////////////////08AAAAAAAAAAAAAAAAAAAAAAA////////////////////////////////////9/"
+				.. "AAAAAAAAAAAAAAAAAAAAAH////////////////////////////////////9/AAAAAAAAAAAAAAAAAAAAAACf////////////////"
+				.. "////////vwAAAAAAAAAAAAAAAAAAAAAAX////////////////////////////////////38AAAAAAAAAAAAAAAAAAAAAv///////"
+				.. "/////////////////////////////+8fAAAAAAAAAAAAAAAAAAAAL///////////////////////////PwAAAAAAAAAAAAAAAAAA"
+				.. "AA/v////////////////////////////////////vwAAAAAAAAAAAAAAAAAAAAC/////////////////////////////////////"
+				.. "/78AAAAAAAAAAAAAAAAAAA/P///////////////////////////fDwAAAAAAAAAAAAAAAAAAn///////////////////////////"
+				.. "//////////+/AAAAAAAAAAAAAAAAAAAAAL///////////////////////////////////////58AAAAAAAAAAAAAAAAAn///////"
+				.. "///////////////////////PDwAAAAAAAAAAAAAAAF///////////////////////////////////////78AAAAAAAAAAAAAAAAA"
+				.. "AAAAz////////////////////////////////////////58PAAAAAAAAAAAAD6/////////////////////////////////PHwAA"
+				.. "AAAAAAAAAACP////////////////////////////////////////3wAAAAAAAAAAAAAAAAAAAAD/////////////////////////"
+				.. "/////////////////99fAAAAAAAAD1/v///////////////////////////////////vfw8AAAAAAABPz///////////////////"
+				.. "////////////////////////AAAAAAAAAAAAAAAAAAAAAP/////////////////////////////////////////////vr39/f6/v"
+				.. "/////////////////////////////////////////79/f3+f3/////////////////////////////////////////////8AAAAA"
+				.. "AAAAAAAAAAAAAAAA////////////////////////////////////////////////////////////////////////////////////"
+				.. "/////////////////////////////////////////////////////////////////wAAAAAAAAAAAAAAAAAAAAD/////////////"
+				.. "////////////////////////////////////////////////////////////////////////////////////////////////////"
+				.. "////////////////////////////////////AAAAAAAAAAAAAAAAAAAAAP//////////////////////////////////////////"
+				.. "////////////////////////////////////////////////////////////////////////////////////////////////////"
+				.. "//////8AAAAAAAAAAAAAAAAAAAAA////////////////////////////////////////////////////////////////////////"
+				.. "/////////////////////////////////////////////////////////////////////////////wAAAAAAAAAAAAAAAAAAAAD/"
+				.. "////////////////////////////////////////////////////////////////////////////////////////////////////"
+				.. "////////////////////////////////////////////////AAAAAAAAAAAAAAAAAAAAAP//////////////////////////////"
+				.. "////////////////////////////////////////////////////////////////////////////////////////////////////"
+				.. "//////////////////8AAAAAAAAAAAAAAAAAAAAA////////////////////////////////////////////////////////////"
+				.. "/////////////////////////////////////////////////////////////////////////////////////////wAAAAAAAAAA"
+				.. "AAAAAAAAAADf////////////////////////////////////////////////////////////////////////////////////////"
+				.. "///////////////////////////////////////////////////////////fAAAAAAAAAAAAAAAAAAAAAL//////////////////"
+				.. "////////////////////////////////////////////////////////////////////////////////////////////////////"
+				.. "/////////////////////////////78AAAAAAAAAAAAAAAAAAAAAv///////////////////////////////////////////////"
+				.. "////////////////////////////////////////////////////////////////////////////////////////////////////"
+				.. "vwAAAAAAAAAAAAAAAAAAAAC///////////////////////////////////+v3///////////////////////////////////////"
+				.. "/////////////////////////////////9+v//////////////////////////////////+/AAAAAAAAAAAAAAAAAAAAAI//////"
+				.. "///////////////////////////vXwAAT7//////////////////////////////////////////////////////////////////"
+				.. "/68/AABv/////////////////////////////////38AAAAAAAAAAAAAAAAAAAAAT////////////////////////////////68P"
+				.. "AAAAAB9/3///////////////////////////////////////////////////////////338fAAAAAA/f////////////////////"
+				.. "////////////TwAAAAAAAAAAAAAAAAAAAAAAL8///////////////////////////////+9/DwAAAAAAL4/f////////////////"
+				.. "///////////////////////////////////fjy8AAAAAAA9/7///////////////////////////////zy8AAAAAAAAAAAAAAAAA"
+				.. "AAAAAAAAD4/////////////////////////////////fXw8AAAAAAAAvb6//////////////////////////////////////////"
+				.. "/79vLwAAAAAAAA9/7////////////////////////////////48PAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/f////////////////"
+				.. "////////////////738PAAAAAAAAAAAvb5/P/////////////////////////////8+fbz8AAAAAAAAAAB9/7///////////////"
+				.. "/////////////////98/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA9///////////////////////////////////+fPwAAAAAA"
+				.. "AAAAAAAAHz9vf4+/v7+/v7+/v7+/n39vPy8AAAAAAAAAAAAAAD+f//////////////////////////////////9/DwAAAAAAAAAA"
+				.. "AAAAAAAAAAAAAAAAAAAAAAAAAAAvv/////////////////////////////////9/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+				.. "AAAAAAAAAAAAAAAAAAAAn/////////////////////////////////+/LwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+				.. "X9//////////////////////////////7w8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAf7///////"
+				.. "///////////////////////fXwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD3/v////////////////////////"
+				.. "//9/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB////////////////////////////vfwAAAAAA"
+				.. "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA9/7///////////////////////3w8AAAAAAAAAAAAAAAAAAAAAAAAA"
+				.. "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/v///////////////////////vfw8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+				.. "AAAAAAAAAAAAAAAAAAAPf+////////////////////9PAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+				.. "AAAAAF/////////////////////vfw8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD3/f////"
+				.. "////////////vwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAL/////////////////ffw8A"
+				.. "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABfv////////////+8fAAAAAAAAAAAAAAAA"
+				.. "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH+////////////+/XwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+				.. "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH4/v////////bwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+				.. "AAAAAAAAAAAAAAAAAAAAb////////++PHwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+				.. "AAAAAAAAAAAAAABPn+///78AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAv///759P"
+				.. "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD0+fDwAAAAAA"
+				.. "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAfn08AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+				.. "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+				.. "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+				.. "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+				.. "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+				.. "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+				.. "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+				.. "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+				.. "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+				.. "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+				.. "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+				.. "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+				.. "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+				.. "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+				.. "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+				.. "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+				.. "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="
+			local lookup, alpha = {}, {}
+			do
+				local chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+				for i = 1, #chars do lookup[string.sub(chars, i, i)] = i - 1 end
 			end
-			local function ell(x, y, cx, cy, rx, ry)
-				local dx, dy = (x - cx) / rx, (y - cy) / ry
-				return (math.sqrt(dx * dx + dy * dy) - 1) * math.min(rx, ry)
-			end
-			local function circ(x, y, cx, cy, r)
-				return math.sqrt((x - cx) ^ 2 + (y - cy) ^ 2) - r
-			end
-			local function superell(x, y, cx, cy, rx, ry, n)
-				local dx, dy = math.abs(x - cx) / rx, math.abs(y - cy) / ry
-				return ((dx ^ n + dy ^ n) ^ (1 / n) - 1) * math.min(rx, ry)
-			end
-			local function field(x, y)
-				-- Clyde v9, pense pour la miniature (32px dans le bouton) : traits epais,
-				-- oreilles qui depassent nettement, sourire etroit bien sous les yeux.
-				-- (v8 illisible en jeu : oreilles noyees + sourire soude aux yeux a 24px)
-				local d = superell(x, y, 64, 54, 52, 42, 2.4)
-				d = math.max(d, ell(x, y, 64, 50, 55, 45))
-				d = smin(d, circ(x, y, 26, 24, 13), 5)
-				d = smin(d, circ(x, y, 102, 24, 13), 5)
-				d = math.max(d, -circ(x, y, 64, -14, 36))
-				d = math.max(d, -ell(x, y, 46, 56, 6.8, 9.6))
-				d = math.max(d, -ell(x, y, 82, 56, 6.8, 9.6))
-				if y > 64 and math.abs(x - 64) < 7.5 then
-					local band = math.abs(math.sqrt((x - 64) ^ 2 + (y - 62) ^ 2) - 9.5) - 2.4
-					d = math.max(d, -band)
-				end
-				return d
-			end
-			return function(x, y)
-				local inside = 0
-				for _, sx in ipairs({0.25, 0.75}) do
-					for _, sy in ipairs({0.25, 0.75}) do
-						if field(x + sx, y + sy) < 0 then inside += 1 end
+			local acc, accbits, oi = 0, 0, 0
+			for i = 1, #DATA do
+				local c = string.sub(DATA, i, i)
+				if c ~= "=" then
+					acc = acc * 64 + lookup[c]
+					accbits += 6
+					if accbits >= 8 then
+						accbits -= 8
+						oi += 1
+						alpha[oi] = math.floor(acc / (2 ^ accbits)) % 256
+						acc %= 2 ^ accbits
 					end
 				end
-				return 255, 255, 255, inside * 63.75
+			end
+			return function(x, y)
+				return 255, 255, 255, alpha[y * 128 + x + 1] or 0
 			end
 		end},
 		glow = {w = 256, h = 256, px = function()
@@ -1711,7 +1871,7 @@ end
 
 function ZecTexture.create(environment, utility, refresh)
 	local texture = {
-		cache = {}, folder = "ZecUI/zec/tex", version = "v9", specs = ZecTexture.specifications(environment),
+		cache = {}, folder = "ZecUI/zec/tex", version = "v10", specs = ZecTexture.specifications(environment),
 		buckets = table.clone(TEXTURE_BUCKETS), kinds = {rim9 = 14, gloss9 = 14, tile9 = 15, plate9 = 14},
 		tracked = utility.newReg(),
 	}
