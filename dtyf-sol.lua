@@ -19,6 +19,9 @@
 	   Settings (+ Theme/Config automatiques de la library).
 	7) Smart Brain v2: stemming FR/EN, concepts, synthese semantique sur
 	   paraphrases jamais vues + Auto Farm universel pilote par le chat.
+	8) Script Forge (generation de scripts complets) + Learning Brain:
+	   chaque demande est analysee, les synonymes sont appris et le
+	   niveau du cerveau monte avec l'usage (persistant, 100% local).
 
 	Lancement : execute ce fichier dans ton executor, dans n'importe quel jeu.
 	La library et le registry sont embarques: rien a telecharger.
@@ -18002,9 +18005,8 @@ local SYNONYMS = {
 	["trefle"] = "clover",
 	["billets"] = "tickets",
 	["ticket"] = "tickets",
-	["des"] = "dice",
 	["dice"] = "dice",
-	["de"] = "dice",
+	["degres"] = "dice",
 	["rare"] = "rare",
 	["epique"] = "epic",
 	["legendaire"] = "legendary",
@@ -21107,7 +21109,7 @@ function Brain.smartSearch(query, limit)
 		if nn ~= "" and #nn >= 4 and string.find(normTxt, nn, 1, true) then
 			score += 3
 		end
-		if score >= 3 then
+		if score >= 2 then
 			table.insert(results, { entry = e, score = score })
 		end
 	end
@@ -22107,3 +22109,573 @@ function Brain.reply(raw, ctx)
 	end
 	return prevReplyV3(raw, ctx)
 end
+
+-- ======================================================================
+-- NOVA CORE — Learning Brain (v4)
+-- Every request makes Nova stronger, locally:
+--   * interactions are logged (success/fallback, concepts, vocabulary)
+--   * when a failed phrasing is followed by a successful rephrase, the
+--     new words are LEARNED as synonyms (merged into SYNONYMS, persisted)
+--   * knowledge entries that keep answering you get boosted in ranking
+--   * unknown words from failed asks are remembered as unknowns
+--   * explicit teaching: "quand je dis X ca veut dire Y" / "X means Y"
+--   * a Brain Level (XP) grows with use; ask "qu'as-tu appris ?"
+-- Everything lives in brain_memory.json (NovaCore folder), no network.
+-- ======================================================================
+
+local LEARN_STOP = {
+	le = true, la = true, les = true, de = true, des = true, du = true,
+	un = true, une = true, et = true, est = true, the = true, a = true,
+	an = true, ["and"] = true, ["or"] = true, is = true, are = true, je = true,
+	tu = true, il = true, elle = true, on = true, que = true, qui = true,
+	quoi = true, comment = true, how = true, what = true, please = true,
+	stp = true, merci = true, pour = true, avec = true, dans = true,
+	sur = true, au = true, aux = true, ce = true, cet = true, cette = true,
+	mon = true, ton = true, son = true, mes = true, tes = true, my = true,
+	your = true, me = true, moi = true, toi = true, dis = true, dit = true,
+	say = true, tell = true, fais = true, faire = true, veux = true,
+	veut = true, want = true, need = true, faut = true,
+}
+
+local function learnStore(ctx)
+	if ctx and type(ctx.memory) == "table" then return ctx.memory end
+	if type(memory) == "table" then return memory end
+	return nil
+end
+
+local function contentTokens(norm)
+	local out, seen = {}, {}
+	for _, tok in ipairs(Brain.tokensOf(norm)) do
+		if #tok >= 3 and not LEARN_STOP[tok] and not seen[tok] then
+			seen[tok] = true
+			table.insert(out, tok)
+		end
+	end
+	return out, seen
+end
+
+local function initLearnData(store)
+	if type(store) ~= "table" then return nil end
+	local L = store.learnData
+	if type(L) ~= "table" then
+		L = {
+			requests = 0,
+			successes = 0,
+			associations = 0,
+			synLearned = {},
+			wordFreq = {},
+			conceptBoost = {},
+			goalBoost = {},
+			unknowns = {},
+			lastFallbackTokens = nil,
+		}
+		store.learnData = L
+	end
+	if type(L.synLearned) ~= "table" then L.synLearned = {} end
+	if type(L.wordFreq) ~= "table" then L.wordFreq = {} end
+	if type(L.conceptBoost) ~= "table" then L.conceptBoost = {} end
+	if type(L.goalBoost) ~= "table" then L.goalBoost = {} end
+	if type(L.unknowns) ~= "table" then L.unknowns = {} end
+	L.requests = tonumber(L.requests) or 0
+	L.successes = tonumber(L.successes) or 0
+	L.associations = tonumber(L.associations) or 0
+	return L
+end
+
+local function persistMemory()
+	pcall(function()
+		if saveMemory then saveMemory() end
+	end)
+end
+
+local function countKeys(t)
+	local n = 0
+	for _ in pairs(t or {}) do n += 1 end
+	return n
+end
+
+local function applyLearnedSynonyms(store)
+	local L = initLearnData(store)
+	if not L then return 0 end
+	local n = 0
+	for fromWord, toWord in pairs(L.synLearned) do
+		SYNONYMS[fromWord] = toWord
+		if not SYNONYMS_REVERSE[toWord] then
+			SYNONYMS_REVERSE[toWord] = fromWord
+		end
+		n += 1
+	end
+	return n
+end
+
+local function learningXP(L)
+	if not L then return 0, 1 end
+	local xp = (L.requests or 0)
+		+ (L.successes or 0) * 2
+		+ countKeys(L.synLearned) * 3
+		+ (L.associations or 0) * 5
+	local level = 1 + math.floor(math.sqrt(xp) / 3)
+	return xp, level
+end
+
+local function topBoosted(map, limit)
+	local arr = {}
+	for k, v in pairs(map or {}) do
+		table.insert(arr, { k = k, v = tonumber(v) or 0 })
+	end
+	table.sort(arr, function(x, y) return x.v > y.v end)
+	local out = {}
+	for i = 1, math.min(limit or 3, #arr) do
+		out[i] = arr[i]
+	end
+	return out
+end
+
+function Brain.learningSummary(fr, store)
+	local L = initLearnData(store)
+	if not L then
+		return fr and "Pas encore de données d'apprentissage." or "No learning data yet."
+	end
+	local xp, level = learningXP(L)
+	local synCount = countKeys(L.synLearned)
+	local lines = {}
+	if fr then
+		table.insert(lines, string.format("Niveau de cerveau Nova : %d (XP %d).", level, xp))
+		table.insert(lines, string.format("Demandes analysées : %d · réussies : %d · associations apprises : %d.",
+			L.requests, L.successes, L.associations))
+		table.insert(lines, string.format("Synonymes appris : %d.", synCount))
+		local shown = 0
+		for fromWord, toWord in pairs(L.synLearned) do
+			if shown < 6 then
+				table.insert(lines, string.format("  · %s = %s", fromWord, toWord))
+				shown += 1
+			end
+		end
+		local topConcepts = topBoosted(L.conceptBoost, 4)
+		if #topConcepts > 0 then
+			local parts = {}
+			for _, row in ipairs(topConcepts) do
+				table.insert(parts, string.format("%s(%d)", row.k, row.v))
+			end
+			table.insert(lines, "Concepts renforcés : " .. table.concat(parts, ", "))
+		end
+		local topGoals = topBoosted(L.goalBoost, 3)
+		if #topGoals > 0 then
+			local parts = {}
+			for _, row in ipairs(topGoals) do
+				table.insert(parts, string.format("%s(x%d)", row.k, row.v))
+			end
+			table.insert(lines, "Fiches renforcées : " .. table.concat(parts, ", "))
+		end
+		if #L.unknowns > 0 then
+			table.insert(lines, string.format("Mots inconnus en attente : %d (ex : %s).",
+				#remainingUnknowns(L), table.concat(firstUnknowns(L, 6), ", ")))
+		end
+		table.insert(lines, "Continue de me parler : chaque demande m'apprend quelque chose.")
+	else
+		table.insert(lines, string.format("Nova Brain level: %d (XP %d).", level, xp))
+		table.insert(lines, string.format("Requests analysed: %d · successful: %d · learned associations: %d.",
+			L.requests, L.successes, L.associations))
+		table.insert(lines, string.format("Learned synonyms: %d.", synCount))
+		local shown = 0
+		for fromWord, toWord in pairs(L.synLearned) do
+			if shown < 6 then
+				table.insert(lines, string.format("  · %s = %s", fromWord, toWord))
+				shown += 1
+			end
+		end
+		local topConcepts = topBoosted(L.conceptBoost, 4)
+		if #topConcepts > 0 then
+			local parts = {}
+			for _, row in ipairs(topConcepts) do
+				table.insert(parts, string.format("%s(%d)", row.k, row.v))
+			end
+			table.insert(lines, "Boosted concepts: " .. table.concat(parts, ", "))
+		end
+		local topGoals = topBoosted(L.goalBoost, 3)
+		if #topGoals > 0 then
+			local parts = {}
+			for _, row in ipairs(topGoals) do
+				table.insert(parts, string.format("%s(x%d)", row.k, row.v))
+			end
+			table.insert(lines, "Boosted entries: " .. table.concat(parts, ", "))
+		end
+		if #L.unknowns > 0 then
+			table.insert(lines, string.format("Pending unknown words: %d (e.g. %s).",
+				#remainingUnknowns(L), table.concat(firstUnknowns(L, 6), ", ")))
+		end
+		table.insert(lines, "Keep talking to me: every request teaches me something.")
+	end
+	return table.concat(lines, "\n")
+end
+
+function remainingUnknowns(L)
+	local out = {}
+	for _, w in ipairs(L.unknowns or {}) do
+		if not L.synLearned[w] then
+			table.insert(out, w)
+		end
+	end
+	return out
+end
+
+function firstUnknowns(L, limit)
+	local rem = remainingUnknowns(L)
+	local out = {}
+	for i = 1, math.min(limit or 6, #rem) do
+		out[i] = rem[i]
+	end
+	return out
+end
+
+Brain.applyLearnedSynonyms = function()
+	return applyLearnedSynonyms(learnStore(nil))
+end
+Brain.learningXP = function(store)
+	return learningXP(initLearnData(store or learnStore(nil)))
+end
+
+-- Ranking boost: entries that keep answering you rise to the top -----------
+local prevSmartSearch = Brain.smartSearch
+function Brain.smartSearch(query, limit)
+	local hits, total = prevSmartSearch(query, limit)
+	local L = initLearnData(learnStore(nil))
+	if L and #hits > 1 and countKeys(L.goalBoost) > 0 then
+		table.sort(hits, function(x, y)
+			local bx = (tonumber(L.goalBoost[x.entry.id]) or 0) * 2
+			local by = (tonumber(L.goalBoost[y.entry.id]) or 0) * 2
+			if x.score + bx ~= y.score + by then
+				return x.score + bx > y.score + by
+			end
+			return x.score > y.score
+		end)
+	end
+	return hits, total
+end
+
+local prevTopKbHits = topKbHits
+topKbHits = function(query, limit, useSynonyms, minScore)
+	local hits, total = prevTopKbHits(query, limit, useSynonyms, minScore)
+	local L = initLearnData(learnStore(nil))
+	if L and #hits > 1 and countKeys(L.goalBoost) > 0 then
+		table.sort(hits, function(x, y)
+			local bx = (tonumber(L.goalBoost[x.entry.id]) or 0) * 2
+			local by = (tonumber(L.goalBoost[y.entry.id]) or 0) * 2
+			if x.score + bx ~= y.score + by then
+				return x.score + bx > y.score + by
+			end
+			return x.score > y.score
+		end)
+	end
+	return hits, total
+end
+
+-- Boot: restore previously learned synonyms into the live dictionary -------
+do
+	local bootStore = learnStore(nil)
+	if bootStore then
+		initLearnData(bootStore)
+		applyLearnedSynonyms(bootStore)
+	end
+end
+
+-- Explicit teaching: "quand je dis X ca veut dire Y" / "X means Y" -----------
+local function tryTeachMapping(rawText, norm, fr)
+	local marker = nil
+	for _, m in ipairs({ "veut dire", "signifie", "means", "mean that" }) do
+		if string.find(norm, m, 1, true) then
+			marker = m
+			break
+		end
+	end
+	if not marker then return nil end
+	local idx = string.find(norm, marker, 1, true)
+	local before = string.sub(norm, 1, idx - 1)
+	local after = string.sub(norm, idx + #marker)
+	local beforeToks = contentTokens(before)
+	local afterToks = contentTokens(after)
+	local fromWord = beforeToks[#beforeToks]
+	local toWord = afterToks[1]
+	if not fromWord or not toWord or fromWord == toWord then return nil end
+	return fromWord, toWord
+end
+
+local LEARN_STATUS_WORDS = {
+	appris = true, apprend = true, learned = true, learning = true,
+	amelioration = true, progress = true,
+}
+
+local function wantsLearningStatus(set)
+	for w in pairs(LEARN_STATUS_WORDS) do
+		if set[w] then return true end
+	end
+	local frContext = set["tu"] or set["ton"] or set["ta"]
+	if frContext and (set["niveau"] or set["level"] or set["fort"] or set["puissant"]) then
+		return true
+	end
+	local enContext = set["you"] or set["your"]
+	if enContext and (set["strong"] or set["stronger"] or set["powerful"]) then
+		return true
+	end
+	return false
+end
+
+local function isKnownWord(tok, L)
+	if CONCEPTS and conceptsOfToken(tok) then
+		for _ in pairs(conceptsOfToken(tok)) do return true end
+	end
+	if SYNONYMS[tok] or SYNONYMS_REVERSE[tok] then return true end
+	if L and L.synLearned[tok] then return true end
+	return false
+end
+
+-- Learning wrapper (v4): wraps Forge wrapper --------------------------------
+local prevReplyV4 = Brain.reply
+function Brain.reply(raw, ctx)
+	ctx = ctx or {}
+	local rawText = tostring(raw or "")
+	local norm = Brain.normalize(rawText)
+	local set = tokenSetOf(norm)
+	local fr = isFrSmart(norm, set)
+	local store = learnStore(ctx)
+	local L = initLearnData(store)
+
+	local function deep(text, tag)
+		return { text = text, trace = { "intent=learning", "source=" .. tostring(tag or "brain-v4") } }
+	end
+
+	if L then
+		-- Explicit vocabulary teaching
+		local fromWord, toWord = tryTeachMapping(rawText, norm, fr)
+		if fromWord then
+			L.synLearned[fromWord] = toWord
+			SYNONYMS[fromWord] = toWord
+			if not SYNONYMS_REVERSE[toWord] then
+				SYNONYMS_REVERSE[toWord] = fromWord
+			end
+			L.requests += 1
+			L.successes += 1
+			L.associations += 1
+			persistMemory()
+			local _xp, lvl = learningXP(L)
+			return deep(
+				fr and string.format("Noté et retenu : « %s » = « %s ». Je l'utiliserai dans mes recherches. Niveau de cerveau : %d.", fromWord, toWord, lvl)
+					or string.format("Noted and learned: '%s' = '%s'. I will use it in my searches. Brain level: %d.", fromWord, toWord, lvl),
+				"teach-mapping")
+		end
+		-- Learning status report
+		if wantsLearningStatus(set) then
+			L.requests += 1
+			L.successes += 1
+			persistMemory()
+			return deep(Brain.learningSummary(fr, store), "status")
+		end
+	end
+
+	local reply = prevReplyV4(raw, ctx)
+	if not L or type(reply) ~= "table" then
+		return reply
+	end
+
+	local fellBack = false
+	for _, t in ipairs(reply.trace or {}) do
+		if string.find(tostring(t), "intent=fallback", 1, true) then fellBack = true end
+	end
+
+	local toks, tokSet = contentTokens(norm)
+	L.requests += 1
+	local learnedNotes = {}
+
+	if fellBack then
+		-- Remember this phrasing + its unknown words for later association
+		L.lastFallbackTokens = toks
+		local knownUnknowns = {}
+		for _, w in ipairs(L.unknowns) do knownUnknowns[w] = true end
+		for _, tok in ipairs(toks) do
+			if #tok >= 4 and not knownUnknowns[tok] and not isKnownWord(tok, L) then
+				table.insert(L.unknowns, tok)
+				knownUnknowns[tok] = true
+			end
+		end
+		while #L.unknowns > 300 do
+			table.remove(L.unknowns, 1)
+		end
+	else
+		L.successes += 1
+		-- Word frequency + concept boosts from successful asks
+		if countKeys(L.wordFreq) < 1000 then
+			for _, tok in ipairs(toks) do
+				L.wordFreq[tok] = (L.wordFreq[tok] or 0) + 1
+			end
+		end
+		for _, tok in ipairs(toks) do
+			for cname in pairs(conceptsOfToken(tok)) do
+				L.conceptBoost[cname] = math.min(999, (L.conceptBoost[cname] or 0) + 1)
+			end
+		end
+		-- Boost the KB entry that best matches this successful ask
+		pcall(function()
+			local hits = prevSmartSearch(rawText, 1)
+			local hit = hits and hits[1]
+			if hit and hit.entry and hit.entry.id then
+				L.goalBoost[hit.entry.id] = math.min(30, (L.goalBoost[hit.entry.id] or 0) + 1)
+			end
+		end)
+		-- Association learning: previous failed phrasing -> this success
+		if type(L.lastFallbackTokens) == "table" then
+			local counterpart = nil
+			for _, tok in ipairs(toks) do
+				local inFallback = false
+				for _, ftok in ipairs(L.lastFallbackTokens) do
+					if ftok == tok then inFallback = true end
+				end
+				if not inFallback and isKnownWord(tok, L) then
+					counterpart = tok
+					break
+				end
+			end
+			if not counterpart then
+				for _, tok in ipairs(toks) do
+					local inFallback = false
+					for _, ftok in ipairs(L.lastFallbackTokens) do
+						if ftok == tok then inFallback = true end
+					end
+					if not inFallback then
+						counterpart = tok
+						break
+					end
+				end
+			end
+			if counterpart then
+				for _, ftok in ipairs(L.lastFallbackTokens) do
+					if not tokSet[ftok] and not L.synLearned[ftok] and isKnownWord(counterpart, L) then
+						L.synLearned[ftok] = counterpart
+						SYNONYMS[ftok] = counterpart
+						if not SYNONYMS_REVERSE[counterpart] then
+							SYNONYMS_REVERSE[counterpart] = ftok
+						end
+						L.associations += 1
+						if #learnedNotes < 3 then
+							table.insert(learnedNotes, ftok .. " = " .. counterpart)
+						end
+					end
+				end
+			end
+			L.lastFallbackTokens = nil
+		end
+	end
+
+	local _xp, lvl = learningXP(L)
+	table.insert(reply.trace or {}, "learn=req" .. L.requests .. " lvl" .. lvl)
+	if #learnedNotes > 0 then
+		local note = fr
+			and ("\n[Nova a appris : " .. table.concat(learnedNotes, ", ") .. " — retenu pour la suite.]")
+			or ("\n[Nova learned: " .. table.concat(learnedNotes, ", ") .. " — remembered for next time.]")
+		reply.text = tostring(reply.text or "") .. note
+	end
+	persistMemory()
+	if refreshLearningUI then
+		pcall(refreshLearningUI)
+	end
+	return reply
+end
+
+-- <<LEARNUI-START>>
+-- Nova Learning UI (Tools tab) --------------------------------------------------
+local learningUpdaters = {}
+function refreshLearningUI()
+	local store = learnStore(nil)
+	local L = initLearnData(store)
+	if not L then return end
+	for _, fn in ipairs(learningUpdaters) do
+		pcall(fn, L)
+	end
+end
+
+local learnSection = toolsTab:Section({ Title = "Nova Learning" })
+local learnPara = learnSection:Paragraph({
+	Title = "Brain level",
+	Text = "Learning starts with your first request...",
+})
+table.insert(learningUpdaters, function(L)
+	local xp, lvl = learningXP(L)
+	local lines = {
+		string.format("Brain level %d (XP %d)", lvl, xp),
+		string.format("Requests: %d · successful: %d · associations: %d", L.requests, L.successes, L.associations),
+		string.format("Learned synonyms: %d · unknown words: %d", countKeys(L.synLearned), #remainingUnknowns(L)),
+	}
+	local topConcepts = topBoosted(L.conceptBoost, 3)
+	if #topConcepts > 0 then
+		local parts = {}
+		for _, row in ipairs(topConcepts) do
+			table.insert(parts, string.format("%s(%d)", row.k, row.v))
+		end
+		table.insert(lines, "Top concepts: " .. table.concat(parts, ", "))
+	end
+	learnPara:SetText(table.concat(lines, "\n"))
+end)
+
+learnSection:Button({
+	Text = "What did you learn?",
+	Style = "Primary",
+	Callback = function()
+		local ok, r = pcall(function()
+			return Brain.reply("qu'as-tu appris ?", brainCtx())
+		end)
+		if ok and type(r) == "table" and r.text then
+			appendBot(r.text)
+		end
+	end,
+})
+learnSection:Button({
+	Text = "Export learning data (JSON)",
+	Callback = function()
+		local store = learnStore(nil)
+		local L = initLearnData(store)
+		if L then
+			local payload = {
+				requests = L.requests,
+				successes = L.successes,
+				associations = L.associations,
+				synLearned = L.synLearned,
+				conceptBoost = L.conceptBoost,
+				goalBoost = L.goalBoost,
+				unknowns = L.unknowns,
+			}
+			local ok, encoded = pcall(function()
+				return HttpService:JSONEncode(payload)
+			end)
+			if ok then
+				copyWithNotify(encoded, "Learning data copied")
+			else
+				notify("Nova Core", "JSON encode failed.", "bad")
+			end
+		end
+	end,
+})
+local learnResetArmedAt = 0
+learnSection:Button({
+	Text = "Reset learning data",
+	Callback = function()
+		local now = os.clock()
+		if now - learnResetArmedAt > 4 or learnResetArmedAt == 0 then
+			learnResetArmedAt = now
+			notify("Nova Core", "Click again within 4 seconds to confirm reset.", "info")
+			return
+		end
+		learnResetArmedAt = 0
+		local store = learnStore(nil)
+		if store then
+			store.learnData = nil
+			initLearnData(store)
+			persistMemory()
+		end
+		refreshLearningUI()
+		notify("Nova Core", "Learning data reset. Nova starts fresh.", "success")
+	end,
+})
+learnSection:Paragraph({
+	Title = "How Nova learns",
+	Text = "Every chat request is analysed locally.\nFailed phrasing + successful rephrase = new synonym learned forever.\nTeach it: 'quand je dis trukmuch ca veut dire potion' or 'when I say PIT it means sell'.\nEntries and concepts that answer you well get boosted in future searches.\nAll learning is stored in NovaCore/brain_memory.json — nothing leaves your PC.",
+})
+refreshLearningUI()
