@@ -369,7 +369,7 @@ local noopFunction = function() end
 
 function ZECWindow.create(environment, nova, layout, parent)
 	if type(nova) ~= "table" or type(nova.CreateWindow) ~= "function" then
-		environment.warn("[ZEC Hub] library Nova non chargee - interface indisponible")
+		environment.warn("[ZEC Hub] Nova library not loaded - interface unavailable")
 		local window = {Groups = {}, NovaTabs = {}, Destroyed = true}
 		setmetatable(window, {__index = function() return noopFunction end})
 		return window, {}
@@ -9093,7 +9093,7 @@ function NovaWindow.createClass(environment, nova)
 				elseif environment.syn and environment.syn.write_clipboard then environment.syn.write_clipboard(link); copied = true end
 			end)
 			nova.Sound.play("click")
-			window:Notify({Title = "Discord", Text = copied and "Lien d'invitation copie !" or link, Kind = "info", Duration = 4})
+			window:Notify({Title = "Discord", Text = copied and "Invite link copied!" or link, Kind = "info", Duration = 4})
 		end)
 		window.DiscordButton = discordButton
 		discordButton.Visible = not window.SidebarCollapsed
@@ -25936,10 +25936,10 @@ function ZECApplication.create(environment, parent, versions)
 	-- est bien la derniere (getgenv().__ZECBuild + toast + console)
 	environment.getgenv().__ZECBuild = "tabs-4"
 	environment.pcall(function()
-		environment.warn("[ZEC Hub] build tabs-4 charge - fix onglets actif")
+		environment.warn("[ZEC Hub] build tabs-4 loaded - active tabs fix")
 	end)
 	environment.pcall(function()
-		window:Notify({Title = "ZEC Hub", Text = "build tabs-4 actif", Duration = 5})
+		window:Notify({Title = "ZEC Hub", Text = "build tabs-4 active", Duration = 5})
 	end)
 	for _, group in ipairs(window.Groups) do translation.bind(group.Label, group.Key) end
 	for name, tab in pairs(tabs) do translation.bind(tab.Label, name) end
