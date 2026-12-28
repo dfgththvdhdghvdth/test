@@ -1,14 +1,14 @@
 --[[
-	Exemple d'utilisation de la library ZEC (extraite de Pulse Hub)
-	Charge la library depuis ce repo puis construit une fenetre de demo
-	avec tous les widgets principaux.
+	Example of how to use the ZEC library (extracted from Pulse Hub)
+	Loads the library from this repo then builds a demo window
+	with all the main widgets.
 ]]
 
 local Zec = loadstring(game:HttpGet("https://raw.githubusercontent.com/dfgththvdhdghvdth/test/main/library/Zec.lua"))()
 
 -- cree la foundation (environnement auto depuis les globales de l'executor)
 local zec = Zec.create()
-print("[Zec Demo] library v" .. tostring(zec.Version) .. " chargee")
+print("[Zec Demo] library v" .. tostring(zec.Version) .. " loaded")
 
 -- fenetre claire par defaut (base Light), accent Ocean, sidebar 208, LeftControl
 local window = zec:CreateWindow({
@@ -20,12 +20,12 @@ local window = zec:CreateWindow({
 	Size = Vector2.new(812, 584), Key = Enum.KeyCode.LeftControl,
 	SidebarWidth = 208, Scale = 0.86, Density = "Compact", SearchText = "Search", Blur = false,
 	-- ecran de chargement au demarrage (textes libres, clic pour passer)
-	Intro = { Title = "Zec Demo", Subtitle = "Chargement de la library...", Duration = 1.8 },
+	Intro = { Title = "Zec Demo", Subtitle = "Loading library...", Duration = 1.8 },
 	-- panneau profil joueur (avatar + pseudo) dans la sidebar
 	UserPanel = true, -- bouton Discord obligatoire integre automatiquement a toutes les fenetres (lien immuable, aucune option)
 })
 
--- les onglets "Theme" et "Config" sont toujours presents (groupe "Systeme", bas de la sidebar) :
+-- the "Theme" and "Config" tabs are always present ("System" group, bottom of the sidebar):
 -- Theme = apparence complete (base, accent, police, echelle, fond, sidebar...)
 -- Config = profils de config nommes + reinitialiser l'apparence + detruire l'UI
 
@@ -53,12 +53,12 @@ section:Dropdown({
 })
 
 local progress = section:ProgressBar({
-	Text = "Progression", Default = 0, Suffix = "%",
-	Callback = function(value) print("[Zec Demo] Progression:", value) end,
+	Text = "Progress", Default = 0, Suffix = "%",
+	Callback = function(value) print("[Zec Demo] Progress:", value) end,
 })
 
 section:Button({
-	Text = "Lancer la progression",
+	Text = "Start progress",
 	Callback = function()
 		task.spawn(function()
 			for i = 1, 100 do
@@ -84,18 +84,18 @@ section:Colorpicker({
 })
 
 section:Button({
-	Text = "Dialog de confirmation",
+	Text = "Confirmation dialog",
 	Callback = function()
 		window:Confirm({
 			Title = "Reinitialiser ?", Text = "Toutes les valeurs de la demo seront remises par defaut.",
-			ConfirmText = "Reinitialiser", CancelText = "Annuler",
-			Callback = function() print("[Zec Demo] dialog confirme") end,
+			ConfirmText = "Reinitialiser", CancelText = "Cancel",
+			Callback = function() print("[Zec Demo] dialog confirmed") end,
 		})
 	end,
 })
 
 section:Button({
-	Text = "Profils de config",
+	Text = "Config profiles",
 	Callback = function() window:OpenProfiles() end,
 })
 
@@ -106,11 +106,11 @@ farmSection:Dropdown({
 	Options = {{code = "coins", label = "Coins"}, {code = "gems", label = "Gems"}},
 	Default = {}, Callback = function(values) print("[Zec Demo] Targets:", #values) end,
 })
-farmSection:Label({ Text = "Farm automatique - demo de la library Zec" })
+farmSection:Label({ Text = "Auto Farm - Zec library demo" })
 
 -- notification + watermark
-window:Notify({ Title = "Zec Demo", Text = "Library Pulse Hub chargée", Kind = "success", Duration = 5 })
+window:Notify({ Title = "Zec Demo", Text = "Pulse Hub library loaded", Kind = "success", Duration = 5 })
 window:SetWatermark(true)
 window:SetWatermarkTitle("Zec Demo")
 
-print("[Zec Demo] fenetre creee - intro en cours puis LeftControl pour afficher/masquer")
+print("[Zec Demo] window created - intro playing, then LeftControl to show/hide")
