@@ -7336,7 +7336,7 @@ function NovaTexture.specifications(environment)
 				return 255, 255, 255, noise * noise * 64
 			end
 		end},
-		discord = {w = 144, h = 112, px = function()
+		discord = {w = 128, h = 104, px = function()
 			local function smin(a, b, k)
 				local h = math.clamp(0.5 + 0.5 * (b - a) / k, 0, 1)
 				return b * (1 - h) + a * h - k * h * (1 - h)
@@ -7353,17 +7353,18 @@ function NovaTexture.specifications(environment)
 				return ((dx ^ n + dy ^ n) ^ (1 / n) - 1) * math.min(rx, ry)
 			end
 			local function field(x, y)
-				-- Clyde v8 : oreilles bien detachees, echancrure centrale peu profonde,
-				-- yeux ovales et petit sourire separe (corrige le sourire soude aux yeux de la v4)
-				local d = superell(x, y, 72, 62, 55, 45, 2.2)
-				d = math.max(d, ell(x, y, 72, 58, 59, 51))
-				d = smin(d, circ(x, y, 29, 32, 14), 7)
-				d = smin(d, circ(x, y, 115, 32, 14), 7)
-				d = math.max(d, -circ(x, y, 72, -6, 32))
-				d = math.max(d, -ell(x, y, 52, 64, 5.8, 8.2))
-				d = math.max(d, -ell(x, y, 92, 64, 5.8, 8.2))
-				if y > 66 and math.abs(x - 72) < 11 then
-					local band = math.abs(math.sqrt((x - 72) ^ 2 + (y - 61) ^ 2) - 13.5) - 2.0
+				-- Clyde v9, pense pour la miniature (32px dans le bouton) : traits epais,
+				-- oreilles qui depassent nettement, sourire etroit bien sous les yeux.
+				-- (v8 illisible en jeu : oreilles noyees + sourire soude aux yeux a 24px)
+				local d = superell(x, y, 64, 54, 52, 42, 2.4)
+				d = math.max(d, ell(x, y, 64, 50, 55, 45))
+				d = smin(d, circ(x, y, 26, 24, 13), 5)
+				d = smin(d, circ(x, y, 102, 24, 13), 5)
+				d = math.max(d, -circ(x, y, 64, -14, 36))
+				d = math.max(d, -ell(x, y, 46, 56, 6.8, 9.6))
+				d = math.max(d, -ell(x, y, 82, 56, 6.8, 9.6))
+				if y > 64 and math.abs(x - 64) < 7.5 then
+					local band = math.abs(math.sqrt((x - 64) ^ 2 + (y - 62) ^ 2) - 9.5) - 2.4
 					d = math.max(d, -band)
 				end
 				return d
@@ -7535,7 +7536,7 @@ end
 
 function NovaTexture.create(environment, utility, refresh)
 	local texture = {
-		cache = {}, folder = "ZECHub/nova/tex", version = "v8", specs = NovaTexture.specifications(environment),
+		cache = {}, folder = "ZECHub/nova/tex", version = "v9", specs = NovaTexture.specifications(environment),
 		buckets = table.clone(TEXTURE_BUCKETS), kinds = {rim9 = 14, gloss9 = 14, tile9 = 15, plate9 = 14},
 		tracked = utility.newReg(),
 	}
@@ -8915,10 +8916,10 @@ function NovaWindow.createClass(environment, nova)
 			environment.Color3.fromRGB(80, 85, 155), environment.Color3.fromRGB(45, 48, 102)), Parent = discordButton})
 		local discordStroke = utility.stroke(discordButton, environment.Color3.fromRGB(150, 155, 214), 1, 0.45)
 		nova.Tex.image(discordButton, "discord", {Name = "Logo", AnchorPoint = environment.Vector2.new(1, 0.5),
-			Position = environment.UDim2.new(0.5, -5, 0.5, 0), Size = environment.UDim2.fromOffset(24, 19),
+			Position = environment.UDim2.new(0.5, -7, 0.5, 0), Size = environment.UDim2.fromOffset(32, 26),
 			ScaleType = environment.Enum.ScaleType.Fit, ZIndex = 5})
 		nova.label({Parent = discordButton, Text = "Discord", Font = nova.Font.Semi(), Size = 14,
-			Anchor = environment.Vector2.new(0, 0.5), Pos = environment.UDim2.new(0.5, 5, 0.5, 0),
+			Anchor = environment.Vector2.new(0, 0.5), Pos = environment.UDim2.new(0.5, 7, 0.5, 0),
 			Box = environment.UDim2.fromOffset(72, 20), AlignX = environment.Enum.TextXAlignment.Left,
 			Color = function() return environment.Color3.new(1, 1, 1) end, Z = 5, Name = "Label"})
 		discordButton.MouseEnter:Connect(function() if discordStroke then nova.Motion.tween(discordStroke, "Quick", {Transparency = 0.15}) end end)
