@@ -30769,14 +30769,49 @@ local function brainCtx()
 	}
 end
 
+-- Code Lab (delivered script card, right under the chat) -------------------------
 local codeSection = aiTab:AddSection("Code Lab")
+local codeStatusPara = codeSection:AddParagraph({
+	Title = "Delivered script",
+	Content = "No script yet. Ask Nova: « fais un script fly » — the generated code lands in the card below, ready to Run.",
+})
+local codeDisplay = codeSection:AddCode({
+	Title = "script.luau",
+	Language = "luau",
+	Code = "-- No script delivered yet.\n-- Ask Nova something like: \"fais un script fly\"\n-- The generated code will appear here.",
+})
+
 local codeText = ""
+local function countLines(s)
+	local n = 1
+	for _ in string.gmatch(s or "", "\n") do n += 1 end
+	return n
+end
+local function scriptTitle(code)
+	local title = string.match(code or "", "^%s*%-%-+%[%[(.-)\n") or string.match(code or "", "^%s*%-%-(.-)\n") or "script.luau"
+	title = title:gsub("^%s+", ""):gsub("%s+$", "")
+	if title == "" then title = "script.luau" end
+	return title
+end
+local function refreshCodeStatus(code)
+	if code == nil or code == "" then
+		paraSet(codeStatusPara, "No script yet. Ask Nova: « fais un script fly » — the generated code lands in the card below, ready to Run.")
+		return
+	end
+	paraSet(codeStatusPara, string.format(
+		"Script prêt : %s — %d lignes. Le code complet est dans la carte ci-dessous (et dans le champ d'édition), puis Run pour l'exécuter.\nReady: %s — %d lines. Full code in the card below (and the edit field), then press Run.",
+		scriptTitle(code), countLines(code), scriptTitle(code), countLines(code)))
+end
+
 local codeInputEl = codeSection:AddInput("NovaCodeLab", {
-	Title = "Code",
+	Title = "Code (edit)",
 	Placeholder = "Generated code lands here — edit, then Run",
 	Default = "",
 	Callback = function(value)
 		codeText = tostring(value or "")
+		pcall(function()
+			codeDisplay:SetCode(codeText)
+		end)
 	end,
 })
 
@@ -30788,6 +30823,10 @@ local function setCodeLab(code)
 			el:SetValue(codeText)
 		end
 	end)
+	pcall(function()
+		codeDisplay:SetCode(codeText)
+	end)
+	refreshCodeStatus(codeText)
 end
 
 codeSection:AddButton({
@@ -30797,7 +30836,7 @@ codeSection:AddButton({
 	Callback = function()
 		local src = codeText
 		if src == "" then
-			notify("Nova Core", "Code Lab is empty.", "info")
+			notify("Nova Core", "Code Lab is empty — ask Nova to generate a script first.", "info")
 			return
 		end
 		local fn, err = loadstring(src)
@@ -30807,6 +30846,16 @@ codeSection:AddButton({
 		end
 		task.spawn(fn)
 		notify("Nova Core", "Code executed.", "success")
+	end,
+})
+codeSection:AddButton({
+	Title = "Copy code",
+	Callback = function()
+		if codeText == "" then
+			notify("Nova Core", "Code Lab is empty — ask Nova to generate a script first.", "info")
+			return
+		end
+		copyWithNotify(codeText, "Code copied")
 	end,
 })
 
@@ -30875,6 +30924,9 @@ local function sendChat(text)
 		table.insert(chatLog, "· thinking: " .. table.concat(reply.trace, " | "))
 	end
 	handleAction(reply.action, reply)
+	if reply.code then
+		notify("Nova Core", "Script prêt — regarde le Code Lab juste sous le chat, puis Run.", "success")
+	end
 	appendBot(reply.text)
 	renderChat()
 end
@@ -30882,7 +30934,7 @@ end
 local chatDraft = ""
 local chatInputEl = chatSection:AddInput("NovaChatInput", {
 	Title = "Message",
-	Placeholder = "Ask me anything... (FR/EN)",
+	Placeholder = "Ask me anything... (FR/EN) — e.g. fais un script fly",
 	Default = "",
 	Callback = function(value)
 		chatDraft = tostring(value or "")
@@ -30913,26 +30965,36 @@ chatSection:AddButton({
 	end,
 })
 
-chatSection:AddDivider({ Width = 0.92 })
+-- Ideas (quick prompts, like the home cards of the reference UI) -----------------
+local ideasSection = aiTab:AddSection("Ideas")
+ideasSection:AddParagraph({
+	Title = "What should we build?",
+	Content = "Pick an idea — it is sent to Nova as if you typed it.",
+})
 for _, prompt in ipairs({
+	"Make me a fly script",
+	"Fais un auto farm kill all",
 	"What game am I in?",
 	"List the supported games",
 	"My FPS and ping",
 	"Scan remote features",
 	"Copy the script link",
 	"Teleport me to Anime Power 2",
-	"Make me a fly script",
-	"Fais un auto farm kill all",
 	"Help — what can you do?",
 }) do
 	local p = prompt
-	chatSection:AddButton({
+	ideasSection:AddButton({
 		Title = p,
 		Callback = function()
 			sendChat(p)
 		end,
 	})
 end
+
+-- Open on the AI Core tab, like the reference app opens on its home/chat page.
+pcall(function()
+	window:SelectTab(aiTab, true)
+end)
 
 -- Tools tab ------------------------------------------------------------------------------------------------------------
 local toolsTab = window:AddTab({ Title = "Tools" })
@@ -33572,15 +33634,25 @@ function Brain.forgeScript(rawText)
 	local hint = kbHint(rawText)
 	local lines = {
 		fr
-			and string.format("Script généré : %s. Je l'ai mis dans le Code Lab (onglet AI Core) — édite la config en haut, puis Run.", goalFr[goal] or goalEn[goal] or goal)
-			or string.format("Generated script: %s. It is in the Code Lab (AI Core tab) — tweak the config at the top, then press Run.", goalEn[goal] or goalFr[goal] or goal),
+			and string.format("Script généré : %s. Je te l'ai mis dans le Code Lab juste sous ce chat (onglet AI Core) — regarde la carte de code, édite si besoin dans le champ « Code (edit) », puis bouton Run.", goalFr[goal] or goalEn[goal] or goal)
+			or string.format("Generated script: %s. It is in the Code Lab right below this chat (AI Core tab) — check the code card, tweak it in the 'Code (edit)' field if needed, then press Run.", goalEn[goal] or goalFr[goal] or goal),
 	}
 	if hint then
 		table.insert(lines, hint)
 	end
-	table.insert(lines, fr
-		and "Cible : tes NPCs / ton jeu Studio (TakeDamage). Dans un jeu des autres, ce code ne tape que les NPCs locaux ; pour le farm là-bas, dis « active l'auto farm » ou « deep plan pour <sujet> »."
-		or "Target: your NPCs / your Studio game (TakeDamage). In other people's games this only hits local NPCs; to farm there, say 'start auto farm' or 'deep plan for <topic>'.")
+	if goal == "fly" then
+		table.insert(lines, fr
+			and "Vol : touche F pour activer/couper, WASD pour bouger (relatif caméra), E ou Espace pour monter, Q ou LeftControl pour descendre."
+			or "Fly controls: press F to toggle, WASD to move (camera-relative), E or Space to go up, Q or LeftControl to go down.")
+	elseif goal == "speed" then
+		table.insert(lines, fr
+			and "Le script booste ton WalkSpeed. Ajuste la valeur en haut du code dans le Code Lab si besoin."
+			or "The script boosts your WalkSpeed. Tweak the value at the top of the code in the Code Lab if needed.")
+	else
+		table.insert(lines, fr
+			and "Cible : tes NPCs / ton jeu Studio (TakeDamage). Dans un jeu des autres, ce code ne tape que les NPCs locaux ; pour le farm là-bas, dis « active l'auto farm » ou « deep plan pour <sujet> »."
+			or "Target: your NPCs / your Studio game (TakeDamage). In other people's games this only hits local NPCs; to farm there, say 'start auto farm' or 'deep plan for <topic>'.")
+	end
 	return {
 		text = table.concat(lines, "\n"),
 		code = code,
