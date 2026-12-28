@@ -4902,6 +4902,9 @@ function ZecWindow.createClass(environment, zec)
 			window:Close()
 		end)
 		window.CloseButton = button
+		window.MinimizeButton = window:AddHeaderButton({Name = "Minimize", Icon = "minus", Tip = "Minimize", Callback = function()
+			window:Minimize()
+		end})
 
 		if window.IsTouch then
 			button.Size = environment.UDim2.fromOffset(42, 42)
@@ -6764,6 +6767,22 @@ function ZecWindow.createClass(environment, zec)
 				end
 			end)
 		end)
+	end
+
+	function class.Minimize(window)
+		zec.trace("Minimize")
+		if window.Destroyed or not window.IsOpen then
+			return
+		end
+
+		-- Minimize: keep only the launcher visible (top-left) instead of hiding everything
+		window.LauncherOn = true
+
+		if window.SetLauncher then
+			environment.pcall(function() window:SetLauncher(true) end)
+		end
+
+		window:Close()
 	end
 
 	function class.RegistryCount(window)
