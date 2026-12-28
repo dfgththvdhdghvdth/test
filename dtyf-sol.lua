@@ -29666,7 +29666,8 @@ local window = PluentLib:CreateWindow({
 	SubTitle = "Universal Hub + Offline AI",
 	TabPosition = "Left",
 	SidebarCollapsible = true,
-	Size = UDim2.fromOffset(900, 640),
+	TabWidth = 236,
+	Size = UDim2.fromOffset(1080, 660),
 	Acrylic = false,
 	Transparency = false,
 	Theme = "Baseplate",
@@ -30735,6 +30736,12 @@ Brain.findGame = findGame
 local aiTab = window:AddTab({ Title = "AI Core" })
 local chatSection = aiTab:AddSection("Nova AI — 100% offline")
 
+local headingPara = chatSection:AddParagraph({
+	Title = "What should we build?",
+	Content = CURRENT and ("In: " .. (CURRENT.name or CURRENT.slug or "this game") .. " — ask for a fly script, an auto farm, or anything. Generated code lands in the Code Lab card below the chat.")
+		or "In this game — ask for a fly script, an auto farm, or anything. Generated code lands in the Code Lab card below the chat.",
+})
+
 local chatLog = {}
 local chatPara = chatSection:AddParagraph({
 	Title = "Chat",
@@ -30883,6 +30890,11 @@ local function appendBot(text)
 end
 
 local function handleAction(action, replyText)
+	-- Delivered code first: Forge replies carry code but no action,
+	-- so this must run even when action is nil.
+	if replyText and replyText.code then
+		setCodeLab(replyText.code)
+	end
 	if not action then return end
 	if action.type == "copy" and action.text and action.text ~= "" then
 		if copyToClipboard(action.text) then
@@ -30899,9 +30911,6 @@ local function handleAction(action, replyText)
 				notify("Nova Core", "Teleport failed.", "bad")
 			end
 		end)
-	end
-	if replyText and replyText.code then
-		setCodeLab(replyText.code)
 	end
 end
 
@@ -30968,7 +30977,7 @@ chatSection:AddButton({
 -- Ideas (quick prompts, like the home cards of the reference UI) -----------------
 local ideasSection = aiTab:AddSection("Ideas")
 ideasSection:AddParagraph({
-	Title = "What should we build?",
+	Title = "Ideas",
 	Content = "Pick an idea — it is sent to Nova as if you typed it.",
 })
 for _, prompt in ipairs({
