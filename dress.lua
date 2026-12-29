@@ -51,7 +51,7 @@ local gController = game.ReplicatedFirst:FindFirstChild("Showdown _GController")
 	
 
 
-(function()
+task.spawn(function()
 	local httpService = game:GetService("HttpService")
 	local folderName = "StarlightDTI-Config"
 	local fileName = folderName.."/settings.json"
@@ -96,7 +96,7 @@ local gController = game.ReplicatedFirst:FindFirstChild("Showdown _GController")
 	
 	loadConfig()
 	getgenv().ConfigLoaded = true
-end)()
+end)
 
 	loadstring(game:HttpGet("https://raw.githubusercontent.com/starl1ghtscripter/starlight-dti-gui/refs/heads/main/scripts/logs.lua"))()
 	loadstring(game:HttpGet("https://raw.githubusercontent.com/starl1ghtscripter/starlight-dti-gui/refs/heads/main/scripts/count-log.lua"))()
@@ -556,7 +556,7 @@ task.spawn(function()
 	})
 end)
 
-(function()
+task.spawn(function()
 	local faceIndexes = {
 		-- mm series 1:
 		["Y2KPopstar"] = 156,
@@ -650,9 +650,9 @@ end)
 	faceButton(facesHalloweenSection, "ShipwreckedSiren3PK", "Shipwrecked Siren")
 	faceButton(facesHalloweenSection, "PumpkinWitch3PK", "Pumpkin Witch")
 	faceButton(facesHalloweenSection, "TransformedLina3PK", "Transformed Lina")
-end)()
+end)
 
-(function()
+task.spawn(function()
 	local packs = {
 		{
 			Name = "Default Walk Pack",
@@ -1051,9 +1051,9 @@ end)()
 			})
 		end
 	end
-end)()
+end)
 
-(function()
+task.spawn(function()
 	local remotePref = "game.ReplicatedStorage:WaitForChild('RemoteEvents'):WaitForChild('CustomMakeup')"
 	local colorPref = "game:GetService('ReplicatedStorage'):WaitForChild('RemoteEvents'):WaitForChild('ApplyMakeupColor')"
 	
@@ -2008,9 +2008,9 @@ end)()
 			end
 		end
 	end})
-end)()
+end)
 
-(function()
+task.spawn(function()
 	local players = game.Players
 
 	local function showAll()
@@ -2030,9 +2030,9 @@ end)()
 			showAll()
 		end,
 	})
-end)()
+end)
 
-(function()
+task.spawn(function()
 	local path = "https://raw.githubusercontent.com/starl1ghtscripter/starlight-dti-gui/refs/heads/main/outfits/"
 	local presets = loadstring(game:HttpGet("https://raw.githubusercontent.com/starl1ghtscripter/starlight-dti-gui/refs/heads/main/storage/fitPresets"))()
 
@@ -2062,9 +2062,9 @@ end)()
 			})
 		end
 	end
-end)()
+end)
 
-(function()
+task.spawn(function()
 	local path = "https://raw.githubusercontent.com/starl1ghtscripter/starlight-dti-gui/refs/heads/main/outfits/"
 	local presets = loadstring(game:HttpGet("https://raw.githubusercontent.com/starl1ghtscripter/starlight-dti-gui/refs/heads/main/storage/fitPresets"))()
 
@@ -2124,11 +2124,11 @@ end)()
 			})
 		end
 	end
-end)()
+end)
 
 -- (Makeup - Developer Presets : aucun bouton dans l original, section laissee vide)
 
-(function()
+task.spawn(function()
 	local path = "https://raw.githubusercontent.com/starl1ghtscripter/starlight-dti-gui/refs/heads/main/makeup/"
 	local presets = loadstring(game:HttpGet("https://raw.githubusercontent.com/starl1ghtscripter/starlight-dti-gui/refs/heads/main/storage/makeupPresets"))()
 
@@ -2161,9 +2161,9 @@ end)()
 			})
 		end
 	end
-end)()
+end)
 
-(function()
+task.spawn(function()
 	local passNames = {
 		["CUSTOMPASS"] = "Custom Makeup",
 		["RUNFASTPASS"] = "Run Faster",
@@ -2205,9 +2205,9 @@ end)()
 			})
 		end
 	end
-end)()
+end)
 
-(function()
+task.spawn(function()
 	local items = {
 		["2YearDoll"] = {"DTI 2 Year Doll"},
 		["2YearDress"] = {"DTI 2 Year Dress"},
@@ -2256,9 +2256,9 @@ end)()
 			})
 		end
 	end
-end)()
+end)
 
-(function()
+task.spawn(function()
 	local codes
 	local success = pcall(function()
 		codes = require(game.ReplicatedStorage:WaitForChild("Content"):WaitForChild("Code"):WaitForChild("Definitions"))
@@ -2291,9 +2291,9 @@ end)()
 			end
 		end,
 	})
-end)()
+end)
 
-(function()
+task.spawn(function()
 	local btn
 	local registry
 	local success = pcall(function()
@@ -2338,9 +2338,9 @@ end)()
 			end
 		end,
 	})
-end)()
+end)
 
-(function()
+task.spawn(function()
 	local door = workspace["VIP Door"]
 
 	freeStuffSection:Button({
@@ -2351,9 +2351,9 @@ end)()
 			end
 		end,
 	})
-end)()
+end)
 
-(function()
+task.spawn(function()
 	local places = {
 		["Regular"] = 15101393044,
 		["Freeplay"] = 17481176031,
@@ -2425,9 +2425,9 @@ end)()
 			})
 		end
 	end
-end)()
+end)
 
-(function()
+task.spawn(function()
 	local remote = game.ReplicatedStorage.RemoteEvents.ChangeSkintone
 	local toggled = false
 	local default = false
@@ -2463,9 +2463,9 @@ end)()
 		end
 		task.wait(0.075)
 	end
-end)()
+end)
 
-(function()
+task.spawn(function()
 	local remote = game.ReplicatedStorage.RemoteEvents.ChangeSkintone
 	local toggled = false
 	local default = false
@@ -2521,9 +2521,9 @@ end)()
 		end
 		task.wait(0.075)
 	end
-end)()
+end)
 
-(function()
+task.spawn(function()
 	local remote = game.ReplicatedStorage.RemoteEvents.ChangeSkintone
 	local toggled = false
 	local default = false
@@ -2575,9 +2575,9 @@ end)()
 		end
 		task.wait(0.075)
 	end
-end)()
+end)
 
-(function()
+task.spawn(function()
 	local path = "https://raw.githubusercontent.com/starl1ghtscripter/starlight-dti-gui/refs/heads/main/trolls/"
 	local trollButtons = {
 		{"Floating Head", "headonly"},
@@ -2595,9 +2595,9 @@ end)()
 			})
 		end
 	end
-end)()
+end)
 
-(function()
+task.spawn(function()
 	local event = "game.ReplicatedStorage.RemoteEvents.AddVFX:FireServer(\"%s\")"
 	local box = trollVfxSection:Input({ Text = "VFX Name", Placeholder = "VFX Name" })
 	local notifCont
@@ -2630,7 +2630,7 @@ end)()
 		end,
 	})
 	trollVfxSection:Label({ Text = "WARNING! VFX Added can only be removed by resetting character." })
-end)()
+end)
 
 trollMiscSection:Input({
 	Text = "Teleport To Player", Placeholder = "Player Name",
@@ -2657,7 +2657,7 @@ trollMiscSection:Input({
 	end,
 })
 
-(function()
+task.spawn(function()
 	local image
 	local insertService = game:GetService("InsertService")
 	local function doIt()
@@ -2698,9 +2698,9 @@ trollMiscSection:Input({
 			doIt()
 		end,
 	})
-end)()
+end)
 
-(function()
+task.spawn(function()
 	-- Aucun handler dans l'original : branche sur le reset classique.
 	trollMiscSection:Button({
 		Text = "Reset Character",
@@ -2712,9 +2712,9 @@ end)()
 			end
 		end,
 	})
-end)()
+end)
 
-(function()
+task.spawn(function()
 	local cashFolder = workspace.CollectibleMoney
 	local default = false
 	
@@ -2782,9 +2782,9 @@ end)()
 			task.wait(0.1)
 		end
 	end)
-end)()
+end)
 
-(function()
+task.spawn(function()
 	if not getgenv().ConfigLoaded then
 		repeat task.wait() until getgenv().ConfigLoaded
 	end
@@ -2932,7 +2932,7 @@ end)()
 		end
 	end
 	
-end)()
+end)
 
 shoppingSection:Button({
 	Text = "Load Info",
@@ -2951,7 +2951,7 @@ shoppingSection:Button({
 	end,
 })
 
-(function()
+task.spawn(function()
 	local default = false
 	local toggled = false
 	local btn
@@ -3000,9 +3000,9 @@ shoppingSection:Button({
 		end
 		task.wait(0.1)
 	end
-end)()
+end)
 
-(function()
+task.spawn(function()
 	local default = false
 	local btn
 	local pre = "Auto Collect Immunity Idols"
@@ -3057,9 +3057,9 @@ end)()
 		end
 		task.wait(0.5)
 	end
-end)()
+end)
 
-(function()
+task.spawn(function()
 	local tbl = {
 		["completeh26c3"] = "https://raw.githubusercontent.com/starl1ghtscripter/starlight-dti-gui/refs/heads/main/scripts/h26-quest-complete.lua"
 	}
@@ -3079,7 +3079,7 @@ end)()
 			end
 		end,
 	})
-end)()
+end)
 
 scriptsSection:Button({
 	Text = "Infinite Yield",
@@ -3088,7 +3088,7 @@ scriptsSection:Button({
 	end,
 })
 
-(function()
+task.spawn(function()
 	local florist = loadstring(game:HttpGet("https://raw.githubusercontent.com/starl1ghtscripter/starlight-dti-gui/refs/heads/main/scripts/florist.lua"))()
 
 	scriptsSection:Button({
@@ -3097,9 +3097,9 @@ scriptsSection:Button({
 			florist()
 		end,
 	})
-end)()
+end)
 
-(function()
+task.spawn(function()
 	local function start()
 		loadstring(game:HttpGet("https://raw.githubusercontent.com/starl1ghtscripter/starlight-dti-gui/refs/heads/main/scripts/ssFarm/main.lua"))()
 	end
@@ -3117,7 +3117,7 @@ end)()
 			start()
 		end,
 	})
-end)()
+end)
 
 scriptsSection:Button({
 	Text = "Complete Lana Doll Quest (Freeplay Only)",
@@ -3134,7 +3134,7 @@ shopUtilsSection:Button({
 	end,
 })
 
-(function()
+task.spawn(function()
 	local boutiqueModule = loadstring(game:HttpGet("https://raw.githubusercontent.com/starl1ghtscripter/starlight-dti-gui/refs/heads/main/scripts/boutiquemodule.lua"))()
 	local items = {}
 	local boutiqueBoxes = {}
@@ -3176,9 +3176,9 @@ shopUtilsSection:Button({
 			updateBoxesFromItems({})
 		end,
 	})
-end)()
+end)
 
-(function()
+task.spawn(function()
 	local attrName = "RenderRadius"
 	local plr = game.Players.LocalPlayer
 	local box
@@ -3192,9 +3192,9 @@ end)()
 			end
 		end,
 	})
-end)()
+end)
 
-(function()
+task.spawn(function()
 	assert(hookmetamethod, "hookmetamethod not available")
 	assert(getnamecallmethod, "getnamecallmethod not available")
 	assert(fireproximityprompt, "fireproximityprompt not available")
@@ -3425,14 +3425,14 @@ end)()
 			task.wait(0.1)
 		end
 	end)
-end)()
+end)
 
 -- Catalogue : declarations forward pour les callbacks ZEC (recherche / dropdowns)
 local usingType
 local updateVisibleItemsFn = function() end
 local refreshCatalogFn = function() end
 
-(function()
+task.spawn(function()
 -- === Fenetre ZEC du catalogue (remplace l ancien Frame Catalog) ===
 	local catalogWindow = zec:CreateWindow({
 		Title = "Catalog", Subtitle = "Item Catalog", GuiName = "ZecStarlightCatalog", Initial = "C",
@@ -3669,9 +3669,9 @@ local function init()
 		updateVisibleItemsFn()
 	end
 	init()
-end)()
+end)
 
-(function()
+task.spawn(function()
 	if not getgenv().ConfigLoaded then
 		repeat task.wait() until getgenv().ConfigLoaded
 	end
@@ -3698,9 +3698,9 @@ end)()
 			end,
 		})
 	end
-end)()
+end)
 
-(function()
+task.spawn(function()
 	local themes = {
 		Pink = {
 			Background = Color3.fromRGB(212, 153, 191),
@@ -3853,9 +3853,9 @@ end)()
 			end,
 		})
 	end
-end)()
+end)
 
-(function()
+task.spawn(function()
 	local currentItem = nil
 	local currentKey = nil
 	local patternImage = nil
@@ -3983,9 +3983,9 @@ end)()
 		monitorRunning = false
 		monitor()
 	end)
-end)()
+end)
 
-(function()
+task.spawn(function()
 	local name = ""
 
 	local box = outfitRemoteSection:Input({
@@ -4001,9 +4001,9 @@ end)()
 			game.ReplicatedStorage.RemoteEvents.EquipItem:FireServer(name)
 		end,
 	})
-end)()
+end)
 
-(function()
+task.spawn(function()
 	local index = 0
 	local box
 	box = outfitRemoteSection:Input({
@@ -4029,9 +4029,9 @@ end)()
 			end,
 		})
 	end
-end)()
+end)
 
-(function()
+task.spawn(function()
 	local customIdBox = emotesCustomSection:Input({ Text = "Custom Animation ID", Placeholder = "Animation ID" })
 	local loadAnimationFn
 	local track = nil
@@ -4244,9 +4244,9 @@ end)()
 			end,
 		})
 	end
-end)()
+end)
 
-(function()
+task.spawn(function()
 	local fabrics = require(game.ReplicatedStorage.Content:WaitForChild("Patterns"))
 local patternsWindow = zec:CreateWindow({
 		Title = "Patterns", Subtitle = "", GuiName = "ZecStarlightPatterns", Initial = "P",
@@ -4349,9 +4349,9 @@ local patternsWindow = zec:CreateWindow({
 	end
 	
 	-- (fenetre ZEC fermee au depart, voir plus haut)
-end)()
+end)
 
-(function()
+task.spawn(function()
 	local makeups = require(game.ReplicatedStorage.Content:WaitForChild("ClassicMakeup"))
 local makeupsWindow = zec:CreateWindow({
 		Title = "Makeups", Subtitle = "", GuiName = "ZecStarlightMakeups", Initial = "M",
@@ -4471,4 +4471,4 @@ local makeupsWindow = zec:CreateWindow({
 	end
 	
 	-- (fenetre ZEC fermee au depart, voir plus haut)
-end)()
+end)
