@@ -6531,13 +6531,15 @@ function ZecWindow.createClass(environment, zec)
 			if character and character:IsA("Model") then
 				local realHead = character:WaitForChild("Head")
 				if realHead and realHead:IsA("MeshPart") then
-					local clone = realHead:Clone()
-					clone.Name = "HeadClone"
-					clone.Parent = parentFrame
-					local face = clone:WaitForChild("Face")
+					-- methode fiable : clone du Face (UIContainer) -> affiche la vraie tete en GUI
+					local face = realHead:WaitForChild("Face")
 					if face and face:IsA("UIContainer") then
-						face.Size = environment.UDim2.fromOffset(48, 48)
-						face.BackgroundTransparency = 1
+						local faceClone = face:Clone()
+						faceClone.Name = "HeadClone"
+						faceClone.Parent = parentFrame
+						faceClone.Size = environment.UDim2.fromOffset(48, 48)
+						faceClone.BackgroundTransparency = 1
+						faceClone.Visible = true
 					end
 				end
 			end
