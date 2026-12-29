@@ -6451,6 +6451,7 @@ function ZecWindow.createClass(environment, zec)
 		local profile = home.Profile or {}
 		local name = profile.Name or "1006"
 		local link = profile.Link or "https://haxhell.com/user/1006"
+		local avatarImg = profile.Avatar or "https://cdn.haxhell.com/avatars/avatar_Writzhub_1794156611387.webp"
 		local changelog = home.Changelog or {{Version = "v1.0", Date = "2026-12-29", Notes = "Premiere version."}}
 		local utility, theme = zec.U, zec.Theme
 
@@ -6483,13 +6484,13 @@ function ZecWindow.createClass(environment, zec)
 		local topBar = utility.new("Frame", {Name = "TopBar", Size = environment.UDim2.new(1, 0, 0, 4),
 			BorderSizePixel = 0, Parent = card})
 		theme.bind(topBar, "BackgroundColor3", "Accent")
-		-- avatar ronde avec le nom du profil
+		-- photo de profil haxhell : cadre accent en fallback + ImageLabel de l'avatar
 		local avatar = utility.new("Frame", {Name = "Avatar", Size = environment.UDim2.fromOffset(54, 54),
-			Position = environment.UDim2.fromOffset(16, 26), BorderSizePixel = 0, Parent = card})
+			Position = environment.UDim2.fromOffset(16, 26), BorderSizePixel = 0, ClipsDescendants = true, Parent = card})
 		theme.bind(avatar, "BackgroundColor3", "Accent")
 		utility.corner(avatar, 27)
-		zec.label({Parent = avatar, Text = name, Font = zec.Font.Heavy(), Size = 17,
-			AlignX = environment.Enum.TextXAlignment.Center, Box = environment.UDim2.fromScale(1, 1), Color = "OnAccent"})
+		utility.new("ImageLabel", {Name = "AvatarImg", Image = avatarImg,
+			Size = environment.UDim2.fromOffset(54, 54), BorderSizePixel = 0, BackgroundTransparency = 1, Parent = avatar})
 		-- nom du profil + plateforme
 		zec.label({Parent = card, Text = name, Font = zec.Font.Bold(), Size = 18,
 			Pos = environment.UDim2.fromOffset(84, 26), Box = environment.UDim2.new(1, -92, 0, 24), Color = "Text"})
