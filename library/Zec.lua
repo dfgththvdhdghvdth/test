@@ -6451,8 +6451,10 @@ function ZecWindow.createClass(environment, zec)
 		local profile = home.Profile or {}
 		local name = profile.Name or "1006"
 		local link = profile.Link or "https://haxhell.com/user/1006"
-		local avatarImg = profile.Avatar or "https://cdn.haxhell.com/avatars/avatar_Writzhub_1794156611387.webp"
-		local changelog = home.Changelog or {{Version = "v1.0", Date = "2026-12-29", Notes = "Premiere version."}}
+		local changelog = home.Changelog or {
+			{Version = "v1.0", Date = "2026-12-29", Notes = "Premiere version."},
+			{Version = "v1.0.1", Date = "2026-12-29", Notes = "Compatible with all executors"}
+		}
 		local utility, theme = zec.U, zec.Theme
 
 		local function openLink(url)
@@ -6472,9 +6474,9 @@ function ZecWindow.createClass(environment, zec)
 		tab.Home = true -- marque obligatoire : pas de suppression possible via l'API
 
 		-- ===== Section Profile (haxhell) =====
-		-- Banniere de profil stylee (haxhell) -> ouvre le profil 1006. Pas d'embed externe.
+		-- Banniere de profil TEXTUELE stylee (haxhell) -> ouvre le profil 1006. Pas d'image externe.
 		local profileSec = tab:Section({Title = "Profile"})
-		local card = utility.new("Frame", {Name = "HaxhellCard", Size = environment.UDim2.fromOffset(360, 110),
+		local card = utility.new("Frame", {Name = "HaxhellCard", Size = environment.UDim2.fromOffset(360, 116),
 			BorderSizePixel = 0, BackgroundTransparency = 1, Parent = profileSec.Content})
 		theme.bind(card, "BackgroundColor3", "Elevated")
 		utility.corner(card, 12)
@@ -6484,21 +6486,28 @@ function ZecWindow.createClass(environment, zec)
 		local topBar = utility.new("Frame", {Name = "TopBar", Size = environment.UDim2.new(1, 0, 0, 4),
 			BorderSizePixel = 0, Parent = card})
 		theme.bind(topBar, "BackgroundColor3", "Accent")
-		-- photo de profil haxhell : cadre accent en fallback + ImageLabel de l'avatar
+		-- avatar texte : cercle accent avec le pseudo
 		local avatar = utility.new("Frame", {Name = "Avatar", Size = environment.UDim2.fromOffset(54, 54),
-			Position = environment.UDim2.fromOffset(16, 26), BorderSizePixel = 0, ClipsDescendants = true, Parent = card})
+			Position = environment.UDim2.fromOffset(16, 30), BorderSizePixel = 0, Parent = card})
 		theme.bind(avatar, "BackgroundColor3", "Accent")
 		utility.corner(avatar, 27)
-		utility.new("ImageLabel", {Name = "AvatarImg", Image = avatarImg,
-			Size = environment.UDim2.fromOffset(54, 54), BorderSizePixel = 0, BackgroundTransparency = 1, Parent = avatar})
+		zec.label({Parent = avatar, Text = name, Font = zec.Font.Heavy(), Size = 16,
+			AlignX = environment.Enum.TextXAlignment.Center, Box = environment.UDim2.fromScale(1, 1), Color = "OnAccent"})
 		-- nom du profil + plateforme
 		zec.label({Parent = card, Text = name, Font = zec.Font.Bold(), Size = 18,
-			Pos = environment.UDim2.fromOffset(84, 26), Box = environment.UDim2.new(1, -92, 0, 24), Color = "Text"})
+			Pos = environment.UDim2.fromOffset(84, 28), Box = environment.UDim2.new(1, -92, 0, 24), Color = "Text"})
 		zec.label({Parent = card, Text = "on haxhell", Font = zec.Font.Medium(), Size = 13,
-			Pos = environment.UDim2.fromOffset(84, 48), Box = environment.UDim2.new(1, -92, 0, 18), Color = "Muted"})
+			Pos = environment.UDim2.fromOffset(84, 50), Box = environment.UDim2.new(1, -92, 0, 18), Color = "Muted"})
+		-- badge texte "Moderator" (poli)
+		local badge = utility.new("Frame", {Name = "Badge", Size = environment.UDim2.fromOffset(88, 20),
+			Position = environment.UDim2.fromOffset(84, 74), BorderSizePixel = 0, Parent = card})
+		theme.bind(badge, "BackgroundColor3", "Accent")
+		utility.corner(badge, 10)
+		zec.label({Parent = badge, Text = "Moderator", Font = zec.Font.Semi(), Size = 11,
+			AlignX = environment.Enum.TextXAlignment.Center, Box = environment.UDim2.fromScale(1, 1), Color = "OnAccent"})
 		-- toute la banniere est cliquable : ouvre le profil haxhell
 		local cardHit = utility.new("TextButton", {Name = "CardHit", Text = "", AutoButtonColor = false,
-			BackgroundTransparency = 1, Size = environment.UDim2.fromOffset(360, 110), Parent = card})
+			BackgroundTransparency = 1, Size = environment.UDim2.fromOffset(360, 116), Parent = card})
 		utility.connect(cardHit.MouseButton1Click, function() openLink(link) end, window.Conns)
 		profileSec:Button({Text = "Open profile", Callback = function() openLink(link) end})
 
