@@ -6472,14 +6472,20 @@ function ZecWindow.createClass(environment, zec)
 		tab.Home = true -- marque obligatoire : pas de suppression possible via l'API
 
 		-- ===== Section Profile (perso) =====
+		-- Embed rscript : banniere de profil (image 360x132 -> ouvre le profil 100666).
 		local profileSec = tab:Section({Title = "Profile"})
-		local imageBox = utility.new("Frame", {Name = "EmbedBox", Size = environment.UDim2.new(1, 0, 0, 0),
-			AutomaticSize = environment.Enum.AutomaticSize.Y, BackgroundTransparency = 1, Parent = profileSec.Content})
-		utility.pad(imageBox, 4, 10, 4, 10)
+		local card = utility.new("Frame", {Name = "EmbedCard", Size = environment.UDim2.fromOffset(360, 132),
+			BorderSizePixel = 0, BackgroundTransparency = 1, Parent = profileSec.Content})
+		theme.bind(card, "BackgroundColor3", "Elevated")
+		utility.corner(card, 10)
+		local cardStroke = utility.stroke(card, environment.Color3.new(1, 1, 1), 1, 0.9)
+		theme.bind(cardStroke, "Color", "Line")
+		-- ImageLabel : charge l'embed rscript. Le rendu SVG depend de l'executor ;
+		-- si l'image ne charge pas, la carte stylee + le lien/label restent utilisables.
 		local embed = utility.new("ImageLabel", {Name = "Embed", Image = image,
-			Size = environment.UDim2.fromOffset(360, 132), BorderSizePixel = 0, BackgroundTransparency = 1, Parent = imageBox})
+			Size = environment.UDim2.fromOffset(360, 132), BorderSizePixel = 0, BackgroundTransparency = 1, Parent = card})
 		local embedHit = utility.new("TextButton", {Name = "EmbedHit", Text = "", AutoButtonColor = false,
-			BackgroundTransparency = 1, Size = environment.UDim2.fromOffset(360, 132), Parent = imageBox})
+			BackgroundTransparency = 1, Size = environment.UDim2.fromOffset(360, 132), Parent = card})
 		utility.connect(embedHit.MouseButton1Click, function() openLink(link) end, window.Conns)
 		profileSec:Label({Text = name .. " on Rscripts", Color = "Text", Size = 14})
 		profileSec:Button({Text = "Open profile", Callback = function() openLink(link) end})
