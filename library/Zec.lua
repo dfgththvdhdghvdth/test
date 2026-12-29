@@ -6506,7 +6506,6 @@ function ZecWindow.createClass(environment, zec)
 
 		-- ===== Carte joueur : tete + pseudo + heure d'execution =====
 		local player = zec.U.player
-		local userId = player and player.UserId or 0
 		local username = player and player.Name or "Player"
 		local hourLabel = os.date("%H:%M")
 		local playerCard = utility.new("Frame", {Name = "PlayerCard", Size = environment.UDim2.fromOffset(360, 62),
@@ -6518,14 +6517,32 @@ function ZecWindow.createClass(environment, zec)
 		local pTopBar = utility.new("Frame", {Name = "PTopBar", Size = environment.UDim2.new(1, 0, 0, 4),
 			BorderSizePixel = 0, Parent = playerCard})
 		theme.bind(pTopBar, "BackgroundColor3", "Accent")
-		-- tete du joueur : cadre accent + ImageLabel (image de profil Roblox, PNG -> charge partout)
-		local head = utility.new("Frame", {Name = "Head", Size = environment.UDim2.fromOffset(44, 44),
-			Position = environment.UDim2.fromOffset(16, 8), BorderSizePixel = 0, ClipsDescendants = true, Parent = playerCard})
+		-- tete du joueur : clone reel du Head du Character (vraie tete / skin roblox)
+		local head = utility.new("Frame", {Name = "Head", Size = environment.UDim2.fromOffset(48, 48),
+			Position = environment.UDim2.fromOffset(14, 7), BorderSizePixel = 0, ClipsDescendants = true, Parent = playerCard})
 		theme.bind(head, "BackgroundColor3", "Accent")
-		utility.corner(head, 22)
-		utility.new("ImageLabel", {Name = "PlayerAvatar",
-			Image = "https://www.roblox.com/Thumbs/User.ashx?size=150x150&u=" .. userId,
-			Size = environment.UDim2.fromOffset(44, 44), BorderSizePixel = 0, BackgroundTransparency = 1, Parent = head})
+		utility.corner(head, 24)
+		local function buildHead(parentFrame)
+			local character = player and player.Character
+			if not character then
+				local ok, loaded = environment.pcall(function() return player.CharacterAdded:Wait() end)
+				if ok and loaded then character = loaded end
+			end
+			if character and character:IsA("Model") then
+				local realHead = character:WaitForChild("Head")
+				if realHead and realHead:IsA("MeshPart") then
+					local clone = realHead:Clone()
+					clone.Name = "HeadClone"
+					clone.Parent = parentFrame
+					local face = clone:WaitForChild("Face")
+					if face and face:IsA("UIContainer") then
+						face.Size = environment.UDim2.fromOffset(48, 48)
+						face.BackgroundTransparency = 1
+					end
+				end
+			end
+		end
+		environment.task.spawn(function() buildHead(head) end)
 		-- pseudo du joueur + heure d'execution
 		zec.label({Parent = playerCard, Text = username, Font = zec.Font.Bold(), Size = 16,
 			Pos = environment.UDim2.fromOffset(72, 10), Box = environment.UDim2.new(1, -88, 0, 22), Color = "Text"})
