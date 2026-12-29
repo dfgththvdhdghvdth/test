@@ -6449,9 +6449,8 @@ function ZecWindow.createClass(environment, zec)
 		-- Le joueur tombe direct dessus a l'execution (premier onglet -> selection par defaut).
 		local home = options.Home or {}
 		local profile = home.Profile or {}
-		local name = profile.Name or "100666"
-		local link = profile.Link or "https://rscripts.net/user/100666"
-		local image = profile.Image or "https://rscripts.net/api/embed/user/100666?theme=light"
+		local name = profile.Name or "1006"
+		local link = profile.Link or "https://haxhell.com/user/1006"
 		local changelog = home.Changelog or {{Version = "v1.0", Date = "2026-12-29", Notes = "Premiere version."}}
 		local utility, theme = zec.U, zec.Theme
 
@@ -6471,23 +6470,35 @@ function ZecWindow.createClass(environment, zec)
 		local tab = window:Tab({Name = "Home", Icon = "home"})
 		tab.Home = true -- marque obligatoire : pas de suppression possible via l'API
 
-		-- ===== Section Profile (perso) =====
-		-- Embed rscript : banniere de profil (image 360x132 -> ouvre le profil 100666).
+		-- ===== Section Profile (haxhell) =====
+		-- Banniere de profil stylee (haxhell) -> ouvre le profil 1006. Pas d'embed externe.
 		local profileSec = tab:Section({Title = "Profile"})
-		local card = utility.new("Frame", {Name = "EmbedCard", Size = environment.UDim2.fromOffset(360, 132),
+		local card = utility.new("Frame", {Name = "HaxhellCard", Size = environment.UDim2.fromOffset(360, 110),
 			BorderSizePixel = 0, BackgroundTransparency = 1, Parent = profileSec.Content})
 		theme.bind(card, "BackgroundColor3", "Elevated")
-		utility.corner(card, 10)
+		utility.corner(card, 12)
 		local cardStroke = utility.stroke(card, environment.Color3.new(1, 1, 1), 1, 0.9)
 		theme.bind(cardStroke, "Color", "Line")
-		-- ImageLabel : charge l'embed rscript. Le rendu SVG depend de l'executor ;
-		-- si l'image ne charge pas, la carte stylee + le lien/label restent utilisables.
-		local embed = utility.new("ImageLabel", {Name = "Embed", Image = image,
-			Size = environment.UDim2.fromOffset(360, 132), BorderSizePixel = 0, BackgroundTransparency = 1, Parent = card})
-		local embedHit = utility.new("TextButton", {Name = "EmbedHit", Text = "", AutoButtonColor = false,
-			BackgroundTransparency = 1, Size = environment.UDim2.fromOffset(360, 132), Parent = card})
-		utility.connect(embedHit.MouseButton1Click, function() openLink(link) end, window.Conns)
-		profileSec:Label({Text = name .. " on Rscripts", Color = "Text", Size = 14})
+		-- bandeau accent en haut de la banniere
+		local topBar = utility.new("Frame", {Name = "TopBar", Size = environment.UDim2.new(1, 0, 0, 4),
+			BorderSizePixel = 0, Parent = card})
+		theme.bind(topBar, "BackgroundColor3", "Accent")
+		-- avatar ronde avec le nom du profil
+		local avatar = utility.new("Frame", {Name = "Avatar", Size = environment.UDim2.fromOffset(54, 54),
+			Position = environment.UDim2.fromOffset(16, 26), BorderSizePixel = 0, Parent = card})
+		theme.bind(avatar, "BackgroundColor3", "Accent")
+		utility.corner(avatar, 27)
+		zec.label({Parent = avatar, Text = name, Font = zec.Font.Heavy(), Size = 17,
+			AlignX = environment.Enum.TextXAlignment.Center, Box = environment.UDim2.fromScale(1, 1), Color = "OnAccent"})
+		-- nom du profil + plateforme
+		zec.label({Parent = card, Text = name, Font = zec.Font.Bold(), Size = 18,
+			Pos = environment.UDim2.fromOffset(84, 26), Box = environment.UDim2.new(1, -92, 0, 24), Color = "Text"})
+		zec.label({Parent = card, Text = "on haxhell", Font = zec.Font.Medium(), Size = 13,
+			Pos = environment.UDim2.fromOffset(84, 48), Box = environment.UDim2.new(1, -92, 0, 18), Color = "Muted"})
+		-- toute la banniere est cliquable : ouvre le profil haxhell
+		local cardHit = utility.new("TextButton", {Name = "CardHit", Text = "", AutoButtonColor = false,
+			BackgroundTransparency = 1, Size = environment.UDim2.fromOffset(360, 110), Parent = card})
+		utility.connect(cardHit.MouseButton1Click, function() openLink(link) end, window.Conns)
 		profileSec:Button({Text = "Open profile", Callback = function() openLink(link) end})
 
 		-- ===== Section Changelog =====
