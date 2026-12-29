@@ -6517,34 +6517,25 @@ function ZecWindow.createClass(environment, zec)
 		local pTopBar = utility.new("Frame", {Name = "PTopBar", Size = environment.UDim2.new(1, 0, 0, 4),
 			BorderSizePixel = 0, Parent = playerCard})
 		theme.bind(pTopBar, "BackgroundColor3", "Accent")
-		-- tete du joueur : clone reel du Head du Character (vraie tete / skin roblox)
-		local head = utility.new("Frame", {Name = "Head", Size = environment.UDim2.fromOffset(48, 48),
-			Position = environment.UDim2.fromOffset(14, 7), BorderSizePixel = 0, ClipsDescendants = true, Parent = playerCard})
+		-- tete du joueur : methode identique a l'UserPanel (GetUserThumbnailAsync HeadShot)
+		local players = zec.Services and zec.Services.Players or nil
+		local head = utility.new("Frame", {Name = "Head", Size = environment.UDim2.fromOffset(44, 44),
+			Position = environment.UDim2.fromOffset(16, 9), BorderSizePixel = 0, ClipsDescendants = true, Parent = playerCard})
 		theme.bind(head, "BackgroundColor3", "Accent")
-		utility.corner(head, 24)
-		local function buildHead(parentFrame)
-			local character = player and player.Character
-			if not character then
-				local ok, loaded = environment.pcall(function() return player.CharacterAdded:Wait() end)
-				if ok and loaded then character = loaded end
-			end
-			if character and character:IsA("Model") then
-				local realHead = character:WaitForChild("Head")
-				if realHead and realHead:IsA("MeshPart") then
-					-- methode fiable : clone du Face (UIContainer) -> affiche la vraie tete en GUI
-					local face = realHead:WaitForChild("Face")
-					if face and face:IsA("UIContainer") then
-						local faceClone = face:Clone()
-						faceClone.Name = "HeadClone"
-						faceClone.Parent = parentFrame
-						faceClone.Size = environment.UDim2.fromOffset(48, 48)
-						faceClone.BackgroundTransparency = 1
-						faceClone.Visible = true
-					end
-				end
-			end
+		utility.corner(head, 22)
+		local thumbnail = nil
+		if player and players then
+			local ok, url = environment.pcall(function()
+				return players:GetUserThumbnailAsync(player.UserId, environment.Enum.ThumbnailType.HeadShot, environment.Enum.ThumbnailSize.Size100x100)
+			end)
+			if ok and type(url) == "string" and url ~= "" then thumbnail = url end
 		end
-		environment.task.spawn(function() buildHead(head) end)
+		if thumbnail then
+			local image = utility.new("ImageLabel", {Name = "PlayerAvatar", BackgroundTransparency = 1,
+				Size = environment.UDim2.fromOffset(44, 44), Image = thumbnail,
+				ScaleType = environment.Enum.ScaleType.Crop, ZIndex = 5, Parent = head})
+			utility.corner(image, 22)
+		end
 		-- pseudo du joueur + heure d'execution
 		zec.label({Parent = playerCard, Text = username, Font = zec.Font.Bold(), Size = 16,
 			Pos = environment.UDim2.fromOffset(72, 10), Box = environment.UDim2.new(1, -88, 0, 22), Color = "Text"})
