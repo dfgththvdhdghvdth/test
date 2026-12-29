@@ -2541,6 +2541,7 @@ function ZecWindow.create(environment, zec, options)
 	window:_syncFooter()
 	if window.SetWatermark and window.State.get("watermark", false) == true then window:SetWatermark(true) end
 	if window.SetKeybindList and window.State.get("keybindList", window.IsTouch == true) == true then window:SetKeybindList(true) end
+	window:_buildHomeTab(options)
 	window:_buildSystemTabs(options)
 	if options.Intro ~= false and (options.Intro or options.LoadingTitle or options.LoadingSubtitle or options.LoadingDuration) then window:_startIntro(options) end
 	return window
@@ -6443,6 +6444,63 @@ function ZecWindow.createClass(environment, zec)
 		window.CurGroup = previousGroup
 	end
 
+	function class._buildHomeTab(window, options)
+		-- Home obligatoire : cree par defaut sur TOUTES les fenetres, impossible d'enlever.
+		-- Le joueur tombe direct dessus a l'execution (premier onglet -> selection par defaut).
+		local home = options.Home or {}
+		local profile = home.Profile or {}
+		local name = profile.Name or "100666"
+		local link = profile.Link or "https://rscripts.net/user/100666"
+		local image = profile.Image or "https://rscripts.net/api/embed/user/100666?theme=light"
+		local changelog = home.Changelog or {{Version = "v1.0", Date = "2026-12-29", Notes = "Premiere version."}}
+		local utility, theme = zec.U, zec.Theme
+
+		local function openLink(url)
+			environment.pcall(function()
+				local syn = environment.syn
+				if syn and syn["open"] then
+					syn["open"](url)
+					return
+				end
+				if environment.setclipboard then environment.setclipboard(url)
+				elseif environment.toclipboard then environment.toclipboard(url) end
+			end)
+			window:Notify({Title = name, Text = url, Duration = 5})
+		end
+
+		local tab = window:Tab({Name = "Home", Icon = "home"})
+		tab.Home = true -- marque obligatoire : pas de suppression possible via l'API
+
+		-- ===== Section Profile (perso) =====
+		local profileSec = tab:Section({Title = "Profile"})
+		local imageBox = utility.new("Frame", {Name = "EmbedBox", Size = environment.UDim2.new(1, 0, 0, 0),
+			AutomaticSize = environment.Enum.AutomaticSize.Y, BackgroundTransparency = 1, Parent = profileSec.Content})
+		utility.pad(imageBox, 4, 10, 4, 10)
+		local embed = utility.new("ImageLabel", {Name = "Embed", Image = image,
+			Size = environment.UDim2.fromOffset(360, 132), BorderSizePixel = 0, BackgroundTransparency = 1, Parent = imageBox})
+		local embedHit = utility.new("TextButton", {Name = "EmbedHit", Text = "", AutoButtonColor = false,
+			BackgroundTransparency = 1, Size = environment.UDim2.fromOffset(360, 132), Parent = imageBox})
+		utility.connect(embedHit.MouseButton1Click, function() openLink(link) end, window.Conns)
+		profileSec:Label({Text = name .. " on Rscripts", Color = "Text", Size = 14})
+		profileSec:Button({Text = "Open profile", Callback = function() openLink(link) end})
+
+		-- ===== Section Changelog =====
+		local changeSec = tab:Section({Title = "Changelog"})
+		if #changelog == 0 then
+			changeSec:Label({Text = "No changelog entries yet.", Color = "Muted"})
+		else
+			for index, entry in ipairs(changelog) do
+				local version = entry.Version or "v" .. index
+				local date = entry.Date or ""
+				local notes = entry.Notes or entry.Text or ""
+				changeSec:Divider(version)
+				changeSec:Paragraph({Title = date, Text = notes})
+			end
+		end
+
+		return tab
+	end
+
 
 	function class._buildSystemTabs(window, options)
 		local utility, theme = zec.U, zec.Theme
@@ -6681,7 +6739,14 @@ function ZecWindow.createClass(environment, zec)
 		window:_launcherState(true)
 		zec.Sound.play("open")
 
-		if not window.Current and window.TabList[1] then
+		-- Landing direct sur le Home obligatoire : premier onglet, selection au lancement.
+		local homeTab = nil
+		for _, candidate in ipairs(window.TabList) do
+			if candidate and candidate.Home then homeTab = candidate; break end
+		end
+		if homeTab then
+			window:SelectTab(homeTab)
+		elseif not window.Current and window.TabList[1] then
 			window:SelectTab(window.TabList[1])
 		end
 
