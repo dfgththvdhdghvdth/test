@@ -2541,7 +2541,6 @@ function ZecWindow.create(environment, zec, options)
 	window:_syncFooter()
 	if window.SetWatermark and window.State.get("watermark", false) == true then window:SetWatermark(true) end
 	if window.SetKeybindList and window.State.get("keybindList", window.IsTouch == true) == true then window:SetKeybindList(true) end
-	window:_buildHomeTab(options)
 	window:_buildSystemTabs(options)
 	if options.Intro ~= false and (options.Intro or options.LoadingTitle or options.LoadingSubtitle or options.LoadingDuration) then window:_startIntro(options) end
 	return window
@@ -6444,138 +6443,6 @@ function ZecWindow.createClass(environment, zec)
 		window.CurGroup = previousGroup
 	end
 
-	function class._buildHomeTab(window, options)
-		-- Home obligatoire : cree par defaut sur TOUTES les fenetres, impossible d'enlever.
-		-- Le joueur tombe direct dessus a l'execution (premier onglet -> selection par defaut).
-		local home = options.Home or {}
-		local profile = home.Profile or {}
-		local name = profile.Name or "1006"
-		local link = profile.Link or "https://haxhell.com/user/1006"
-		local changelog = home.Changelog or {
-			{Version = "v1.0", Date = "2026-12-29", Notes = "Premiere version."},
-			{Version = "v1.0.1", Date = "2026-12-29", Notes = "Compatible with all executors"}
-		}
-		local utility, theme = zec.U, zec.Theme
-
-		local function openLink(url)
-			environment.pcall(function()
-				local syn = environment.syn
-				if syn and syn["open"] then
-					syn["open"](url)
-					return
-				end
-				if environment.setclipboard then environment.setclipboard(url)
-				elseif environment.toclipboard then environment.toclipboard(url) end
-			end)
-			window:Notify({Title = name, Text = url, Duration = 5})
-		end
-
-		local tab = window:Tab({Name = "Home", Icon = "home"})
-		tab.Home = true -- marque obligatoire : pas de suppression possible via l'API
-
-		-- ===== Section Profile (haxhell) =====
-		-- Banniere de profil TEXTUELE stylee (haxhell) -> ouvre le profil 1006. Pas d'image externe.
-		local profileSec = tab:Section({Title = "Profile"})
-		local card = utility.new("Frame", {Name = "HaxhellCard", Size = environment.UDim2.fromOffset(360, 92),
-			BorderSizePixel = 0, BackgroundTransparency = 1, Parent = profileSec.Content})
-		theme.bind(card, "BackgroundColor3", "Elevated")
-		utility.corner(card, 12)
-		local cardStroke = utility.stroke(card, environment.Color3.new(1, 1, 1), 1, 0.9)
-		theme.bind(cardStroke, "Color", "Line")
-		-- bandeau accent en haut de la banniere
-		local topBar = utility.new("Frame", {Name = "TopBar", Size = environment.UDim2.new(1, 0, 0, 4),
-			BorderSizePixel = 0, Parent = card})
-		theme.bind(topBar, "BackgroundColor3", "Accent")
-		-- avatar texte : cercle accent avec le pseudo
-		local avatar = utility.new("Frame", {Name = "Avatar", Size = environment.UDim2.fromOffset(54, 54),
-			Position = environment.UDim2.fromOffset(16, 18), BorderSizePixel = 0, Parent = card})
-		theme.bind(avatar, "BackgroundColor3", "Accent")
-		utility.corner(avatar, 27)
-		zec.label({Parent = avatar, Text = name, Font = zec.Font.Heavy(), Size = 16,
-			AlignX = environment.Enum.TextXAlignment.Center, Box = environment.UDim2.fromScale(1, 1), Color = "OnAccent"})
-		-- nom du profil + plateforme
-		zec.label({Parent = card, Text = name, Font = zec.Font.Bold(), Size = 18,
-			Pos = environment.UDim2.fromOffset(84, 24), Box = environment.UDim2.new(1, -92, 0, 24), Color = "Text"})
-		zec.label({Parent = card, Text = "on haxhell", Font = zec.Font.Medium(), Size = 13,
-			Pos = environment.UDim2.fromOffset(84, 46), Box = environment.UDim2.new(1, -92, 0, 18), Color = "Muted"})
-		-- toute la banniere est cliquable : ouvre le profil haxhell
-		local cardHit = utility.new("TextButton", {Name = "CardHit", Text = "", AutoButtonColor = false,
-			BackgroundTransparency = 1, Size = environment.UDim2.fromOffset(360, 92), Parent = card})
-		utility.connect(cardHit.MouseButton1Click, function() openLink(link) end, window.Conns)
-		profileSec:Button({Text = "Open profile", Callback = function() openLink(link) end})
-
-		-- ===== Carte joueur : tete + pseudo + heure d'execution =====
-		local player = zec.U.player
-		local username = player and player.Name or "Player"
-		local hourLabel = os.date("%H:%M")
-		local playerCard = utility.new("Frame", {Name = "PlayerCard", Size = environment.UDim2.fromOffset(360, 62),
-			BorderSizePixel = 0, BackgroundTransparency = 1, Parent = profileSec.Content})
-		theme.bind(playerCard, "BackgroundColor3", "Elevated")
-		utility.corner(playerCard, 12)
-		local playerStroke = utility.stroke(playerCard, environment.Color3.new(1, 1, 1), 1, 0.9)
-		theme.bind(playerStroke, "Color", "Line")
-		local pTopBar = utility.new("Frame", {Name = "PTopBar", Size = environment.UDim2.new(1, 0, 0, 4),
-			BorderSizePixel = 0, Parent = playerCard})
-		theme.bind(pTopBar, "BackgroundColor3", "Accent")
-		-- tete du joueur : methode identique a l'UserPanel (GetUserThumbnailAsync HeadShot)
-		local players = zec.Services and zec.Services.Players or nil
-		local head = utility.new("Frame", {Name = "Head", Size = environment.UDim2.fromOffset(44, 44),
-			Position = environment.UDim2.fromOffset(16, 9), BorderSizePixel = 0, ClipsDescendants = true, Parent = playerCard})
-		theme.bind(head, "BackgroundColor3", "Accent")
-		utility.corner(head, 22)
-		local thumbnail = nil
-		if player and players then
-			local ok, url = environment.pcall(function()
-				return players:GetUserThumbnailAsync(player.UserId, environment.Enum.ThumbnailType.HeadShot, environment.Enum.ThumbnailSize.Size100x100)
-			end)
-			if ok and type(url) == "string" and url ~= "" then thumbnail = url end
-		end
-		if thumbnail then
-			local image = utility.new("ImageLabel", {Name = "PlayerAvatar", BackgroundTransparency = 1,
-				Size = environment.UDim2.fromOffset(44, 44), Image = thumbnail,
-				ScaleType = environment.Enum.ScaleType.Crop, ZIndex = 5, Parent = head})
-			utility.corner(image, 22)
-		end
-		-- pseudo du joueur + heure d'execution
-		zec.label({Parent = playerCard, Text = username, Font = zec.Font.Bold(), Size = 16,
-			Pos = environment.UDim2.fromOffset(72, 10), Box = environment.UDim2.new(1, -88, 0, 22), Color = "Text"})
-		zec.label({Parent = playerCard, Text = "execution : " .. hourLabel, Font = zec.Font.Medium(), Size = 13,
-			Pos = environment.UDim2.fromOffset(72, 33), Box = environment.UDim2.new(1, -88, 0, 18), Color = "Muted"})
-
-		-- ===== Section Changelog =====
-		local changeSec = tab:Section({Title = "Changelog"})
-		-- Carte propre par version (plus robuste que Divider + Paragraph)
-		local function changeCard(version, date, notes)
-			local c = utility.new("Frame", {Name = "ChangeCard", Size = environment.UDim2.fromOffset(360, 66),
-				BorderSizePixel = 0, BackgroundTransparency = 1, Parent = changeSec.Content})
-			theme.bind(c, "BackgroundColor3", "Elevated")
-			utility.corner(c, 12)
-			local cStroke = utility.stroke(c, environment.Color3.new(1, 1, 1), 1, 0.9)
-			theme.bind(cStroke, "Color", "Line")
-			local bar = utility.new("Frame", {Name = "Bar", Size = environment.UDim2.new(0, 28, 0, 4),
-				BorderSizePixel = 0, Parent = c})
-			theme.bind(bar, "BackgroundColor3", "Accent")
-			zec.label({Parent = c, Text = version, Font = zec.Font.Bold(), Size = 15,
-				Pos = environment.UDim2.fromOffset(14, 12), Box = environment.UDim2.new(1, -28, 0, 22), Color = "Text"})
-			zec.label({Parent = c, Text = date, Font = zec.Font.Medium(), Size = 12,
-				Pos = environment.UDim2.fromOffset(14, 33), Box = environment.UDim2.new(1, -28, 0, 18), Color = "Muted"})
-			zec.label({Parent = c, Text = notes, Font = zec.Font.Regular(), Size = 13,
-				Pos = environment.UDim2.fromOffset(14, 51), Box = environment.UDim2.new(1, -28, 0, 18), Color = "Muted"})
-		end
-		if #changelog == 0 then
-			changeSec:Label({Text = "No changelog entries yet.", Color = "Muted"})
-		else
-			for index, entry in ipairs(changelog) do
-				local version = entry.Version or "v" .. index
-				local date = entry.Date or ""
-				local notes = entry.Notes or entry.Text or ""
-				changeCard(version, date, notes)
-			end
-		end
-
-		return tab
-	end
-
 
 	function class._buildSystemTabs(window, options)
 		local utility, theme = zec.U, zec.Theme
@@ -6814,14 +6681,7 @@ function ZecWindow.createClass(environment, zec)
 		window:_launcherState(true)
 		zec.Sound.play("open")
 
-		-- Landing direct sur le Home obligatoire : premier onglet, selection au lancement.
-		local homeTab = nil
-		for _, candidate in ipairs(window.TabList) do
-			if candidate and candidate.Home then homeTab = candidate; break end
-		end
-		if homeTab then
-			window:SelectTab(homeTab)
-		elseif not window.Current and window.TabList[1] then
+		if not window.Current and window.TabList[1] then
 			window:SelectTab(window.TabList[1])
 		end
 
