@@ -6476,7 +6476,7 @@ function ZecWindow.createClass(environment, zec)
 		-- ===== Section Profile (haxhell) =====
 		-- Banniere de profil TEXTUELE stylee (haxhell) -> ouvre le profil 1006. Pas d'image externe.
 		local profileSec = tab:Section({Title = "Profile"})
-		local card = utility.new("Frame", {Name = "HaxhellCard", Size = environment.UDim2.fromOffset(360, 116),
+		local card = utility.new("Frame", {Name = "HaxhellCard", Size = environment.UDim2.fromOffset(360, 92),
 			BorderSizePixel = 0, BackgroundTransparency = 1, Parent = profileSec.Content})
 		theme.bind(card, "BackgroundColor3", "Elevated")
 		utility.corner(card, 12)
@@ -6488,31 +6488,70 @@ function ZecWindow.createClass(environment, zec)
 		theme.bind(topBar, "BackgroundColor3", "Accent")
 		-- avatar texte : cercle accent avec le pseudo
 		local avatar = utility.new("Frame", {Name = "Avatar", Size = environment.UDim2.fromOffset(54, 54),
-			Position = environment.UDim2.fromOffset(16, 30), BorderSizePixel = 0, Parent = card})
+			Position = environment.UDim2.fromOffset(16, 18), BorderSizePixel = 0, Parent = card})
 		theme.bind(avatar, "BackgroundColor3", "Accent")
 		utility.corner(avatar, 27)
 		zec.label({Parent = avatar, Text = name, Font = zec.Font.Heavy(), Size = 16,
 			AlignX = environment.Enum.TextXAlignment.Center, Box = environment.UDim2.fromScale(1, 1), Color = "OnAccent"})
 		-- nom du profil + plateforme
 		zec.label({Parent = card, Text = name, Font = zec.Font.Bold(), Size = 18,
-			Pos = environment.UDim2.fromOffset(84, 28), Box = environment.UDim2.new(1, -92, 0, 24), Color = "Text"})
+			Pos = environment.UDim2.fromOffset(84, 24), Box = environment.UDim2.new(1, -92, 0, 24), Color = "Text"})
 		zec.label({Parent = card, Text = "on haxhell", Font = zec.Font.Medium(), Size = 13,
-			Pos = environment.UDim2.fromOffset(84, 50), Box = environment.UDim2.new(1, -92, 0, 18), Color = "Muted"})
-		-- badge texte "Moderator" (poli)
-		local badge = utility.new("Frame", {Name = "Badge", Size = environment.UDim2.fromOffset(88, 20),
-			Position = environment.UDim2.fromOffset(84, 74), BorderSizePixel = 0, Parent = card})
-		theme.bind(badge, "BackgroundColor3", "Accent")
-		utility.corner(badge, 10)
-		zec.label({Parent = badge, Text = "Moderator", Font = zec.Font.Semi(), Size = 11,
-			AlignX = environment.Enum.TextXAlignment.Center, Box = environment.UDim2.fromScale(1, 1), Color = "OnAccent"})
+			Pos = environment.UDim2.fromOffset(84, 46), Box = environment.UDim2.new(1, -92, 0, 18), Color = "Muted"})
 		-- toute la banniere est cliquable : ouvre le profil haxhell
 		local cardHit = utility.new("TextButton", {Name = "CardHit", Text = "", AutoButtonColor = false,
-			BackgroundTransparency = 1, Size = environment.UDim2.fromOffset(360, 116), Parent = card})
+			BackgroundTransparency = 1, Size = environment.UDim2.fromOffset(360, 92), Parent = card})
 		utility.connect(cardHit.MouseButton1Click, function() openLink(link) end, window.Conns)
 		profileSec:Button({Text = "Open profile", Callback = function() openLink(link) end})
 
+		-- ===== Carte joueur : tete + pseudo + heure d'execution =====
+		local player = zec.U.player
+		local userId = player and player.UserId or 0
+		local username = player and player.Name or "Player"
+		local hourLabel = os.date("%H:%M")
+		local playerCard = utility.new("Frame", {Name = "PlayerCard", Size = environment.UDim2.fromOffset(360, 62),
+			BorderSizePixel = 0, BackgroundTransparency = 1, Parent = profileSec.Content})
+		theme.bind(playerCard, "BackgroundColor3", "Elevated")
+		utility.corner(playerCard, 12)
+		local playerStroke = utility.stroke(playerCard, environment.Color3.new(1, 1, 1), 1, 0.9)
+		theme.bind(playerStroke, "Color", "Line")
+		local pTopBar = utility.new("Frame", {Name = "PTopBar", Size = environment.UDim2.new(1, 0, 0, 4),
+			BorderSizePixel = 0, Parent = playerCard})
+		theme.bind(pTopBar, "BackgroundColor3", "Accent")
+		-- tete du joueur : cadre accent + ImageLabel (image de profil Roblox, PNG -> charge partout)
+		local head = utility.new("Frame", {Name = "Head", Size = environment.UDim2.fromOffset(44, 44),
+			Position = environment.UDim2.fromOffset(16, 8), BorderSizePixel = 0, ClipsDescendants = true, Parent = playerCard})
+		theme.bind(head, "BackgroundColor3", "Accent")
+		utility.corner(head, 22)
+		utility.new("ImageLabel", {Name = "PlayerAvatar",
+			Image = "https://www.roblox.com/Thumbs/User.ashx?size=150x150&u=" .. userId,
+			Size = environment.UDim2.fromOffset(44, 44), BorderSizePixel = 0, BackgroundTransparency = 1, Parent = head})
+		-- pseudo du joueur + heure d'execution
+		zec.label({Parent = playerCard, Text = username, Font = zec.Font.Bold(), Size = 16,
+			Pos = environment.UDim2.fromOffset(72, 10), Box = environment.UDim2.new(1, -88, 0, 22), Color = "Text"})
+		zec.label({Parent = playerCard, Text = "execution : " .. hourLabel, Font = zec.Font.Medium(), Size = 13,
+			Pos = environment.UDim2.fromOffset(72, 33), Box = environment.UDim2.new(1, -88, 0, 18), Color = "Muted"})
+
 		-- ===== Section Changelog =====
 		local changeSec = tab:Section({Title = "Changelog"})
+		-- Carte propre par version (plus robuste que Divider + Paragraph)
+		local function changeCard(version, date, notes)
+			local c = utility.new("Frame", {Name = "ChangeCard", Size = environment.UDim2.fromOffset(360, 66),
+				BorderSizePixel = 0, BackgroundTransparency = 1, Parent = changeSec.Content})
+			theme.bind(c, "BackgroundColor3", "Elevated")
+			utility.corner(c, 12)
+			local cStroke = utility.stroke(c, environment.Color3.new(1, 1, 1), 1, 0.9)
+			theme.bind(cStroke, "Color", "Line")
+			local bar = utility.new("Frame", {Name = "Bar", Size = environment.UDim2.new(0, 28, 0, 4),
+				BorderSizePixel = 0, Parent = c})
+			theme.bind(bar, "BackgroundColor3", "Accent")
+			zec.label({Parent = c, Text = version, Font = zec.Font.Bold(), Size = 15,
+				Pos = environment.UDim2.fromOffset(14, 12), Box = environment.UDim2.new(1, -28, 0, 22), Color = "Text"})
+			zec.label({Parent = c, Text = date, Font = zec.Font.Medium(), Size = 12,
+				Pos = environment.UDim2.fromOffset(14, 33), Box = environment.UDim2.new(1, -28, 0, 18), Color = "Muted"})
+			zec.label({Parent = c, Text = notes, Font = zec.Font.Regular(), Size = 13,
+				Pos = environment.UDim2.fromOffset(14, 51), Box = environment.UDim2.new(1, -28, 0, 18), Color = "Muted"})
+		end
 		if #changelog == 0 then
 			changeSec:Label({Text = "No changelog entries yet.", Color = "Muted"})
 		else
@@ -6520,8 +6559,7 @@ function ZecWindow.createClass(environment, zec)
 				local version = entry.Version or "v" .. index
 				local date = entry.Date or ""
 				local notes = entry.Notes or entry.Text or ""
-				changeSec:Divider(version)
-				changeSec:Paragraph({Title = date, Text = notes})
+				changeCard(version, date, notes)
 			end
 		end
 
