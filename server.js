@@ -95,7 +95,7 @@ const server = http.createServer((req, res) => {
         const raw = Buffer.concat(chunks).toString('utf8');
         const data = JSON.parse(raw || '{}');
         const src = (data.source !== undefined && data.source !== null) ? String(data.source) : '';
-        const preset = (data.preset !== undefined && data.preset !== null) ? String(data.preset) : 'max';
+        let preset = (data.preset !== undefined && data.preset !== null) ? String(data.preset) : 'max';
         if (Buffer.byteLength(src, 'utf8') > MAX_SOURCE) {
           sendJson(res, { error: 'Script trop volumineux (max 512 Ko).' }, 400);
           return;
