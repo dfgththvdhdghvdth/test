@@ -53,16 +53,10 @@ function showAuth() {
 async function requestCode() {
 	setAuthMsg('Envoi du code...');
 	try {
-		const data = await api('/api/auth/request', { method: 'POST', body: JSON.stringify({ password: els.password.value }) });
-		els.passwordStep.classList.add('hidden');
-		els.codeStep.classList.remove('hidden');
-		if (data.devCode) {
-			els.devCode.textContent = data.devCode;
-			els.devBox.classList.remove('hidden');
-		}
+		const data = await api('/api/auth/request', { method: 'POST', body: JSON.stringify({ password: els.password.value.trim() }) });
 		if (data.envId) { authEnvId = data.envId; setEnvLine(data.envId); }
-		setAuthMsg('Code envoyé. Regarde ton Discord.', true);
-		els.code.focus();
+		setAuthMsg('Bienvenue.', true);
+		showApp();
 	} catch (e) { if (e.data && e.data.envId) setEnvLine(e.data.envId); setAuthMsg(e.message); }
 }
 async function verifyCode() {
