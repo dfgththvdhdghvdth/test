@@ -357,35 +357,57 @@ local function doSell()
 	if dist > range * 0.7 then
 		standPos = standPos + toPart.Unit * (dist - range * 0.7)
 	end
-	-- Caméra libre : couper l'AutoRotate, sinon le personnage pivote dès que
-	-- le joueur bouge la souris et perd la face vers le bouton.
+	-- Verrouiller caméra + AutoRotate pendant la vente : bouger la souris ne
+	-- doit ni tourner le personnage ni détourner le regard du bouton.
+	-- Tout est restauré après, même si une erreur survient entre-temps
+	-- (sinon l'orientation reste bloquée pour toujours).
 	local hum = char:FindFirstChildOfClass("Humanoid")
-	if hum then hum.AutoRotate = false end
-
-	hrp.AssemblyLinearVelocity = Vector3.zero
-	char:PivotTo(CFrame.lookAt(standPos, depPart.Position))
-	task.wait(0.25)
-
-	-- Re-cherche le prompt le plus proche depuis la nouvelle position.
-	local pp2 = findDepositPrompt()
-	if pp2 then pp = pp2 end
-
-	-- Tir répété tant que l'estomac n'est pas vide (le prompt peut mettre
-	-- quelques frames à s'enregistrer après le téléport). Avant chaque tir,
-	-- on re-positionne le regard vers le bouton au cas où la caméra a tourné.
-	local t0 = os.clock()
-	while (lp:GetAttribute("Stomach") or 0) > 0 and (os.clock() - t0) < 3 do
-		if hrp.Parent and depPart.Parent then
-			local myPos = hrp.Position
-			char:PivotTo(CFrame.lookAt(myPos, Vector3.new(depPart.Position.X, myPos.Y, depPart.Position.Z)))
-		end
-		if type(fireproximityprompt) == "function" then
-			pcall(fireproximityprompt, pp, pp.HoldDuration or 0)
-		end
-		task.wait(0.15)
+	local cam = workspace.CurrentCamera
+	local savedCamType, savedSubject, savedCamCF
+	if hum then pcall(function() hum.AutoRotate = false end) end
+	if cam then
+		savedCamType = cam.CameraType
+		savedSubject = cam.CameraSubject
+		savedCamCF = cam.CFrame
+		cam.CameraType = Enum.CameraType.Scriptable
 	end
 
-	pcall(function() if hum then hum.AutoRotate = true end end)
+	pcall(function()
+		hrp.AssemblyLinearVelocity = Vector3.zero
+		char:PivotTo(CFrame.lookAt(standPos, depPart.Position))
+		task.wait(0.25)
+
+		-- Re-cherche le prompt le plus proche depuis la nouvelle position.
+		local pp2 = findDepositPrompt()
+		if pp2 then pp = pp2 end
+
+		-- Tir répété tant que l'estomac n'est pas vide (le prompt peut mettre
+		-- quelques frames à s'enregistrer après le téléport). Avant chaque
+		-- tir : personnage ET caméra re-face vers le bouton.
+		local t0 = os.clock()
+		while (lp:GetAttribute("Stomach") or 0) > 0 and (os.clock() - t0) < 3 do
+			if hrp.Parent and depPart.Parent then
+				local myPos = hrp.Position
+				char:PivotTo(CFrame.lookAt(myPos, Vector3.new(depPart.Position.X, myPos.Y, depPart.Position.Z)))
+				if cam then
+					cam.CFrame = CFrame.lookAt(cam.CFrame.Position, depPart.Position)
+				end
+			end
+			if type(fireproximityprompt) == "function" then
+				pcall(fireproximityprompt, pp, pp.HoldDuration or 0)
+			end
+			task.wait(0.15)
+		end
+	end)
+
+	if hum then pcall(function() hum.AutoRotate = true end) end
+	if cam then
+		pcall(function()
+			cam.CFrame = savedCamCF
+			cam.CameraType = savedCamType
+			cam.CameraSubject = savedSubject
+		end)
+	end
 
 	tryAutoUpgrades()
 	tryAutoQuests()
@@ -424,7 +446,19 @@ task.spawn(function()
 					local hrp = char and char:FindFirstChild("HumanoidRootPart")
 					if tpToCookie and char and hrp and (target.Position - hrp.Position).Magnitude > 6 then
 						hrp.AssemblyLinearVelocity = Vector3.zero
-						char:PivotTo(CFrame.new(target.Position + Vector3.new(0, 3.5, 0)))
+						-- garder le regard du joueur : le TP ne doit pas remettre
+						-- le personnage face au nord (CFrame.new = identité) à
+						-- chaque cookie, sinon bouger la caméra ne sert plus.
+						local eyePos = target.Position + Vector3.new(0, 3.5, 0)
+						local faceDir = Vector3.new(0, 0, -1)
+						local cam = workspace.CurrentCamera
+						if cam then
+							local lv = cam.CFrame.LookVector
+							if lv.X ~= 0 or lv.Z ~= 0 then
+								faceDir = Vector3.new(lv.X, 0, lv.Z)
+							end
+						end
+						char:PivotTo(CFrame.lookAt(eyePos, eyePos + faceDir))
 					end
 					setStatus(string.format(
 						"Target: %s | %d / %d\nCash: $%d | Gems: %d | Canes: %d\nSOL",
