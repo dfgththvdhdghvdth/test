@@ -17,6 +17,7 @@ const els = {
 };
 
 let currentId = null;
+let authEnvId = null; // fingerprint of the deployment that issued the code
 let cache = [];
 let storageMode = 'local';
 let rangeDays = 7;
@@ -58,15 +59,15 @@ async function requestCode() {
 			els.devCode.textContent = data.devCode;
 			els.devBox.classList.remove('hidden');
 		}
-		if (data.envId) els.envLine.textContent = 'Instance serveur : ' + data.envId;
+		if (data.envId) { authEnvId = data.envId; els.envLine.textContent = 'Instance serveur : ' + data.envId; }
 		setAuthMsg('Code envoyé. Regarde ton Discord.', true);
 		els.code.focus();
-	} catch (e) { setAuthMsg(e.message); }
+	} catch (e) { if (e.data && e.data.envId) els.envLine.textContent = 'Instance serveur : ' + e.data.envId; setAuthMsg(e.message); }
 }
 async function verifyCode() {
 	setAuthMsg('Vérification...');
 	try {
-		await api('/api/auth/verify', { method: 'POST', body: JSON.stringify({ code: els.code.value.trim() }) });
+		await api('/api/auth/verify', { method: 'POST', body: JSON.stringify({ code: els.code.value.replace(/\D/g, ''), envId: authEnvId }) });
 		setAuthMsg('Bienvenue.', true);
 		showApp();
 	} catch (e) {
