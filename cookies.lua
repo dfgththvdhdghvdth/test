@@ -22,7 +22,7 @@ local window = Rayfield:CreateWindow({
 	sidebarLayout = true,
 })
 
-local MainTab = window:CreateTab({ name = "Main", icon = 93364949241311 })
+local MainTab = window:CreateTab({ name = "main", icon = 93364949241311 })
 
 local function fireAct(btn)
 	if not btn then return end
@@ -63,24 +63,24 @@ if isLobby and not isMatch then
 	local selectedMode = "Normal"
 	local selectedDiff = "Easy"
 
-	MainTab:CreateSection({ name = "Party" })
-	statusText = MainTab:CreateText({ name = "Status", text = "Ready. Pick a mode and difficulty." })
+	MainTab:CreateSection({ name = "party" })
+	statusText = MainTab:CreateText({ name = "status", text = "Ready. Pick a mode and difficulty." })
 
 	local function refreshLobbyUI()
-		setStatus("Mode: " .. selectedMode .. " | Difficulty: " .. selectedDiff .. "\nPick a mode and difficulty, then JOIN BAY & START.")
+		setStatus("mode: " .. selectedMode .. " | difficulty: " .. selectedDiff .. "\npick a mode and difficulty, then join bay & start.")
 	end
 
-	MainTab:CreateButton({ name = "Normal", callback = function() selectedMode = "Normal"; refreshLobbyUI() end })
-	MainTab:CreateButton({ name = "Christmas", callback = function() selectedMode = "Christmas"; refreshLobbyUI() end })
+	MainTab:CreateButton({ name = "normal", callback = function() selectedMode = "Normal"; refreshLobbyUI() end })
+	MainTab:CreateButton({ name = "christmas", callback = function() selectedMode = "Christmas"; refreshLobbyUI() end })
 
 	local diffs = { "Easy", "Normal", "Hard", "Impossible" }
 	for _, d in ipairs(diffs) do
-		MainTab:CreateButton({ name = d, callback = function() selectedDiff = d; refreshLobbyUI() end })
+		MainTab:CreateButton({ name = d:lower(), callback = function() selectedDiff = d; refreshLobbyUI() end })
 	end
 	refreshLobbyUI()
 
 	local busy = false
-	MainTab:CreateButton({ name = "JOIN BAY & START", callback = function()
+	MainTab:CreateButton({ name = "join bay & start", callback = function()
 		if busy then return end
 		busy = true
 
@@ -156,7 +156,7 @@ if isLobby and not isMatch then
 		busy = false
 	end })
 
-	MainTab:CreateButton({ name = "Unload", callback = unload })
+	MainTab:CreateButton({ name = "unload", callback = unload })
 	return
 end
 
@@ -176,20 +176,20 @@ local autoUpgrade = true
 local autoBuyTools = true
 local autoQuest = true
 
-MainTab:CreateSection({ name = "Autofarm" })
-statusText = MainTab:CreateText({ name = "Status", text = "Ready." })
+MainTab:CreateSection({ name = "autofarm" })
+statusText = MainTab:CreateText({ name = "status", text = "Ready." })
 
-MainTab:CreateToggle({ name = "AUTOFARM", value = false, callback = function(v) farmOn = v end })
-MainTab:CreateToggle({ name = "COLORED PRIORITY", value = true, callback = function(v) colorPriority = v end })
-MainTab:CreateToggle({ name = "AUTO-SELL (MAX)", value = true, callback = function(v) autoSell = v end })
-MainTab:CreateToggle({ name = "TP TO COOKIE", value = true, callback = function(v) tpToCookie = v end })
-MainTab:CreateToggle({ name = "AUTO-UPGRADE (ALL)", value = true, callback = function(v) autoUpgrade = v end })
-MainTab:CreateToggle({ name = "AUTO-BUY TOOLS", value = true, callback = function(v) autoBuyTools = v end })
-MainTab:CreateToggle({ name = "AUTO QUEST", value = true, callback = function(v) autoQuest = v end })
+MainTab:CreateToggle({ name = "autofarm", value = false, callback = function(v) farmOn = v end })
+MainTab:CreateToggle({ name = "colored priority", value = true, callback = function(v) colorPriority = v end })
+MainTab:CreateToggle({ name = "auto-sell (max)", value = true, callback = function(v) autoSell = v end })
+MainTab:CreateToggle({ name = "tp to cookie", value = true, callback = function(v) tpToCookie = v end })
+MainTab:CreateToggle({ name = "auto-upgrade (all)", value = true, callback = function(v) autoUpgrade = v end })
+MainTab:CreateToggle({ name = "auto-buy tools", value = true, callback = function(v) autoBuyTools = v end })
+MainTab:CreateToggle({ name = "auto quest", value = true, callback = function(v) autoQuest = v end })
 
 local CODES = { "MERRYXMAS", "SANTA", "NORTHPOLE", "HAPPYHOLIDAYS", "100K" }
 local redeeming = false
-MainTab:CreateButton({ name = "REDEEM ALL CODES", callback = function()
+MainTab:CreateButton({ name = "redeem all codes", callback = function()
 	if redeeming then return end
 	redeeming = true
 	task.spawn(function()
@@ -204,18 +204,18 @@ MainTab:CreateButton({ name = "REDEEM ALL CODES", callback = function()
 				fireAct(redeemBtn)
 				task.wait(0.6)
 			end
-			notify("SOL", "CODES REDEEMED!")
-			setStatus("CODES REDEEMED!")
+			notify("SOL", "codes redeemed!")
+			setStatus("codes redeemed!")
 		else
-			notify("SOL", "CODES UI NOT FOUND")
-			setStatus("CODES UI NOT FOUND")
+			notify("SOL", "codes ui not found")
+			setStatus("codes ui not found")
 		end
 		task.wait(2)
 		redeeming = false
 	end)
 end })
 
-MainTab:CreateButton({ name = "Unload", callback = unload })
+MainTab:CreateButton({ name = "unload", callback = unload })
 
 local PRIORITY_SCORE = {
 	Rainbow = 100, RainbowFar = 95,
@@ -357,6 +357,11 @@ local function doSell()
 	if dist > range * 0.7 then
 		standPos = standPos + toPart.Unit * (dist - range * 0.7)
 	end
+	-- Caméra libre : couper l'AutoRotate, sinon le personnage pivote dès que
+	-- le joueur bouge la souris et perd la face vers le bouton.
+	local hum = char:FindFirstChildOfClass("Humanoid")
+	if hum then hum.AutoRotate = false end
+
 	hrp.AssemblyLinearVelocity = Vector3.zero
 	char:PivotTo(CFrame.lookAt(standPos, depPart.Position))
 	task.wait(0.25)
@@ -366,14 +371,21 @@ local function doSell()
 	if pp2 then pp = pp2 end
 
 	-- Tir répété tant que l'estomac n'est pas vide (le prompt peut mettre
-	-- quelques frames à s'enregistrer après le téléport).
+	-- quelques frames à s'enregistrer après le téléport). Avant chaque tir,
+	-- on re-positionne le regard vers le bouton au cas où la caméra a tourné.
 	local t0 = os.clock()
 	while (lp:GetAttribute("Stomach") or 0) > 0 and (os.clock() - t0) < 3 do
+		if hrp.Parent and depPart.Parent then
+			local myPos = hrp.Position
+			char:PivotTo(CFrame.lookAt(myPos, Vector3.new(depPart.Position.X, myPos.Y, depPart.Position.Z)))
+		end
 		if type(fireproximityprompt) == "function" then
 			pcall(fireproximityprompt, pp, pp.HoldDuration or 0)
 		end
 		task.wait(0.15)
 	end
+
+	pcall(function() if hum then hum.AutoRotate = true end end)
 
 	tryAutoUpgrades()
 	tryAutoQuests()
