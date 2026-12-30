@@ -37,8 +37,10 @@ btn.addEventListener('click', async () => {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
     });
-    const data = await r.json();
-    if (!r.ok || data.error) throw new Error(data.error || ('HTTP ' + r.status));
+    const data = await r.json().catch(() => null);
+    if (!data || !r.ok || data.error) {
+      throw new Error((data && data.error) || 'Playground indisponible sur GitHub Pages (hébergement statique). Pour obfusquer : clone le repo, lance « python3 server.py », puis ouvre http://localhost:8080');
+    }
     outEl.value = data.output;
     const s = data.stats;
     statsEl.textContent =
