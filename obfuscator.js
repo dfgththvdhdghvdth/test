@@ -1325,11 +1325,30 @@ function cipher(data, seed) {
   return out;
 }
 
+// Chiffrement des constantes (strings tag 4 + textes de nombres tag 3) :
+// cle derivee des indices finaux (proto, constante). Dechiffrement a
+// l'usage dans la VM (_dstr) — les constantes ne sont jamais en clair.
+function encConstBytes(bytes, pidx1, ci1) {
+  let s = (pidx1 * 40503 + ci1 * 65599) % 65536;
+  let prev = 0;
+  const out = new Uint8Array(bytes.length);
+  for (let i = 0; i < bytes.length; i++) {
+    s = ((s % 257) * (s % 257) + s * 669 + 523 + 237) % 65536;
+    const k = Math.floor(s / 256) % 256;
+    const c = (bytes[i] + k + prev) % 256;
+    out[i] = c;
+    prev = c;
+  }
+  return out;
+}
+
 function serialize(protosFinal, opcodeValues, mainPos1) {
   const bb = new BlobBuilder();
   bb.uvarint(protosFinal.length);
   bb.uvarint(mainPos1);
-  for (const p of protosFinal) {
+  for (let pidx0 = 0; pidx0 < protosFinal.length; pidx0++) {
+    const p = protosFinal[pidx0];
+    const pidx1 = pidx0 + 1;
     bb.uvarint(p.nparams);
     bb.uvarint(p.vararg ? 1 : 0);
     bb.uvarint(p.updescs.length);
@@ -1339,7 +1358,7 @@ function serialize(protosFinal, opcodeValues, mainPos1) {
     }
     const consts = p.consts;
     bb.uvarint(consts.length);
-    for (const c of consts) {
+    for (let ci0 = 0; ci0 < consts.length; ci0++) { const c = consts[ci0]; const ci1 = ci0 + 1;
       if (c === null) {
         bb.uvarint(0);
       } else if (c === true) {
@@ -1349,7 +1368,7 @@ function serialize(protosFinal, opcodeValues, mainPos1) {
       } else if (c instanceof Uint8Array) {
         bb.uvarint(4);
         bb.uvarint(c.length);
-        bb.bytes(c);
+        bb.bytes(encConstBytes(c, pidx1, ci1));
       } else {
         bb.uvarint(3);
         let numVal = c, isFloat = false;
@@ -1363,7 +1382,7 @@ function serialize(protosFinal, opcodeValues, mainPos1) {
         }
         const tb = latin1ToBytes(txt);
         bb.uvarint(tb.length);
-        bb.bytes(tb);
+        bb.bytes(encConstBytes(tb, pidx1, ci1));
       }
     }
     bb.uvarint(p.code.length);
@@ -1424,7 +1443,10 @@ function _callTail(nretVar) {
 
 function _handlers() {
   const H = {};
-  H['CONST'] = (a, b, c, d) => [_push(`_cs[${a}]`)];
+  H['CONST'] = (a, b, c, d) => [
+    `local _v=_cs[${a}]`,
+    `if _ct[${a}]==4 then _v=_dstr(_v,_pidx,${a}) elseif _ct[${a}]==3 then _v=_tonum(_dstr(_v,_pidx,${a})) end`,
+    `_sp=_sp+1 _st[_sp]=_v`];
   H['LOADNIL'] = (a, b, c, d) => ['_sp=_sp+1 _st[_sp]=nil'];
   H['LOADBOOL'] = (a, b, c, d) => [_push(`(${a}~=0)`)];
   H['LOAD_LOCAL'] = (a, b, c, d) => [_push(`_loc[${a}][1]`)];
@@ -1434,8 +1456,8 @@ function _handlers() {
   H['STORE_UP'] = (a, b, c, d) => [`_up[${a}+1][1]=_st[_sp]_st[_sp]=nil _sp=_sp-1`];
   H['LOAD_BOX_LOCAL'] = (a, b, c, d) => [_push(`_loc[${a}]`)];
   H['LOAD_BOX_UP'] = (a, b, c, d) => [_push(`_up[${a}+1]`)];
-  H['LOAD_GLOBAL'] = (a, b, c, d) => [_push(`_E[_cs[${a}]]`)];
-  H['STORE_GLOBAL'] = (a, b, c, d) => [`_E[_cs[${a}]]=_st[_sp]_st[_sp]=nil _sp=_sp-1`];
+  H['LOAD_GLOBAL'] = (a, b, c, d) => [_push(`_E[_dstr(_cs[${a}],_pidx,${a})]`)];
+  H['STORE_GLOBAL'] = (a, b, c, d) => [`_E[_dstr(_cs[${a}],_pidx,${a})]=_st[_sp]_st[_sp]=nil _sp=_sp-1`];
   H['INDEX'] = (a, b, c, d) => [
     'local _k=_st[_sp]_st[_sp]=nil _sp=_sp-1',
     '_st[_sp]=_st[_sp][_k]'];
@@ -1470,7 +1492,7 @@ function _handlers() {
   ].concat(_callTail(b));
   H['CALLM'] = (a, b, c, d) => [
     `local _obj=_st[_sp-${b}]`,
-    `local _fn=_obj[_cs[${a}]]`,
+    `local _fn=_obj[_dstr(_cs[${a}],_pidx,${a})]`,
     'local _ag={}',
     `for _i=1,${b} do _ag[_i]=_st[_sp-${b}+_i] end`,
     `for _i=_sp-${b},_sp do _st[_i]=nil end`,
@@ -1482,7 +1504,7 @@ function _handlers() {
     'while _st[_sp]~=_MK do _mn=_mn+1 _mv[_mn]=_st[_sp] _st[_sp]=nil _sp=_sp-1 end',
     '_sp=_sp-1',
     `local _obj=_st[_sp-${b}]`,
-    `local _fn=_obj[_cs[${a}]]`,
+    `local _fn=_obj[_dstr(_cs[${a}],_pidx,${a})]`,
     'local _ag={}',
     `for _i=1,_mn do _ag[${b}+_i]=_mv[_mn-_i+1] end`,
     `for _i=1,${b} do _ag[_i]=_st[_sp-${b}+_i] end`,
@@ -1626,6 +1648,110 @@ function _decoyExpr(rng) {
 // ======================================================================
 // Émetteur Lua (style Luraph : slots numériques + dispatcher géant)
 // ======================================================================
+// Insere des constantes leurres dans un proto reel et remappe les operands
+// qui referencent les constantes (CONST, LOAD/STORE_GLOBAL, CALLM/CALLMV).
+function interleaveConsts(p, rng) {
+  const newConsts = [];
+  const map = new Map();
+  const decoyConst = () => {
+    const r = rng.randrange(0, 6);
+    if (r === 0) return rng.randint(-100000, 1000000);
+    if (r === 1) return new FloatVal(rng.randrange(0, 100000) / 1000);
+    if (r === 2) {
+      const L2 = 'abcdefghijklmnopqrstuvwxyz_';
+      const n = rng.randint(3, 14);
+      let s = '';
+      for (let i = 0; i < n; i++) s += L2[rng.randrange(L2.length)];
+      return latin1ToBytes(s);
+    }
+    if (r === 3) return null;
+    if (r === 4) return rng.randrange(2) === 1;
+    return rng.randint(0, 255);
+  };
+  p.consts.forEach((c, idx0) => {
+    if (rng.random() < 0.30) {
+      newConsts.push(decoyConst());
+      if (rng.random() < 0.30) newConsts.push(decoyConst());
+    }
+    newConsts.push(c);
+    map.set(idx0 + 1, newConsts.length);
+  });
+  if (rng.random() < 0.5) newConsts.push(decoyConst());
+  for (const instr of p.code) {
+    const op = instr[0];
+    if (op === 'CONST' || op === 'LOAD_GLOBAL' || op === 'STORE_GLOBAL' || op === 'CALLM' || op === 'CALLMV') {
+      instr[1][0] = map.get(instr[1][0]);
+    }
+  }
+  p.consts = newConsts;
+  p.constmap = new Map();
+}
+
+// Renommage d'identifiants par build : chaque nom interne recoit un nom
+// aleatoire en "_Lettres_Nombre" (underscore interne = jamais confondu avec
+// les variables de junk, qui n'ont pas d'underscore interne).
+const RENAME_NAMES = [
+  '_S', '_E', '_byte', '_char', '_floor', '_concat', '_U', '_sel', '_tonum', '_err',
+  '_c', '_alpha', '_rev', '_ch', '_tlq', '_bs', '_bp', '_rd', '_rs', '_rstr', '_dstr',
+  '_pr', '_np', '_main', '_opc', '_pk', '_MK', '_run', '_r', '_st8',
+  '_cd', '_cs', '_ct', '_loc', '_up', '_av', '_npar', '_pidx', '_st', '_sp', '_pc', '_op',
+  '_jk', '_jx', '_a', '_b', '_d', '_ag', '_fn', '_obj', '_mv', '_mn', '_t', '_v', '_k',
+  '_fx', '_ups', '_vs', '_vl', '_i', '_c1', '_b1', '_a1',
+  '_ci', '_e', '_s', '_fi', '_gi', '_go', '_bm', '_tle', '_bi', '_pv', '_sh', '_ln', '_o',
+  '_pi', '_fl', '_nup', '_nc', '_tg', '_ncd', '_opv', '_oc', '_o1', '_o2', '_o3', '_j', '_p',
+];
+
+function randomIdent(rng, taken) {
+  const letters = 'abcdefghijklmnopqrstuvwxyz';
+  let name;
+  do {
+    name = '_';
+    const n1 = rng.randint(3, 6);
+    for (let i = 0; i < n1; i++) name += letters[rng.randrange(26)];
+    name += '_';
+    const n2 = rng.randint(2, 4);
+    for (let i = 0; i < n2; i++) name += letters[rng.randrange(26)];
+    if (rng.random() < 0.4) name += String(rng.randint(0, 99));
+  } while (taken.has(name));
+  taken.add(name);
+  return name;
+}
+
+// Remplace les identifiants internes (hors litteraux '...' — les litteraux
+// emis ne contiennent ni quote ni backslash, donc pas d'echappement a gerer).
+function renameIdents(text, map) {
+  let out = '';
+  let i = 0;
+  const n = text.length;
+  let inStr = false;
+  while (i < n) {
+    const ch = text[i];
+    if (inStr) {
+      out += ch;
+      if (ch === "'") inStr = false;
+      i++;
+      continue;
+    }
+    if (ch === "'") { inStr = true; out += ch; i++; continue; }
+    if (ch === '_') {
+      let j = i + 1;
+      while (j < n) {
+        const cc = text.charCodeAt(j);
+        const isId = (cc >= 65 && cc <= 90) || (cc >= 97 && cc <= 122) || (cc >= 48 && cc <= 57) || cc === 95;
+        if (!isId) break;
+        j++;
+      }
+      const id = text.slice(i, j);
+      out += (map.has(id) ? map.get(id) : id);
+      i = j;
+      continue;
+    }
+    out += ch;
+    i++;
+  }
+  return out;
+}
+
 function emitVM(protosReal, mainOld, cfg, rng, presetName) {
   const handlers = _handlers();
   const opNames = Object.keys(OPDEFS);
@@ -1674,6 +1800,8 @@ function emitVM(protosReal, mainOld, cfg, rng, presetName) {
     }
     decoys.push({ code, consts, nparams: rng.randint(0, 3), vararg: rng.random() < 0.5, updescs: [] });
   }
+
+  for (const p of protosReal) interleaveConsts(p, rng);
 
   const allProtos = protosReal.concat(decoys);
   const order = allProtos.map((_, i) => i);
@@ -1734,133 +1862,223 @@ function emitVM(protosReal, mainOld, cfg, rng, presetName) {
   const cb = sim(7800, [814])[0];
   const cc = sim(7800, [993, 250])[1];
 
-  const L = [];
-  L.push(`-- This file was protected using ONYX VM v1.0 [preset=${presetName}]`);
-  L.push('local _S={}');
-  L.push('local _E=(_ENV or (getfenv and getfenv()) or _G)');
-  L.push(...assignLines);
-  for (const [key, local] of [['byte', '_byte'], ['char', '_char'], ['floor', '_floor'],
-                              ['concat', '_concat'], ['unpack', '_U'], ['select', '_sel'],
-                              ['tonumber', '_tonum'], ['err', '_err']]) {
-    L.push(`local ${local}=_S[${slotMap[key]}]`);
+  // ---- bootstrap aplati (machine a etats a transitions melangees),
+  // ---- dispatcher en arbre binaire, identifiants randomises,
+  // ---- sortie sur une seule ligne, zero commentaire.
+  // NB : toutes les variables du bootstrap sont predeclarees (ligne unique
+  // plus bas) ; les blocs ne font que des assignations, jamais de `local`
+  // au niveau superieur (sinon portee limitee au bloc de l'etat).
+  const B = [];
+  const blk = (...ls) => { B.push(ls); };
+
+  blk('_S={}', '_E=(_ENV or (getfenv and getfenv()) or _G)', ...assignLines);
+
+  {
+    const bLocal = [];
+    for (const [key, local] of [['byte', '_byte'], ['char', '_char'], ['floor', '_floor'],
+                                ['concat', '_concat'], ['unpack', '_U'], ['select', '_sel'],
+                                ['tonumber', '_tonum'], ['err', '_err']]) {
+      bLocal.push(`${local}=_S[${slotMap[key]}]`);
+    }
+    blk(...bLocal);
   }
-  L.push(
-    'local _c=(function()' +
+
+  blk(
+    '_c=(function()' +
     'local function m(x)local s=x return function(d)s=(s*83+d)%65521 return s end end ' +
     'local f=m(7800)local g=m(7800)local h=f local a=f(993)local b=g(814)local c=f(250) ' +
     `return (h==f)and(f~=g)and a==${ca} and b==${cb} and c==${cc} ` +
     'end)()'
   );
-  L.push(`local _alpha='${alpha}'`);
-  L.push('local _rev={}for _i=1,#_alpha do _rev[_byte(_alpha,_i)]=_i-1 end');
-  L.push('local _ch={');
-  for (const [n1, n2, frags, chk, ln] of chunks) {
-    L.push(`{${n1},${n2},{`);
-    for (const fr of frags) L.push(`'${fr}',`);
-    L.push(`},${chk},${ln}},`);
+
+  blk(`_alpha='${alpha}'`, '_rev={}for _i=1,#_alpha do _rev[_byte(_alpha,_i)]=_i-1 end');
+
+  {
+    const bCh = ['_ch={'];
+    for (const [n1, n2, frags, chk, ln] of chunks) {
+      bCh.push(`{${n1},${n2},{`);
+      for (const fr of frags) bCh.push(`'${fr}',`);
+      bCh.push(`},${chk},${ln}},`);
+    }
+    bCh.push('}');
+    blk(...bCh);
   }
-  L.push('}');
-  L.push(`local _tlq=(188671+_S[${slotMap['tlq']}])%1048576`);
-  L.push('local _bs={}');
-  L.push('for _ci=1,#_ch do');
-  L.push('local _e=_ch[_ci]');
-  L.push("local _s=''");
-  L.push('for _fi=1,#_e[3] do _s=_s.._e[3][_fi] end');
-  L.push('local _bm={}');
-  L.push('for _gi=1,#_s,5 do');
-  L.push('local _v=0');
-  L.push('for _go=0,4 do _v=_v*85+_rev[_byte(_s,_gi+_go)] end');
-  L.push('_bm[#_bm+1]=_floor(_v/16777216)%256');
-  L.push('_bm[#_bm+1]=_floor(_v/65536)%256');
-  L.push('_bm[#_bm+1]=_floor(_v/256)%256');
-  L.push('_bm[#_bm+1]=_v%256');
-  L.push('end');
-  L.push('local _tle=(_e[1]+_e[2]+_tlq)%4294967296');
-  L.push('for _bi=1,_e[5] do _tle=(_tle*234549+_bm[_bi])%4294967296 end');
-  L.push("if _tle~=_e[4] then _err('',0) end");
-  L.push("for _bi=_e[5]+1,#_bm do if _bm[_bi]~=0 then _err('',0) end end");
-  L.push('for _bi=1,_e[5] do _bs[#_bs+1]=_bm[_bi] end');
-  L.push('_tlq=(_tle%1048575)+1');
-  L.push('end');
-  for (let pi = seeds.length - 1; pi >= 0; pi--) {
-    const sid = slotMap['seed' + pi];
-    L.push(`do local _st=_S[${sid}]%65536 local _pv=0`);
-    L.push('for _i=1,#_bs do _st=((_st%257)*(_st%257)+_st*669+523+(_c and 237 or 222))%65536');
-    L.push('local _b=_bs[_i] _bs[_i]=(_b-_floor(_st/256)%256-_pv)%256 _pv=_b _st=(_st+_b)%65536 end');
-    L.push('end');
+
+  blk(
+    `_tlq=(188671+_S[${slotMap['tlq']}])%1048576`,
+    '_bs={}',
+    'for _ci=1,#_ch do',
+    'local _e=_ch[_ci]',
+    "local _s=''",
+    'for _fi=1,#_e[3] do _s=_s.._e[3][_fi] end',
+    'local _bm={}',
+    'for _gi=1,#_s,5 do',
+    'local _v=0',
+    'for _go=0,4 do _v=_v*85+_rev[_byte(_s,_gi+_go)] end',
+    '_bm[#_bm+1]=_floor(_v/16777216)%256',
+    '_bm[#_bm+1]=_floor(_v/65536)%256',
+    '_bm[#_bm+1]=_floor(_v/256)%256',
+    '_bm[#_bm+1]=_v%256',
+    'end',
+    'local _tle=(_e[1]+_e[2]+_tlq)%4294967296',
+    'for _bi=1,_e[5] do _tle=(_tle*234549+_bm[_bi])%4294967296 end',
+    "if _tle~=_e[4] then _err('',0) end",
+    "for _bi=_e[5]+1,#_bm do if _bm[_bi]~=0 then _err('',0) end end",
+    'for _bi=1,_e[5] do _bs[#_bs+1]=_bm[_bi] end',
+    '_tlq=(_tle%1048575)+1',
+    'end'
+  );
+
+  {
+    const bDec = [];
+    for (let pi = seeds.length - 1; pi >= 0; pi--) {
+      const sid = slotMap['seed' + pi];
+      bDec.push(`do local _st=_S[${sid}]%65536 local _pv=0`);
+      bDec.push('for _i=1,#_bs do _st=((_st%257)*(_st%257)+_st*669+523+(_c and 237 or 222))%65536');
+      bDec.push('local _b=_bs[_i] _bs[_i]=(_b-_floor(_st/256)%256-_pv)%256 _pv=_b _st=(_st+_b)%65536 end');
+      bDec.push('end');
+    }
+    blk(...bDec);
   }
-  L.push('local _bp=1');
-  L.push('local function _rd() local _v=0 local _sh=1 while true do local _b=_bs[_bp] _bp=_bp+1 _v=_v+(_b%128)*_sh _sh=_sh*128 if _b<128 then break end end return _v end');
-  L.push('local function _rs() local _v=_rd() if _v%2==0 then return _v/2 else return -((_v+1)/2) end end');
-  L.push("local function _rstr() local _ln=_rd() local _s='' for _i=1,_ln do _s=_s.._char(_bs[_bp]) _bp=_bp+1 end return _s end");
-  L.push('local _pr={}');
-  L.push('local _np=_rd() local _main=_rd()');
-  L.push('local _opc={}');
-  for (const opn of opNames) {
-    const oc = OPDEFS[opn] === 'var' ? -1 : OPDEFS[opn];
-    L.push(`_opc[${opcodeValues.get(opn)}]=${oc}`);
+
+  blk(
+    '_bp=1',
+    '_rd=function() local _v=0 local _sh=1 while true do local _b=_bs[_bp] _bp=_bp+1 _v=_v+(_b%128)*_sh _sh=_sh*128 if _b<128 then break end end return _v end',
+    '_rs=function() local _v=_rd() if _v%2==0 then return _v/2 else return -((_v+1)/2) end end',
+    "_rstr=function() local _ln=_rd() local _s='' for _i=1,_ln do _s=_s.._char(_bs[_bp]) _bp=_bp+1 end return _s end"
+  );
+
+  blk(
+    '_dstr=function(_s,_pi,_ci)',
+    'local _st=(_pi*40503+_ci*65599)%65536',
+    'local _pv=0',
+    "local _o=''",
+    'for _i=1,#_s do',
+    '_st=((_st%257)*(_st%257)+_st*669+523+237)%65536',
+    'local _b=_byte(_s,_i)',
+    '_o=_o.._char((_b-_floor(_st/256)%256-_pv)%256)',
+    '_pv=_b',
+    'end',
+    'return _o',
+    'end'
+  );
+
+  {
+    const bL = ['_pr={}', '_np=_rd() _main=_rd()', '_opc={}'];
+    for (const opn of opNames) {
+      const oc = OPDEFS[opn] === 'var' ? -1 : OPDEFS[opn];
+      bL.push(`_opc[${opcodeValues.get(opn)}]=${oc}`);
+    }
+    blk(...bL);
   }
-  L.push('for _pi=1,_np do');
-  L.push('local _npar=_rd() local _fl=_rd() local _nup=_rd()');
-  L.push('for _i=1,_nup do _rd() _rd() end');
-  L.push('local _nc=_rd() local _cs={}');
-  L.push('for _i=1,_nc do');
-  L.push('local _tg=_rd()');
-  L.push('if _tg==1 then _cs[_i]=true elseif _tg==2 then _cs[_i]=false elseif _tg==3 then _cs[_i]=_tonum(_rstr()) elseif _tg==4 then _cs[_i]=_rstr() end');
-  L.push('end');
-  L.push('local _ncd=_rd() local _cd={}');
-  L.push('for _i=1,_ncd do');
-  L.push('local _opv=_rd() _cd[#_cd+1]=_opv');
-  L.push('local _oc=_opc[_opv]');
-  L.push("if _oc==nil then _err('',0) end");
-  L.push('if _oc<0 then');
-  L.push('local _o1=_rs() local _o2=_rs() local _o3=_rs()');
-  L.push('_cd[#_cd+1]=_o1 _cd[#_cd+1]=_o2 _cd[#_cd+1]=_o3');
-  L.push('for _j=1,_o3 do _cd[#_cd+1]=_rs() end');
-  L.push('else');
-  L.push('for _j=1,_oc do _cd[#_cd+1]=_rs() end');
-  L.push('end');
-  L.push('end');
-  L.push('_pr[_pi]={_cd,_cs,_npar,_fl}');
-  L.push('end');
-  L.push("local _pk=function(...) return {n=_sel('#',...),...} end");
-  L.push('local _MK={}');
-  L.push('local function _run(_p,_up,...)');
-  L.push('local _cd=_p[1] local _cs=_p[2] local _npar=_p[3]');
-  L.push('local _av=_pk(...)');
-  L.push('local _loc={}');
-  L.push('for _i=1,_npar do _loc[_i]={_av[_i]} end');
-  L.push('local _st={} local _sp=0 local _pc=1');
-  L.push('local _jk={} local _jx=0');
+
+  blk(
+    'for _pi=1,_np do',
+    'local _npar=_rd() local _fl=_rd() local _nup=_rd()',
+    'for _i=1,_nup do _rd() _rd() end',
+    'local _nc=_rd() local _cs={} local _ct={}',
+    'for _i=1,_nc do',
+    'local _tg=_rd() _ct[_i]=_tg',
+    'if _tg==1 then _cs[_i]=true elseif _tg==2 then _cs[_i]=false elseif _tg==3 or _tg==4 then _cs[_i]=_rstr() end',
+    'end',
+    'local _ncd=_rd() local _cd={}',
+    'for _i=1,_ncd do',
+    'local _opv=_rd() _cd[#_cd+1]=_opv',
+    'local _oc=_opc[_opv]',
+    "if _oc==nil then _err('',0) end",
+    'if _oc<0 then',
+    'local _o1=_rs() local _o2=_rs() local _o3=_rs()',
+    '_cd[#_cd+1]=_o1 _cd[#_cd+1]=_o2 _cd[#_cd+1]=_o3',
+    'for _j=1,_o3 do _cd[#_cd+1]=_rs() end',
+    'else',
+    'for _j=1,_oc do _cd[#_cd+1]=_rs() end',
+    'end',
+    'end',
+    '_pr[_pi]={_cd,_cs,_npar,_fl,_ct,_pi}',
+    'end'
+  );
+
+  blk(
+    "_pk=function(...) return {n=_sel('#',...),...} end",
+    '_MK={}'
+  );
+
+  {
+    const bRun = [
+      '_run=function(_p,_up,...)',
+      'local _cd=_p[1] local _cs=_p[2] local _npar=_p[3] local _ct=_p[5] local _pidx=_p[6]',
+      'local _av=_pk(...)',
+      'local _loc={}',
+      'for _i=1,_npar do _loc[_i]={_av[_i]} end',
+      'local _st={} local _sp=0 local _pc=1',
+      'local _jk={} local _jx=0',
+      'while true do',
+      'local _op=_cd[_pc] _pc=_pc+1',
+    ];
+    const shuffledOps = opNames.slice();
+    rng.shuffle(shuffledOps);
+    const names4 = ['_a', '_b', '_c', '_d'];
+    const items = [];
+    shuffledOps.forEach(op => items.push({ v: opcodeValues.get(op), op }));
+    decoyVals.forEach(v => items.push({ v, op: null }));
+    items.sort((x, y) => x.v - y.v);
+    const emitNode = (lo, hi) => {
+      if (hi - lo === 1) {
+        const it = items[lo];
+        bRun.push(`if _op==${it.v} then`);
+        if (it.op !== null) {
+          bRun.push(..._junkLines(rng, cfg.junk, decoySlotIds));
+          const nops = OPDEFS[it.op];
+          const fetchN = nops === 'var' ? 3 : nops;
+          for (let fi = 0; fi < fetchN; fi++) bRun.push(`local ${names4[fi]}=_cd[_pc]_pc=_pc+1`);
+          let body = handlers[it.op](names4[0], names4[1], names4[2], names4[3]);
+          if (typeof body === 'string') body = [body];
+          bRun.push(...body);
+        } else {
+          bRun.push(..._junkLines(rng, rng.randint(2, 4), decoySlotIds));
+          bRun.push('_jx=_jx+_pc%97');
+        }
+        bRun.push("else _err('',0) end");
+        return;
+      }
+      const mid = (lo + hi) >> 1;
+      bRun.push(`if _op<${items[mid].v} then`);
+      emitNode(lo, mid);
+      bRun.push('else');
+      emitNode(mid, hi);
+      bRun.push('end');
+    };
+    emitNode(0, items.length);
+    bRun.push('end');
+    bRun.push('end');
+    blk(...bRun);
+  }
+
+  blk('_r=_run(_pr[_main],{},...)', 'return _U(_r,1,_r.n)');
+
+  // ---- assemblage : etats melanges, identifiants randomises, une ligne ----
+  const stateIds = rng.sampleRange(11, 999999, B.length);
+  const L = [];
+  L.push('local _S,_E,_byte,_char,_floor,_concat,_U,_sel,_tonum,_err,_c,_alpha,_rev,_ch,_tlq,_bs,_bp,_rd,_rs,_rstr,_dstr,_pr,_np,_main,_opc,_pk,_MK,_run,_r,_st8');
+  L.push(`_st8=${stateIds[0]}`);
   L.push('while true do');
-  L.push('local _op=_cd[_pc] _pc=_pc+1');
-  const shuffledOps = opNames.slice();
-  rng.shuffle(shuffledOps);
-  const names4 = ['_a', '_b', '_c', '_d'];
-  shuffledOps.forEach((op, hi) => {
-    const kw = hi === 0 ? 'if' : 'elseif';
-    L.push(`${kw} _op==${opcodeValues.get(op)} then`);
-    L.push(..._junkLines(rng, cfg.junk, decoySlotIds));
-    const nops = OPDEFS[op];
-    const fetchN = nops === 'var' ? 3 : nops;
-    for (let fi = 0; fi < fetchN; fi++) L.push(`local ${names4[fi]}=_cd[_pc]_pc=_pc+1`);
-    let body = handlers[op](names4[0], names4[1], names4[2], names4[3]);
-    if (typeof body === 'string') body = [body];
-    L.push(...body);
+  const orderIdx = B.map((_, i) => i);
+  rng.shuffle(orderIdx);
+  orderIdx.forEach((bi, pos) => {
+    L.push(pos === 0 ? `if _st8==${stateIds[bi]} then` : `elseif _st8==${stateIds[bi]} then`);
+    L.push(...B[bi]);
+    if (bi !== B.length - 1) L.push(`_st8=${stateIds[bi + 1]}`);
   });
-  for (const dv of decoyVals) {
-    L.push(`elseif _op==${dv} then`);
-    L.push(..._junkLines(rng, rng.randint(2, 4), decoySlotIds));
-    L.push('_jx=_jx+_pc%97');
-  }
-  L.push("else _err('',0) end");
+  L.push('else break end');
   L.push('end');
-  L.push('end');
-  L.push('local _r=_run(_pr[_main],{},...)');
-  L.push('return _U(_r,1,_r.n)');
-  const filler = { light: 0, standard: 100, executor: 600, paranoid: 1500 }[presetName] || 0;
-  for (let i = 0; i < filler; i++) L.push('-- ' + rng.choices('0123456789abcdef', 24).join(''));
-  const text = L.join('\n') + '\n';
+
+  const taken = new Set(RENAME_NAMES);
+  taken.add('_ENV');
+  taken.add('_G');
+  const renameMap = new Map();
+  for (const nm of RENAME_NAMES) renameMap.set(nm, randomIdent(rng, taken));
+  let text = renameIdents(L.join('\n'), renameMap);
+  text = text.split('\n').join(' ') + '\n';
   const stats = {
     input_bytes: null,
     output_bytes: text.length,
