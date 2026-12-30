@@ -95,15 +95,12 @@ const server = http.createServer((req, res) => {
         const raw = Buffer.concat(chunks).toString('utf8');
         const data = JSON.parse(raw || '{}');
         const src = (data.source !== undefined && data.source !== null) ? String(data.source) : '';
-        const preset = (data.preset !== undefined && data.preset !== null) ? String(data.preset) : 'executor';
+        const preset = (data.preset !== undefined && data.preset !== null) ? String(data.preset) : 'max';
         if (Buffer.byteLength(src, 'utf8') > MAX_SOURCE) {
           sendJson(res, { error: 'Script trop volumineux (max 512 Ko).' }, 400);
           return;
         }
-        if (!Object.prototype.hasOwnProperty.call(PRESETS, preset)) {
-          sendJson(res, { error: `Preset inconnu : ${preset}` }, 400);
-          return;
-        }
+        if (!Object.prototype.hasOwnProperty.call(PRESETS, preset)) preset = 'max'; // ONYX v3 : mode unique
         let seed = data.seed;
         if (seed !== undefined && seed !== null && seed !== '') seed = parseInt(seed, 10);
         else seed = undefined;

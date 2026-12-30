@@ -14,7 +14,7 @@
  * Le fichier emis s'execute tel quel, directement.
  *
  * Usage :
- *   node obfuscator.js input.lua -o output.lua [--preset light|standard|executor|paranoid] [--seed N]
+ *   node obfuscator.js input.lua -o output.lua [--seed N]   (ONYX v3 : mode unique max)
  *
  * Limites : if-expressions Luau et goto/labels non supportes (erreur explicite).
  */
@@ -809,7 +809,7 @@ class Parser {
 // Compilateur AST -> bytecode (VM pile, locaux en boites pour closures)
 // ======================================================================
 const OPDEFS = {
-  'CONST': 1, 'LOADNIL': 0, 'LOADBOOL': 1,
+  'CONST': 1, 'LOADNIL': 0, 'NOP': 0, 'LOADBOOL': 1,
   'LOAD_LOCAL': 1, 'STORE_LOCAL': 1, 'NEWLOCAL': 1,
   'LOAD_UP': 1, 'STORE_UP': 1, 'LOAD_BOX_LOCAL': 1, 'LOAD_BOX_UP': 1,
   'LOAD_GLOBAL': 1, 'STORE_GLOBAL': 1,
@@ -1276,10 +1276,9 @@ function compileChunk(ast) {
 // Sérialisation + chiffrement du blob bytecode
 // ======================================================================
 const PRESETS = {
-  light:    { decoy_slots: 40,  decoy_protos: 2,  decoy_branches: 10,  junk: 1, chunk: 900, frag: 100, passes: 1 },
-  standard: { decoy_slots: 150, decoy_protos: 8,  decoy_branches: 60,  junk: 2, chunk: 600, frag: 80,  passes: 1 },
-  executor: { decoy_slots: 400, decoy_protos: 25, decoy_branches: 200, junk: 4, chunk: 420, frag: 60,  passes: 1 },
-  paranoid: { decoy_slots: 600, decoy_protos: 40, decoy_branches: 400, junk: 6, chunk: 300, frag: 50,  passes: 2 },
+  // ONYX v3 : mode unique, toujours le maximum. junk=0 dans les handlers
+  // reels = execution directe sans lag ; les branches leurres gardent le bruit.
+  max: { decoy_slots: 600, decoy_protos: 40, decoy_branches: 400, junk: 0, chunk: 300, frag: 50, passes: 2 },
 };
 
 class BlobBuilder {
@@ -1363,9 +1362,20 @@ function serialize(protosFinal, opcodeValues, mainPos1, jumpSecret) {
   const bb = new BlobBuilder();
   bb.uvarint(protosFinal.length);
   bb.uvarint(mainPos1);
+  // Checksum du bytecode (anti-alteration v3) : melange, dans l'ordre
+  // d'ecriture, l'index de chaque proto, les valeurs d'opcodes et les
+  // operandes (sauts encore chiffres). Le loader emis recalcule la meme
+  // valeur sur les tableaux charges et declenche _fault en cas d'ecart.
+  let _h = 2166136261;
+  const _mix = (x) => {
+    _h = (_h * 1664525) % 4294967296;
+    _h = (_h + (((x % 4294967296) + 4294967296) % 4294967296)) % 4294967296;
+    _h = (_h + 1013904223) % 4294967296;
+  };
   for (let pidx0 = 0; pidx0 < protosFinal.length; pidx0++) {
     const p = protosFinal[pidx0];
     const pidx1 = pidx0 + 1;
+    _mix(pidx1);
     bb.uvarint(p.nparams);
     bb.uvarint(p.vararg ? 1 : 0);
     bb.uvarint(p.updescs.length);
@@ -1406,18 +1416,20 @@ function serialize(protosFinal, opcodeValues, mainPos1, jumpSecret) {
     let fpos = 1;
     for (const [op, operands] of p.code) {
       bb.uvarint(opcodeValues.get(op));
+      _mix(opcodeValues.get(op));
       const jtIdx = JUMP_OPERAND[op];
       for (let oi = 0; oi < operands.length; oi++) {
         let v = operands[oi];
         if (jtIdx !== undefined && oi === jtIdx) {
           v = (v + jumpKey(pidx1, fpos, jumpSecret)) % 4294967296;
         }
+        _mix(v);
         bb.encS(v);
       }
       fpos += 1 + operands.length;
     }
   }
-  return bb.build();
+  return [bb.build(), _h];
 }
 
 function makeChunks(data, rng, chunkSize, fragLen) {
@@ -1471,9 +1483,10 @@ function _handlers() {
   const H = {};
   H['CONST'] = (a, b, c, d) => [
     `local _v=_cs[${a}]`,
-    `if _ct[${a}]==4 then _v=_dstr(_v,_pidx,${a}) elseif _ct[${a}]==3 then _v=_tonum(_dstr(_v,_pidx,${a})) end`,
+    `if _ct[${a}]==4 then _v=_dstr(_v,_pidx,${a}) elseif _ct[${a}]==3 then local _nt=_dcn[_pidx] if _nt==nil then _nt={} _dcn[_pidx]=_nt end _v=_nt[${a}] if _v==nil then _v=_tonum(_dstr(_cs[${a}],_pidx,${a})) _nt[${a}]=_v end end`,
     `_sp=_sp+1 _st[_sp]=_v`];
   H['LOADNIL'] = (a, b, c, d) => ['_sp=_sp+1 _st[_sp]=nil'];
+  H['NOP'] = (a, b, c, d) => ['_jx=_jx+_pc%97'];
   H['LOADBOOL'] = (a, b, c, d) => [_push(`(${a}~=0)`)];
   H['LOAD_LOCAL'] = (a, b, c, d) => [_push(`_loc[${a}][1]`)];
   H['STORE_LOCAL'] = (a, b, c, d) => [`_loc[${a}][1]=_st[_sp]_st[_sp]=nil _sp=_sp-1`];
@@ -1550,12 +1563,12 @@ function _handlers() {
     `for _i=1,${a} do _t[_i]=_st[_sp-${a}+_i] end`,
     `for _i=1,_mn do _t[${a}+_i]=_mv[_mn-_i+1] end`,
     'return _t'];
-  H['JMP'] = (a, b, c, d) => [`_pc=_jdec(${a},_pidx,_pc-2)`];
+  H['JMP'] = (a, b, c, d) => [`_pc=${a}`];
   H['JMPF_POP'] = (a, b, c, d) => [
     'local _v=_st[_sp]_st[_sp]=nil _sp=_sp-1',
-    `if not _v then _pc=_jdec(${a},_pidx,_pc-2) end`];
-  H['JMPF_KEEP'] = (a, b, c, d) => [`if not _st[_sp] then _pc=_jdec(${a},_pidx,_pc-2) else _st[_sp]=nil _sp=_sp-1 end`];
-  H['JMPT_KEEP'] = (a, b, c, d) => [`if _st[_sp] then _pc=_jdec(${a},_pidx,_pc-2) else _st[_sp]=nil _sp=_sp-1 end`];
+    `if not _v then _pc=${a} end`];
+  H['JMPF_KEEP'] = (a, b, c, d) => [`if not _st[_sp] then _pc=${a} else _st[_sp]=nil _sp=_sp-1 end`];
+  H['JMPT_KEEP'] = (a, b, c, d) => [`if _st[_sp] then _pc=${a} else _st[_sp]=nil _sp=_sp-1 end`];
   for (const [name, sym] of [['EQ', '=='], ['NE', '~='], ['LT', '<'], ['LE', '<='],
                              ['GT', '>'], ['GE', '>='], ['ADD', '+'], ['SUB', '-'],
                              ['MUL', '*'], ['DIV', '/'], ['MOD', '%'], ['POW', '^'],
@@ -1603,10 +1616,10 @@ function _handlers() {
     'for _i=_npar+1,_av.n do _sp=_sp+1 _st[_sp]=_av[_i] end'];
   H['FORBODY'] = (a, b, c, d) => [`_loc[${b}]={_loc[${a}][1]}`];
   H['FORTEST'] = (a, b, c, d) => [
-    `if (_loc[${c}][1]>0 and _loc[${a}][1]>_loc[${b}][1]) or (_loc[${c}][1]<=0 and _loc[${a}][1]<_loc[${b}][1]) then _pc=_jdec(${d},_pidx,_pc-5) end`];
+    `if (_loc[${c}][1]>0 and _loc[${a}][1]>_loc[${b}][1]) or (_loc[${c}][1]<=0 and _loc[${a}][1]<_loc[${b}][1]) then _pc=${d} end`];
   H['FORINC'] = (a, b, c, d) => [
-    `_loc[${a}][1]=_loc[${a}][1]+_loc[${b}][1] _pc=_jdec(${c},_pidx,_pc-4)`];
-  H['CHECKNIL'] = (a, b, c, d) => [`if _st[_sp-${a}]==nil then _sp=_sp-${a}-1 _pc=_jdec(${b},_pidx,_pc-3) end`];
+    `_loc[${a}][1]=_loc[${a}][1]+_loc[${b}][1] _pc=${c}`];
+  H['CHECKNIL'] = (a, b, c, d) => [`if _st[_sp-${a}]==nil then _sp=_sp-${a}-1 _pc=${b} end`];
   H['FORGEN_ASSIGN'] = (a, b, c, d) => [
     'local _vs={}',
     `for _i=1,${c} do _vs[_i]=_cd[_pc] _pc=_pc+1 end`,
@@ -1724,7 +1737,7 @@ const RENAME_NAMES = [
   '_jk', '_jx', '_a', '_b', '_d', '_ag', '_fn', '_obj', '_mv', '_mn', '_t', '_v', '_k',
   '_fx', '_ups', '_vs', '_vl', '_i', '_c1', '_b1', '_a1',
   '_ci', '_e', '_s', '_fi', '_gi', '_go', '_bm', '_tle', '_bi', '_pv', '_sh', '_ln', '_o',
-  '_pi', '_fl', '_nup', '_nc', '_tg', '_ncd', '_opv', '_oc', '_o1', '_o2', '_o3', '_j', '_p', '_jdec', '_JK', '_fault', '_x',
+  '_pi', '_fl', '_nup', '_nc', '_tg', '_ncd', '_opv', '_oc', '_o1', '_o2', '_o3', '_j', '_p', '_jdec', '_JK', '_fault', '_x', '_dc', '_dcn', '_jo',
 ];
 
 function randomIdent(rng, taken) {
@@ -1778,7 +1791,7 @@ function renameIdents(text, map) {
   return out;
 }
 
-// Insere des paires LOADNIL/POP (sans effet, neutres pour la pile) aux
+// Insere des NOP (sans effet) aux
 // frontieres d'instructions des protos reels, puis remappe les cibles de
 // saut (positions plates) en consequence. Le bytecode reel devient ainsi
 // indiscernable des instructions factices pour un desassembleur statique.
@@ -1804,7 +1817,7 @@ function insertJunkOps(p, rng) {
   const idxMap = new Array(n + 1);
   for (let i = 0; i < n; i++) {
     const cnt = insertAt.get(i) || 0;
-    for (let k = 0; k < cnt; k++) { newCode.push(['LOADNIL', []]); newCode.push(['POP', []]); }
+    for (let k = 0; k < cnt; k++) { newCode.push(['NOP', []]); }
     idxMap[i] = newCode.length;
     newCode.push(code[i]);
   }
@@ -1893,7 +1906,7 @@ function emitVM(protosReal, mainOld, cfg, rng, presetName) {
   const mainPos1 = finalIndex.get(mainOld) + 1;
 
   const jumpSecret = rng.randrange(0, 4294967296);
-  let blob = serialize(finalProtos, opcodeValues, mainPos1, jumpSecret);
+  const [blob, codeHash] = serialize(finalProtos, opcodeValues, mainPos1, jumpSecret);
   const seeds = [];
   for (let i = 0; i < cfg.passes; i++) seeds.push(rng.randrange(65536));
   let data = blob;
@@ -2025,16 +2038,19 @@ function emitVM(protosReal, mainOld, cfg, rng, presetName) {
   );
 
   blk(
+    '_dc={}', '_dcn={}',
     '_dstr=function(_s,_pi,_ci)',
+    'local _t=_dc[_pi] if _t==nil then _t={} _dc[_pi]=_t end local _o=_t[_ci] if _o~=nil then return _o end',
     'local _st=(_pi*40503+_ci*65599)%65536',
     'local _pv=0',
-    "local _o=''",
+    "_o=''",
     'for _i=1,#_s do',
     '_st=((_st%257)*(_st%257)+_st*669+523+237)%65536',
     'local _b=_byte(_s,_i)',
     '_o=_o.._char((_b-_floor(_st/256)%256-_pv)%256)',
     '_pv=_b',
     'end',
+    '_t[_ci]=_o',
     'return _o',
     'end',
     '_jdec=function(_e,_pi,_pos)',
@@ -2047,10 +2063,11 @@ function emitVM(protosReal, mainOld, cfg, rng, presetName) {
   );
 
   {
-    const bL = ['_pr={}', '_np=_rd() _main=_rd()', '_opc={}'];
+    const bL = ['_pr={}', '_np=_rd() _main=_rd()', '_opc={}', '_jo={}'];
     for (const opn of opNames) {
       const oc = OPDEFS[opn] === 'var' ? -1 : OPDEFS[opn];
       bL.push(`_opc[${opcodeValues.get(opn)}]=${oc}`);
+      if (JUMP_OPERAND[opn] !== undefined) bL.push(`_jo[${opcodeValues.get(opn)}]=${JUMP_OPERAND[opn]}`);
     }
     blk(...bL);
   }
@@ -2081,6 +2098,22 @@ function emitVM(protosReal, mainOld, cfg, rng, presetName) {
     'end'
   );
 
+  // Anti-alteration v3 : checksum du bytecode charge compare a la valeur
+  // du build (meme algorithme que dans serialize). Ecart => _fault silencieux.
+  blk(
+    'do local _h=2166136261 for _px=1,_np do',
+    '_h=(_h*1664525)%4294967296 _h=(_h+_px)%4294967296 _h=(_h+1013904223)%4294967296',
+    'local _cdx=_pr[_px][1] local _ix=1',
+    'while _ix<=#_cdx do',
+    'local _ox=_cdx[_ix] _ix=_ix+1',
+    '_h=(_h*1664525)%4294967296 _h=(_h+((_ox%4294967296)+4294967296)%4294967296)%4294967296 _h=(_h+1013904223)%4294967296',
+    'local _ocx=_opc[_ox] local _nvx=0 if _ocx<0 then _nvx=3+_cdx[_ix+2] else _nvx=_ocx end',
+    'for _jx2=1,_nvx do local _vx=_cdx[_ix] _ix=_ix+1 _h=(_h*1664525)%4294967296 _h=(_h+((_vx%4294967296)+4294967296)%4294967296)%4294967296 _h=(_h+1013904223)%4294967296 end',
+    'end end',
+    `if _h~=${codeHash} then _fault=true end`,
+    'end'
+  );
+
   blk(
     "_pk=function(...) return {n=_sel('#',...),...} end",
     '_MK={}'
@@ -2096,6 +2129,7 @@ function emitVM(protosReal, mainOld, cfg, rng, presetName) {
       'local _st={} local _sp=0 local _pc=1',
       'local _jk={} local _jx=0',
       'if _fault then return {n=0} end',
+      'if _p[7]==nil then _p[7]=true local _ix=1 while _ix<=#_cd do local _ox=_cd[_ix] local _jox=_jo[_ox] if _jox~=nil then _cd[_ix+1+_jox]=_jdec(_cd[_ix+1+_jox],_pidx,_ix) end local _ocx=_opc[_ox] if _ocx<0 then _ix=_ix+4+_cd[_ix+3] else _ix=_ix+1+_ocx end end end',
       'while true do',
       'local _op=_cd[_pc] _pc=_pc+1',
     ];
@@ -2143,7 +2177,7 @@ function emitVM(protosReal, mainOld, cfg, rng, presetName) {
   // ---- assemblage : etats melanges, identifiants randomises, une ligne ----
   const stateIds = rng.sampleRange(11, 999999, B.length);
   const L = [];
-  L.push('local _S,_E,_byte,_char,_floor,_concat,_U,_sel,_tonum,_err,_c,_alpha,_rev,_ch,_tlq,_bs,_bp,_rd,_rs,_rstr,_dstr,_pr,_np,_main,_opc,_pk,_MK,_run,_r,_st8,_JK,_jdec,_fault');
+  L.push('local _S,_E,_byte,_char,_floor,_concat,_U,_sel,_tonum,_err,_c,_alpha,_rev,_ch,_tlq,_bs,_bp,_rd,_rs,_rstr,_dstr,_pr,_np,_main,_opc,_pk,_MK,_run,_r,_st8,_JK,_jdec,_fault,_dc,_dcn,_jo');
   L.push(`_st8=${stateIds[0]}`);
   L.push('while true do');
   const orderIdx = B.map((_, i) => i);
@@ -2182,13 +2216,12 @@ function emitVM(protosReal, mainOld, cfg, rng, presetName) {
 // API publique
 // ======================================================================
 function protect(src, presetName, seed) {
-  if (presetName === undefined) presetName = 'executor';
+  presetName = 'max'; // ONYX v3 : mode unique, toujours le maximum
   if (src.length >= 3 && src.charCodeAt(0) === 0xef && src.charCodeAt(1) === 0xbb && src.charCodeAt(2) === 0xbf) {
     src = src.slice(3);
   }
   const rng = new RNG(seed);
-  const cfg = PRESETS[presetName];
-  if (!cfg) throw new Error(`preset inconnu: ${presetName}`);
+  const cfg = PRESETS.max;
   const ast = new Parser(tokenize(src)).parseChunk();
   const [protos, mainIdx] = compileChunk(ast);
   const [out, stats] = emitVM(protos, mainIdx, cfg, rng, presetName);
@@ -2200,7 +2233,7 @@ function protect(src, presetName, seed) {
 // ======================================================================
 function main(argv) {
   const args = argv.slice(2);
-  let input = null, output = null, preset = 'executor', seed = null;
+  let input = null, output = null, preset = 'max', seed = null;
   for (let i = 0; i < args.length; i++) {
     const a = args[i];
     if (a === '-o' || a === '--output') output = args[++i];
@@ -2209,7 +2242,7 @@ function main(argv) {
     else if (a === '--seed') seed = parseInt(args[++i], 10);
     else if (a.startsWith('--seed=')) seed = parseInt(a.slice('--seed='.length), 10);
     else if (a === '-h' || a === '--help') {
-      console.log('usage: node obfuscator.js <input.lua> [-o output.lua] [--preset light|standard|executor|paranoid] [--seed N]');
+      console.log('usage: node obfuscator.js <input.lua> [-o output.lua] [--seed N] (mode unique : max)');
       return 0;
     } else if (a.charAt(0) === '-' && a !== '-') {
       console.error(`erreur: argument inconnu: ${a}`);
@@ -2221,12 +2254,12 @@ function main(argv) {
     }
   }
   if (input === null) {
-    console.error('usage: node obfuscator.js <input.lua> [-o output.lua] [--preset light|standard|executor|paranoid] [--seed N]');
+    console.error('usage: node obfuscator.js <input.lua> [-o output.lua] [--seed N] (mode unique : max)');
     return 2;
   }
-  if (!Object.prototype.hasOwnProperty.call(PRESETS, preset)) {
-    console.error(`erreur: preset invalide: ${preset} (choix: ${Object.keys(PRESETS).join(', ')})`);
-    return 2;
+  if (preset !== 'max') {
+    console.error(`note: ONYX v3 a un seul mode (max) — preset '${preset}' ignore`);
+    preset = 'max';
   }
   if (seed === null || Number.isNaN(seed)) seed = Math.floor(Math.random() * (1 << 30));
   let src;
