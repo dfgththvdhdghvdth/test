@@ -39,7 +39,7 @@ btn.addEventListener('click', async () => {
     });
     const data = await r.json().catch(() => null);
     if (!data || !r.ok || data.error) {
-      throw new Error((data && data.error) || 'Playground indisponible sur GitHub Pages (hébergement statique). Pour obfusquer : clone le repo, lance « python3 server.py », puis ouvre http://localhost:8080');
+      throw new Error((data && data.error) || 'Playground indisponible sur GitHub Pages (hébergement statique). Pour obfusquer : clone le repo, lance « node server.js », puis ouvre http://localhost:8080');
     }
     outEl.value = data.output;
     const s = data.stats;
