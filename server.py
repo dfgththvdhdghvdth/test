@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Site ONYX + API d'obfuscation (bibliothèque standard uniquement).
 
-Lance depuis la racine du repo :  python3 website/server.py
+Lance depuis la racine du repo :  python3 server.py
 API :
   GET  /api/health      -> {ok, presets}
   POST /api/obfuscate   -> {source, preset, seed?}
@@ -13,8 +13,9 @@ import sys
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.dirname(HERE)
+ROOT = HERE if os.path.exists(os.path.join(HERE, 'vm_obfuscator.py')) else os.path.dirname(HERE)
 sys.path.insert(0, ROOT)
+sys.path.insert(0, HERE)
 
 import vm_obfuscator as vo  # noqa: E402
 
