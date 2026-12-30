@@ -1,0 +1,9 @@
+{
+  "name": "zec-hub-vault",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ZEC Hub - private Lua script vault (password + Discord webhook code)",
+  "scripts": {
+    "start": "node server.js"
+  }
+}

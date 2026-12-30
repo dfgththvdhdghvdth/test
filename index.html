@@ -1,221 +1,120 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ONYX — Protège ton Lua. Vends-le. Déploie-le.</title>
-<meta name="description" content="ONYX VM : obfuscateur Lua/Luau en bytecode custom chiffré, dans le style Luraph. Playground en ligne.">
+<title>ZEC Hub — Private Script Vault</title>
+<meta name="description" content="ZEC Hub: your private vault to create, save and re-read your Lua scripts.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div class="glow glow-a"></div>
-<div class="glow glow-b"></div>
 
-<header class="nav">
-  <a class="logo" href="#"><span class="logo-mark">◆</span>ONYX</a>
-  <nav class="nav-links">
-    <a href="#apercu">Aperçu</a>
-    <a href="#presets">Protection</a>
-    <a href="#playground">Playground</a>
-    <a href="#faq">FAQ</a>
-  </nav>
-  <a class="btn btn-primary btn-sm" href="#playground">Obfusquer un script</a>
-</header>
+<!-- ============================== AUTH GATE ============================== -->
+<section id="authScreen" class="auth-screen">
+	<div class="auth-card">
+		<div class="brand-mark big">Z</div>
+		<h1>ZEC Hub</h1>
+		<p class="auth-sub">Private script vault</p>
 
-<section class="hero">
-  <div class="container">
-    <div class="badge">✦ ONYX VM v1.0 — bytecode chiffré · handlers randomisés · 0 string en clair</div>
-    <h1>Protège-le.<br><span class="grad">Vends-le.</span><br>Déploie-le.</h1>
-    <p class="sub">ONYX compile ton Lua / Luau en <strong>bytecode custom</strong>, chiffré en chaîne puis exécuté par une machine virtuelle générée sur mesure à chaque build. Dispatcher géant, protos leurres, table de slots numériques : tes strings et ta logique disparaissent dans des milliers de lignes illisibles. Chiffrement randomisé à chaque build (aucune constante fixe à retrouver), handlers polymorphes et canaris d'environnement qui cassent l'analyse automatique.</p>
-    <div class="cta">
-      <a class="btn btn-primary btn-lg" href="#playground">▶ Essayer le playground</a>
-      <a class="btn btn-ghost btn-lg" href="#presets">Voir la protection</a>
-    </div>
-    <div class="hero-stats">
-      <div><b>1</b><span>mode unique : le maximum</span></div>
-      <div><b>57</b><span>opcodes randomisés / build</span></div>
-      <div><b>×44</b><span>taille typique (Executor)</span></div>
-      <div><b>0</b><span>string en clair</span></div>
-    </div>
-  </div>
+		<div id="passwordStep">
+			<label class="field-label" for="passwordInput">Password</label>
+			<input id="passwordInput" type="password" placeholder="Owner password" autocomplete="current-password">
+			<button id="requestBtn" class="btn-primary w-full">Request login code</button>
+		</div>
+
+		<div id="codeStep" class="hidden">
+			<label class="field-label" for="codeInput">Login code</label>
+			<input id="codeInput" inputmode="numeric" maxlength="6" placeholder="6-digit code" autocomplete="one-time-code">
+			<button id="verifyBtn" class="btn-primary w-full">Verify &amp; enter</button>
+			<button id="resendBtn" class="btn-ghost w-full">Resend code to Discord</button>
+		</div>
+
+		<div id="devBox" class="dev-box hidden">
+			<strong>DEV MODE</strong> — no webhook configured, your code is:
+			<span id="devCode">------</span>
+		</div>
+		<p id="authMsg" class="auth-msg"></p>
+	</div>
 </section>
 
-<section id="apercu" class="section">
-  <div class="container">
-    <div class="dash">
-      <div class="dash-bar">
-        <i class="dot r"></i><i class="dot y"></i><i class="dot g"></i>
-        <span>onyx.dev/dashboard</span>
-      </div>
-      <div class="dash-body">
-        <aside class="dash-side">
-          <div class="side-item active">▦&nbsp; Tableau de bord</div>
-          <div class="side-item">▤&nbsp; Mes scripts</div>
-          <div class="side-item">⚙&nbsp; Obfuscations</div>
-          <div class="side-item">🔑&nbsp; Clés API</div>
-          <div class="side-item">👤&nbsp; Compte</div>
-        </aside>
-        <div class="dash-main">
-          <div class="dash-head">
-            <h3>Blox Hub</h3>
-            <span class="pill pill-green">● Protégé — ONYX v3 mode MAX</span>
-          </div>
-          <div class="dash-stats">
-            <div class="dstat"><span>Scripts</span><b>12</b></div>
-            <div class="dstat"><span>Obfuscations</span><b>3 482</b></div>
-            <div class="dstat"><span>Lignes générées</span><b>1,24 M</b></div>
-            <div class="dstat"><span>Strings en clair</span><b class="ok-num">0</b></div>
-          </div>
-          <div class="script-row"><span class="sname">autofarm.lua</span><span class="pill pill-violet">Executor</span><span class="ok">✓ 2 744 lignes</span></div>
-          <div class="script-row"><span class="sname">aimbot_module.lua</span><span class="pill pill-blue">Paranoid</span><span class="ok">✓ 5 115 lignes</span></div>
-          <div class="script-row"><span class="sname">hub_init.lua</span><span class="pill pill-grey">Standard</span><span class="ok">✓ 1 067 lignes</span></div>
-          <div class="dash-code">
-            <span class="c-in">print("total: " .. coins)</span>
-            <span class="c-arrow">→</span>
-            <span class="c-out">_S[384120]=(1.525808E9) … 2 744 lignes chiffrées</span>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
+<!-- ================================ APP ================================== -->
+<div id="app" class="app hidden">
+	<aside class="sidebar">
+		<div class="brand">
+			<div class="brand-mark">Z</div>
+			<div class="brand-text">
+				<strong>ZEC hub</strong>
+				<span>Private vault</span>
+			</div>
+		</div>
 
-<section class="section">
-  <div class="container">
-    <h2 class="sec-title">Conçu pour être <span class="grad">cauchemar</span> à analyser</h2>
-    <p class="sec-sub">Pas un simple renommage de variables : une vraie compilation vers une VM que l'on ne trouve nulle part ailleurs.</p>
-    <div class="grid-4">
-      <div class="card">
-        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="10" y="10" width="4" height="4"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg></div>
-        <h3>VM bytecode custom</h3>
-        <p>Ton code est compilé en instructions pour une machine virtuelle maison : plus aucune fonction Lua reconnaissable, juste des opcodes numériques et une pile virtuelle.</p>
-      </div>
-      <div class="card">
-        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15" r="1.6" fill="currentColor"/></svg></div>
-        <h3>Chiffrement chaîné</h3>
-        <p>Le bytecode est chiffré octet par octet via un générateur pseudo-aléatoire en chaîne (2 passes en Paranoid), puis découpé en chunks base85 à alphabet permuté, checksums inclus.</p>
-      </div>
-      <div class="card">
-        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg></div>
-        <h3>Dispatcher randomisé</h3>
-        <p>Les 57 opcodes reçoivent des valeurs aléatoires à chaque build, l'ordre des handlers est mélangé et les constantes sont éclatées dans une table de slots. Deux builds du même script ne se ressemblent jamais.</p>
-      </div>
-      <div class="card">
-        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3l18 18M10.6 5.1A9.8 9.8 0 0 1 12 5c5 0 8.5 4.5 9.5 7a13.6 13.6 0 0 1-2.3 2.8M6.6 6.9C4.2 8.6 2.7 10.9 2.5 12c1 2.5 4.5 7 9.5 7 1.5 0 2.9-.4 4.1-1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg></div>
-        <h3>Leurres partout</h3>
-        <p>Slots numériques factices, protos fantômes, branches mortes et lignes de bruit injectées dans le dispatcher : l'analyse statique devient un bourbier.</p>
-      </div>
-    </div>
-  </div>
-</section>
+		<nav class="side-nav">
+			<div class="nav-section-title">Service</div>
+			<button class="navbtn" data-view="overview"><span class="nav-ico">▦</span> Overview</button>
+			<button class="navbtn active" data-view="scripts"><span class="nav-ico">▤</span> Scripts</button>
+		</nav>
 
-<section id="presets" class="section">
-  <div class="container">
-    <h2 class="sec-title">ONYX v3 : un seul mode, <span class="grad">le maximum</span></h2>
-    <p class="sec-sub">Fini les presets à moitié protégeants. Chaque script sort toujours avec la protection maximale, lourde à exécuter exprès : déchiffrement à chaque usage, sauts déchiffrés à la volée, bruit dans chaque instruction — comme Luraph.</p>
-    <div style="max-width:560px;margin:0 auto">
-      <div class="card preset-card featured">
-        <div class="featured-tag">MODE UNIQUE</div>
-        <div class="preset-name">ONYX v3 — MAX</div>
-        <div class="preset-mult">toujours</div>
-        <ul>
-          <li>VM polymorphe, unique à chaque build</li>
-          <li>Constantes chiffrées, déchiffrées à chaque usage</li>
-          <li>Sauts chiffrés, déchiffrés à chaque saut</li>
-          <li>Instructions factices NOP dans le bytecode réel</li>
-          <li>Double anti-altération : intégrité du loader + checksum du bytecode</li>
-          <li>800 slots leurres · 80 protos leurres · 600 branches mortes</li>
-          <li><strong>3 passes</strong> de chiffrement</li>
-        </ul>
-        <button class="btn btn-primary preset-btn" data-preset="max">Essayer le mode MAX</button>
-      </div>
-    </div>
-  </div>
-</section>
+		<div class="side-foot">
+			<div class="user-chip"><span class="avatar">Z</span><span>Owner</span></div>
+			<button id="logoutBtn" class="btn-ghost small">Log out</button>
+		</div>
+	</aside>
 
-<section id="playground" class="section">
-  <div class="container">
-    <h2 class="sec-title">Le <span class="grad">playground</span></h2>
-    <p class="sec-sub">Colle ton script Lua/Luau : ONYX v3 applique toujours le mode maximum, automatiquement. Le moteur tourne réellement derrière ce formulaire.</p>
-    <div class="pg-grid">
-      <div class="pg-col">
-        <label class="pg-label" for="src">Code source (Lua / Luau)</label>
-        <textarea id="src" spellcheck="false">-- Exemple ONYX : colle ton code ici
-local coins = 150
-local secret = "clé api: XK-1842"
+	<main class="main">
+		<header class="topbar">
+			<div class="crumbs"><span>ZEC hub</span><span class="sep">›</span><strong id="crumb">Scripts</strong></div>
+			<div class="top-actions">
+				<span class="pill-status">🔒 Protected</span>
+				<button id="newScriptBtnTop" class="btn-primary small">+ New script</button>
+			</div>
+		</header>
 
-local function addCoins(amount)
-    coins = coins + amount
-    return coins
-end
+		<!-- Overview -->
+		<section id="view-overview" class="view hidden">
+			<h1 class="page-title">ZEC hub</h1>
+			<p class="page-sub">Your scripts and vault activity.</p>
+			<div class="stats-grid">
+				<div class="stat-card"><div class="stat-label">Scripts saved</div><div class="stat-value" id="statCount">0</div><div class="stat-note">Stored in your vault</div></div>
+				<div class="stat-card"><div class="stat-label">Storage</div><div class="stat-value small" id="statStorage">—</div><div class="stat-note">Scripts live server-side</div></div>
+				<div class="stat-card"><div class="stat-label">Last saved</div><div class="stat-value small" id="statLatest">—</div><div class="stat-note">Most recent edition</div></div>
+				<div class="stat-card"><div class="stat-label">Access</div><div class="stat-value small">Password + 2FA</div><div class="stat-note">Code sent to your Discord webhook</div></div>
+			</div>
+			<div class="panel">
+				<div class="panel-title">Recent scripts</div>
+				<div id="recentList" class="recent-list"><p class="empty-note">No script yet. Create your first one in the Scripts tab.</p></div>
+			</div>
+		</section>
 
-local backpack = {}
-for i = 1, 3 do
-    backpack[i] = function() return addCoins(10) end
-end
+		<!-- Scripts -->
+		<section id="view-scripts" class="view">
+			<h1 class="page-title">Scripts</h1>
+			<p class="page-sub">Create a script, save it, and re-read its source any time. Nothing here can be deleted — this vault only grows.</p>
 
-print(backpack[1](), backpack[2](), backpack[3]())
-print("Total:", coins, "| secret:", secret)</textarea>
-        <div class="pg-controls">
-          <div>
-            <label class="pg-label" for="preset">Mode</label>
-            <select id="preset">
-              <option value="max" selected>ONYX v3 — MAX (unique)</option>
-            </select>
-          </div>
-          <div>
-            <label class="pg-label" for="seed">Seed (optionnel)</label>
-            <input id="seed" type="text" placeholder="aléatoire">
-          </div>
-        </div>
-        <button id="obfBtn" class="btn btn-primary btn-lg pg-go">Obfusquer ✦</button>
-        <div id="pgError" class="error hidden"></div>
-      </div>
-      <div class="pg-col">
-        <label class="pg-label" for="out">Sortie protégée</label>
-        <textarea id="out" readonly spellcheck="false" placeholder="Le résultat apparaîtra ici…"></textarea>
-        <div id="pgStats" class="stats">—</div>
-        <div class="pg-actions">
-          <button id="copyBtn" class="btn btn-ghost">Copier</button>
-          <button id="dlBtn" class="btn btn-ghost">Télécharger .lua</button>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
+			<div class="scripts-layout">
+				<div class="panel list-panel">
+					<div class="panel-title">Your scripts</div>
+					<input id="searchInput" type="search" placeholder="Search a script...">
+					<div id="scriptList" class="script-list"><p class="empty-note">Loading...</p></div>
+				</div>
 
-<section id="faq" class="section">
-  <div class="container narrow">
-    <h2 class="sec-title">Questions <span class="grad">fréquentes</span></h2>
-    <details class="faq-item">
-      <summary>Le script protégé fonctionne sur Roblox (Luau) ?</summary>
-      <p>Oui. La sortie est du Lua/Luau standard, sans API exotique. Closures, upvalues, méthodes (a:b()), varargs, boucles génériques, multi-retours et tables sont compilés fidèlement — vérifié par tests aller-retour.</p>
-    </details>
-    <details class="faq-item">
-      <summary>Peut-on déobfusquer un script ONYX ?</summary>
-      <p>L'analyse statique est conçue pour être extrêmement coûteuse : bytecode chiffré en chaîne, opcodes permutés à chaque build, protos et slots leurres. Honnêtement : comme pour Luraph ou LuaProtect, un dump au runtime reste toujours possible sur un client compromis. L'obfuscation rend le déobfuscage très cher — ce n'est pas un coffre-fort serveur, ne mets jamais de secret critique uniquement dans un script.</p>
-    </details>
-    <details class="faq-item">
-      <summary>Pourquoi le fichier est-il si énorme ?</summary>
-      <p>C'est le principe : ×10 en Light jusqu'à ×79 en Paranoid. Le noyau (ta logique) est noyé dans des centaines de slots, des dizaines de protos factices et des centaines de branches mortes. Le fichier généré s'exécute directement, sans rien à héberger.</p>
-    </details>
-    <details class="faq-item">
-      <summary>Mes scripts sont-ils stockés quelque part ?</summary>
-      <p>Ce playground traite ton code à la volée via le serveur de démonstration et ne le stocke pas. En usage réel, ONYX tourne en local (<code>node obfuscator.js script.lua -o out.lua</code>).</p>
-    </details>
-  </div>
-</section>
-
-<footer>
-  <div class="container foot">
-    <a class="logo" href="#"><span class="logo-mark">◆</span>ONYX</a>
-    <p>Protège-le. Vends-le. Déploie-le.</p>
-    <small>ONYX VM v1.0 — obfuscation côté client : dissuasion forte, pas un secret serveur.</small>
-  </div>
-</footer>
+				<div class="panel editor-panel">
+					<div class="editor-head">
+						<input id="scriptName" type="text" placeholder="Script name (e.g. Evade)" maxlength="120">
+						<span id="editorStatus" class="editor-status">New script</span>
+					</div>
+					<textarea id="scriptCode" spellcheck="false" placeholder='print("test")'></textarea>
+					<div class="editor-actions">
+						<button id="saveBtn" class="btn-primary">Save script</button>
+						<button id="copyBtn" class="btn-ghost">Copy source</button>
+						<span class="editor-note">No loader, no execution — storage only.</span>
+					</div>
+				</div>
+			</div>
+		</section>
+	</main>
+</div>
 
 <script src="app.js"></script>
 </body>
