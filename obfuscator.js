@@ -1276,9 +1276,11 @@ function compileChunk(ast) {
 // Sérialisation + chiffrement du blob bytecode
 // ======================================================================
 const PRESETS = {
-  // ONYX v3 : mode unique, toujours le maximum. junk=0 dans les handlers
-  // reels = execution directe sans lag ; les branches leurres gardent le bruit.
-  max: { decoy_slots: 600, decoy_protos: 40, decoy_branches: 400, junk: 0, chunk: 300, frag: 50, passes: 2 },
+  // ONYX v3 HARD : mode unique, toujours le maximum, execution volontairement
+  // lourde (comme Luraph) : junk dans chaque handler reel, dechiffrement a
+  // chaque usage (aucun cache), sauts dechiffres a chaque saut, NOPs denses,
+  // 3 passes de chiffrement. Le lag est le prix de la protection.
+  max: { decoy_slots: 800, decoy_protos: 80, decoy_branches: 600, junk: 6, chunk: 300, frag: 50, passes: 3 },
 };
 
 class BlobBuilder {
@@ -1483,7 +1485,7 @@ function _handlers() {
   const H = {};
   H['CONST'] = (a, b, c, d) => [
     `local _v=_cs[${a}]`,
-    `if _ct[${a}]==4 then _v=_dstr(_v,_pidx,${a}) elseif _ct[${a}]==3 then local _nt=_dcn[_pidx] if _nt==nil then _nt={} _dcn[_pidx]=_nt end _v=_nt[${a}] if _v==nil then _v=_tonum(_dstr(_cs[${a}],_pidx,${a})) _nt[${a}]=_v end end`,
+    `if _ct[${a}]==4 then _v=_dstr(_v,_pidx,${a}) elseif _ct[${a}]==3 then _v=_tonum(_dstr(_v,_pidx,${a})) end`,
     `_sp=_sp+1 _st[_sp]=_v`];
   H['LOADNIL'] = (a, b, c, d) => ['_sp=_sp+1 _st[_sp]=nil'];
   H['NOP'] = (a, b, c, d) => ['_jx=_jx+_pc%97'];
@@ -1563,12 +1565,12 @@ function _handlers() {
     `for _i=1,${a} do _t[_i]=_st[_sp-${a}+_i] end`,
     `for _i=1,_mn do _t[${a}+_i]=_mv[_mn-_i+1] end`,
     'return _t'];
-  H['JMP'] = (a, b, c, d) => [`_pc=${a}`];
+  H['JMP'] = (a, b, c, d) => [`_pc=_jdec(${a},_pidx,_pc-2)`];
   H['JMPF_POP'] = (a, b, c, d) => [
     'local _v=_st[_sp]_st[_sp]=nil _sp=_sp-1',
-    `if not _v then _pc=${a} end`];
-  H['JMPF_KEEP'] = (a, b, c, d) => [`if not _st[_sp] then _pc=${a} else _st[_sp]=nil _sp=_sp-1 end`];
-  H['JMPT_KEEP'] = (a, b, c, d) => [`if _st[_sp] then _pc=${a} else _st[_sp]=nil _sp=_sp-1 end`];
+    `if not _v then _pc=_jdec(${a},_pidx,_pc-2) end`];
+  H['JMPF_KEEP'] = (a, b, c, d) => [`if not _st[_sp] then _pc=_jdec(${a},_pidx,_pc-2) else _st[_sp]=nil _sp=_sp-1 end`];
+  H['JMPT_KEEP'] = (a, b, c, d) => [`if _st[_sp] then _pc=_jdec(${a},_pidx,_pc-2) else _st[_sp]=nil _sp=_sp-1 end`];
   for (const [name, sym] of [['EQ', '=='], ['NE', '~='], ['LT', '<'], ['LE', '<='],
                              ['GT', '>'], ['GE', '>='], ['ADD', '+'], ['SUB', '-'],
                              ['MUL', '*'], ['DIV', '/'], ['MOD', '%'], ['POW', '^'],
@@ -1616,10 +1618,10 @@ function _handlers() {
     'for _i=_npar+1,_av.n do _sp=_sp+1 _st[_sp]=_av[_i] end'];
   H['FORBODY'] = (a, b, c, d) => [`_loc[${b}]={_loc[${a}][1]}`];
   H['FORTEST'] = (a, b, c, d) => [
-    `if (_loc[${c}][1]>0 and _loc[${a}][1]>_loc[${b}][1]) or (_loc[${c}][1]<=0 and _loc[${a}][1]<_loc[${b}][1]) then _pc=${d} end`];
+    `if (_loc[${c}][1]>0 and _loc[${a}][1]>_loc[${b}][1]) or (_loc[${c}][1]<=0 and _loc[${a}][1]<_loc[${b}][1]) then _pc=_jdec(${d},_pidx,_pc-5) end`];
   H['FORINC'] = (a, b, c, d) => [
-    `_loc[${a}][1]=_loc[${a}][1]+_loc[${b}][1] _pc=${c}`];
-  H['CHECKNIL'] = (a, b, c, d) => [`if _st[_sp-${a}]==nil then _sp=_sp-${a}-1 _pc=${b} end`];
+    `_loc[${a}][1]=_loc[${a}][1]+_loc[${b}][1] _pc=_jdec(${c},_pidx,_pc-4)`];
+  H['CHECKNIL'] = (a, b, c, d) => [`if _st[_sp-${a}]==nil then _sp=_sp-${a}-1 _pc=_jdec(${b},_pidx,_pc-3) end`];
   H['FORGEN_ASSIGN'] = (a, b, c, d) => [
     'local _vs={}',
     `for _i=1,${c} do _vs[_i]=_cd[_pc] _pc=_pc+1 end`,
@@ -1808,8 +1810,8 @@ function insertJunkOps(p, rng) {
   posToIdx.set(endPos, n);
   const insertAt = new Map();
   for (let i = 0; i < n; i++) {
-    if (rng.random() < 0.16) {
-      insertAt.set(i, rng.random() < 0.3 ? 2 : 1);
+    if (rng.random() < 0.30) {
+      insertAt.set(i, rng.random() < 0.4 ? 3 : 2);
     }
   }
   if (insertAt.size === 0) return;
@@ -2038,19 +2040,16 @@ function emitVM(protosReal, mainOld, cfg, rng, presetName) {
   );
 
   blk(
-    '_dc={}', '_dcn={}',
     '_dstr=function(_s,_pi,_ci)',
-    'local _t=_dc[_pi] if _t==nil then _t={} _dc[_pi]=_t end local _o=_t[_ci] if _o~=nil then return _o end',
     'local _st=(_pi*40503+_ci*65599)%65536',
     'local _pv=0',
-    "_o=''",
+    "local _o=''",
     'for _i=1,#_s do',
     '_st=((_st%257)*(_st%257)+_st*669+523+237)%65536',
     'local _b=_byte(_s,_i)',
     '_o=_o.._char((_b-_floor(_st/256)%256-_pv)%256)',
     '_pv=_b',
     'end',
-    '_t[_ci]=_o',
     'return _o',
     'end',
     '_jdec=function(_e,_pi,_pos)',
@@ -2129,7 +2128,6 @@ function emitVM(protosReal, mainOld, cfg, rng, presetName) {
       'local _st={} local _sp=0 local _pc=1',
       'local _jk={} local _jx=0',
       'if _fault then return {n=0} end',
-      'if _p[7]==nil then _p[7]=true local _ix=1 while _ix<=#_cd do local _ox=_cd[_ix] local _jox=_jo[_ox] if _jox~=nil then _cd[_ix+1+_jox]=_jdec(_cd[_ix+1+_jox],_pidx,_ix) end local _ocx=_opc[_ox] if _ocx<0 then _ix=_ix+4+_cd[_ix+3] else _ix=_ix+1+_ocx end end end',
       'while true do',
       'local _op=_cd[_pc] _pc=_pc+1',
     ];

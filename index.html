@@ -115,7 +115,7 @@
 <section id="presets" class="section">
   <div class="container">
     <h2 class="sec-title">ONYX v3 : un seul mode, <span class="grad">le maximum</span></h2>
-    <p class="sec-sub">Fini les presets à moitié protégeants. Chaque script sort toujours avec la protection maximale — et elle est optimisée pour s'exécuter sans lag.</p>
+    <p class="sec-sub">Fini les presets à moitié protégeants. Chaque script sort toujours avec la protection maximale, lourde à exécuter exprès : déchiffrement à chaque usage, sauts déchiffrés à la volée, bruit dans chaque instruction — comme Luraph.</p>
     <div style="max-width:560px;margin:0 auto">
       <div class="card preset-card featured">
         <div class="featured-tag">MODE UNIQUE</div>
@@ -123,12 +123,12 @@
         <div class="preset-mult">toujours</div>
         <ul>
           <li>VM polymorphe, unique à chaque build</li>
-          <li>Constantes chiffrées — déchiffrées une fois, puis en cache (0 lag)</li>
-          <li>Sauts chiffrés, pré-déchiffrés au chargement</li>
+          <li>Constantes chiffrées, déchiffrées à chaque usage</li>
+          <li>Sauts chiffrés, déchiffrés à chaque saut</li>
           <li>Instructions factices NOP dans le bytecode réel</li>
           <li>Double anti-altération : intégrité du loader + checksum du bytecode</li>
-          <li>600 slots leurres · 40 protos leurres · 400 branches mortes</li>
-          <li><strong>2 passes</strong> de chiffrement</li>
+          <li>800 slots leurres · 80 protos leurres · 600 branches mortes</li>
+          <li><strong>3 passes</strong> de chiffrement</li>
         </ul>
         <button class="btn btn-primary preset-btn" data-preset="max">Essayer le mode MAX</button>
       </div>
