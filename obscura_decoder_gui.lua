@@ -1,4 +1,4 @@
--- obscura_decoder_gui.lua (v2)
+-- obscura_decoder_gui.lua (v3)
 -- GUI Obscura layer-1 decoder with two input methods:
 --   1) "Fetch + Decode": downloads the payload from the ObscuraVM link
 --      itself (no paste needed), then decodes it.
@@ -80,33 +80,75 @@ local function looksLikeHtml(s)
     return head:find("<!doctype", 1, true) ~= nil or head:find("<html", 1, true) ~= nil
 end
 
-local function fetchCode()
+local function withTimeout(seconds, fn)
+    local result = nil
+    local done = false
+    task.spawn(function()
+        local ok, res = pcall(fn)
+        if ok then result = res end
+        done = true
+    end)
+    local ticks = 0
+    local maxTicks = seconds * 10
+    while not done and ticks < maxTicks do
+        task.wait(0.1)
+        ticks = ticks + 1
+    end
+    if done then return result end
+    return nil
+end
+
+local function fetchCode(onStatus)
+    local function step(msg)
+        if onStatus then onStatus(msg) end
+    end
+
+    step("Step 1/3: executor request() (max 8s)...")
     local req = nil
     local g = nil
     pcall(function() g = getgenv() end)
     if type(g) == "table" then req = g.request or g.http_request end
     if not req then req = http_request or (syn and syn.request) or nil end
     if type(req) == "function" then
-        local ok, r = pcall(req, {
-            Url = SOURCE_URL,
-            Method = "GET",
-            Headers = { ["User-Agent"] = "Roblox/WinInet", ["Accept"] = "*/*" },
-        })
-        if ok and type(r) == "table" and r.Success ~= false then
-            local body = r.Body or r.body
-            if type(body) == "string" and body ~= "" and not looksLikeHtml(body) then
-                return body
+        local body = withTimeout(8, function()
+            local ok, r = pcall(req, {
+                Url = SOURCE_URL,
+                Method = "GET",
+                Headers = { ["User-Agent"] = "Roblox/WinInet", ["Accept"] = "*/*" },
+            })
+            if ok and type(r) == "table" and r.Success ~= false then
+                local b = r.Body or r.body
+                if type(b) == "string" and b ~= "" and not looksLikeHtml(b) then
+                    return b
+                end
             end
+            return nil
+        end)
+        if body then return body end
+        step("Step 1 failed/timed out. Step 2/3: game:HttpGet (max 8s)...")
+    else
+        step("No request() in this executor. Step 2/3: game:HttpGet (max 8s)...")
+    end
+
+    local got = withTimeout(8, function()
+        local ok, res = pcall(function() return game:HttpGet(SOURCE_URL, true) end)
+        if ok and type(res) == "string" and res ~= "" and not looksLikeHtml(res) then
+            return res
         end
-    end
-    local ok, res = pcall(function() return game:HttpGet(SOURCE_URL, true) end)
-    if ok and type(res) == "string" and res ~= "" and not looksLikeHtml(res) then
-        return res
-    end
-    local ok2, res2 = pcall(function() return game:HttpGetAsync(SOURCE_URL) end)
-    if ok2 and type(res2) == "string" and res2 ~= "" and not looksLikeHtml(res2) then
-        return res2
-    end
+        return nil
+    end)
+    if got then return got end
+
+    step("Step 2 failed/timed out. Step 3/3: HttpGetAsync (max 8s)...")
+    local got2 = withTimeout(8, function()
+        local ok, res = pcall(function() return game:HttpGetAsync(SOURCE_URL) end)
+        if ok and type(res) == "string" and res ~= "" and not looksLikeHtml(res) then
+            return res
+        end
+        return nil
+    end)
+    if got2 then return got2 end
+
     return nil
 end
 
@@ -271,12 +313,21 @@ decodeBtn.MouseButton1Click:Connect(function()
     runDecode(inputBox.Text, "Paste box")
 end)
 
+local fetching = false
 fetchBtn.MouseButton1Click:Connect(function()
+    if fetching then
+        status.Text = "Fetch already in progress, wait for it to finish or fail..."
+        return
+    end
+    fetching = true
     status.Text = "Fetching " .. SOURCE_URL .. " ..."
     task.spawn(function()
-        local fetched = fetchCode()
+        local fetched = fetchCode(function(msg)
+            status.Text = msg
+        end)
+        fetching = false
         if not fetched then
-            status.Text = "Fetch failed: network blocked, HTML challenge, or server requires key/HWID. Try the paste box instead."
+            status.Text = "Fetch failed after all 3 methods (request + HttpGet + HttpGetAsync): network blocked, HTML challenge, or server requires key/HWID. Tell me this exact message."
             return
         end
         print("[ObscuraDecode] Fetched", #fetched, "chars")
@@ -285,4 +336,4 @@ fetchBtn.MouseButton1Click:Connect(function()
 end)
 
 gui.Parent = guiParent
-print("[ObscuraDecode] GUI v2 opened. Click Fetch + Decode, or paste code and click Decode.")
+print("[ObscuraDecode] GUI v3 opened. Click Fetch + Decode, or paste code and click Decode.")
