@@ -1,14 +1,9 @@
 // ONYX playground — appelle le moteur d'obfuscation via /api/obfuscate
 const $ = (id) => document.getElementById(id);
 const srcEl = $('src'), outEl = $('out'), presetEl = $('preset'), seedEl = $('seed');
-const loaderChk = $('loader'), loaderRow = $('loaderRow'), loaderUrl = $('loaderUrl');
 const btn = $('obfBtn'), errEl = $('pgError'), statsEl = $('pgStats');
 
 const fmt = (n) => Number(n).toLocaleString('fr-FR');
-
-loaderChk.addEventListener('change', () => {
-  loaderRow.classList.toggle('hidden', !loaderChk.checked);
-});
 
 function refreshInputSize() {
   const size = new Blob([srcEl.value]).size;
@@ -35,7 +30,6 @@ btn.addEventListener('click', async () => {
     source: srcEl.value,
     preset: presetEl.value,
     seed: seedRaw === '' ? null : seedRaw,
-    loader_url: loaderChk.checked ? loaderUrl.value.trim() : '',
   };
   try {
     const r = await fetch('/api/obfuscate', {
@@ -46,16 +40,12 @@ btn.addEventListener('click', async () => {
     const data = await r.json();
     if (!r.ok || data.error) throw new Error(data.error || ('HTTP ' + r.status));
     outEl.value = data.output;
-    if (loaderChk.checked) {
-      statsEl.textContent = 'Loader généré — héberge le payload protégé à l\'URL indiquée.';
-    } else {
-      const s = data.stats;
-      statsEl.textContent =
-        fmt(s.input_bytes) + ' o → ' + fmt(s.output_bytes) + ' o • ' +
-        fmt(s.output_lines) + ' lignes • ' + fmt(s.slots) + ' slots • ' +
-        s.real_protos + ' protos réels / ' + s.total_protos + ' total • ' +
-        s.passes + ' passe(s) de chiffrement';
-    }
+    const s = data.stats;
+    statsEl.textContent =
+      fmt(s.input_bytes) + ' o → ' + fmt(s.output_bytes) + ' o • ' +
+      fmt(s.output_lines) + ' lignes • ' + fmt(s.slots) + ' slots • ' +
+      s.real_protos + ' protos réels / ' + s.total_protos + ' total • ' +
+      s.passes + ' passe(s) de chiffrement';
   } catch (e) {
     errEl.textContent = 'Erreur : ' + e.message;
     errEl.classList.remove('hidden');

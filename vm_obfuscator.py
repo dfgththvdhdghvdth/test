@@ -1852,8 +1852,6 @@ def protect(src, preset='executor', seed=None):
     return out, stats
 
 
-def loader_snippet(url):
-    return f'loadstring(game:HttpGet("{url}"))()'
 
 
 def main():
@@ -1862,7 +1860,6 @@ def main():
     ap.add_argument('-o', '--output', default=None)
     ap.add_argument('--preset', choices=list(PRESETS.keys()), default='executor')
     ap.add_argument('--seed', type=int, default=None)
-    ap.add_argument('--loader', default=None, help='URL d\'hébergement : affiche aussi le loader loadstring')
     args = ap.parse_args()
     seed = args.seed if args.seed is not None else random.randrange(1 << 30)
     src = open(args.input, 'rb').read().decode('latin1')
@@ -1876,8 +1873,6 @@ def main():
         f.write(out.encode('latin1'))
     stats['input_bytes'] = len(src.encode('latin1'))
     print(f'preset={args.preset} seed={seed} stats={stats} -> {out_path}', file=sys.stderr)
-    if args.loader:
-        print(loader_snippet(args.loader))
 
 
 if __name__ == '__main__':

@@ -4,7 +4,7 @@
 Lance depuis la racine du repo :  python3 website/server.py
 API :
   GET  /api/health      -> {ok, presets}
-  POST /api/obfuscate   -> {source, preset, seed?, loader_url?}
+  POST /api/obfuscate   -> {source, preset, seed?}
                            {output, stats} ou {error}
 """
 import json
@@ -53,7 +53,6 @@ class Handler(SimpleHTTPRequestHandler):
             data = json.loads(raw or b'{}')
             src = data.get('source', '')
             preset = data.get('preset', 'executor')
-            loader_url = (data.get('loader_url') or '').strip()
             if len(src.encode('utf-8', 'ignore')) > MAX_SOURCE:
                 self._send_json({'error': 'Script trop volumineux (max 512 Ko).'}, 400)
                 return
@@ -67,8 +66,6 @@ class Handler(SimpleHTTPRequestHandler):
                 seed = None
             out, stats = vo.protect(src, preset=preset, seed=seed)
             stats['input_bytes'] = len(src.encode('utf-8', 'ignore'))
-            if loader_url:
-                out = vo.loader_snippet(loader_url)
             self._send_json({'output': out, 'stats': stats})
         except ValueError as e:
             self._send_json({'error': f'Entrée invalide : {e}'}, 400)

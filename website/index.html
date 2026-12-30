@@ -71,7 +71,7 @@
           </div>
           <div class="script-row"><span class="sname">autofarm.lua</span><span class="pill pill-violet">Executor</span><span class="ok">✓ 2 744 lignes</span></div>
           <div class="script-row"><span class="sname">aimbot_module.lua</span><span class="pill pill-blue">Paranoid</span><span class="ok">✓ 5 115 lignes</span></div>
-          <div class="script-row"><span class="sname">hub_loader.lua</span><span class="pill pill-grey">Standard</span><span class="ok">✓ 1 067 lignes</span></div>
+          <div class="script-row"><span class="sname">hub_init.lua</span><span class="pill pill-grey">Standard</span><span class="ok">✓ 1 067 lignes</span></div>
           <div class="dash-code">
             <span class="c-in">print("total: " .. coins)</span>
             <span class="c-arrow">→</span>
@@ -204,11 +204,6 @@ print("Total:", coins, "| secret:", secret)</textarea>
             <input id="seed" type="text" placeholder="aléatoire">
           </div>
         </div>
-        <label class="check"><input type="checkbox" id="loader"> Générer un loader <code>loadstring(game:HttpGet("…"))()</code></label>
-        <div id="loaderRow" class="hidden">
-          <label class="pg-label" for="loaderUrl">URL du payload hébergé</label>
-          <input id="loaderUrl" type="text" placeholder="https://ton-cdn.com/script_protected.lua">
-        </div>
         <button id="obfBtn" class="btn btn-primary btn-lg pg-go">Obfusquer ✦</button>
         <div id="pgError" class="error hidden"></div>
       </div>
@@ -238,7 +233,7 @@ print("Total:", coins, "| secret:", secret)</textarea>
     </details>
     <details class="faq-item">
       <summary>Pourquoi le fichier est-il si énorme ?</summary>
-      <p>C'est le principe : ×10 en Light jusqu'à ×79 en Paranoid. Le noyau (ta logique) est noyé dans des centaines de slots, des dizaines de protos factices et des centaines de branches mortes. Pour la distribution, utilise le mode loader : <code>loadstring(game:HttpGet("https://…"))()</code> pointe vers ton payload hébergé.</p>
+      <p>C'est le principe : ×10 en Light jusqu'à ×79 en Paranoid. Le noyau (ta logique) est noyé dans des centaines de slots, des dizaines de protos factices et des centaines de branches mortes. Le fichier généré s'exécute directement, sans rien à héberger.</p>
     </details>
     <details class="faq-item">
       <summary>Mes scripts sont-ils stockés quelque part ?</summary>
