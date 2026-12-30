@@ -23,7 +23,6 @@ local window = Rayfield:CreateWindow({
 })
 
 local MainTab = window:CreateTab({ name = "Main", icon = 93364949241311 })
-local CheckTab = window:CreateTab({ name = "pls check", icon = 93364949241311 })
 
 local function fireAct(btn)
 	if not btn then return end
@@ -50,27 +49,11 @@ local function notify(title, content)
 	pcall(function() window:Notify({ title = title, content = content }) end)
 end
 
-local function copyLink(url)
-	if type(setclipboard) == "function" then
-		pcall(setclipboard, url)
-		notify("SOL", "Copied: " .. url)
-	end
-end
-
 local function unload()
 	alive = false
 	farmOn = false
 	if _G.SOLToken == SOL_TOKEN then _G.SOLToken = nil end
 	pcall(function() if window.Destroy then window:Destroy() end end)
-end
-
-local function fillCheckTab()
-	CheckTab:CreateSection({ name = "Links" })
-	CheckTab:CreateText({ text = "Everybody can buy their own custom script by DMing me on Discord! Click any link below to copy:" })
-	CheckTab:CreateButton({ name = "Website: https://tinyscript.xyz/", callback = function() copyLink("https://tinyscript.xyz/") end })
-	CheckTab:CreateButton({ name = "Discord: https://tinyscript.xyz/verify", callback = function() copyLink("https://tinyscript.xyz/verify") end })
-	CheckTab:CreateButton({ name = "Custom Service: https://tinyscript.xyz/verify#/services", callback = function() copyLink("https://tinyscript.xyz/verify#/services") end })
-	CheckTab:CreateButton({ name = "Sponsored by tinyscript.xyz (Copy Link)", callback = function() copyLink(SITE_URL) end })
 end
 
 -- ============================================================================
@@ -174,7 +157,6 @@ if isLobby and not isMatch then
 	end })
 
 	MainTab:CreateButton({ name = "Unload", callback = unload })
-	fillCheckTab()
 	return
 end
 
@@ -234,7 +216,6 @@ MainTab:CreateButton({ name = "REDEEM ALL CODES", callback = function()
 end })
 
 MainTab:CreateButton({ name = "Unload", callback = unload })
-fillCheckTab()
 
 local PRIORITY_SCORE = {
 	Rainbow = 100, RainbowFar = 95,
@@ -365,21 +346,33 @@ local function doSell()
 	local savedCF = char:GetPivot()
 	local depPart = pp.Parent
 	setStatus("Backpack full! Selling...")
+
+	-- Se placer DEVANT la pièce de dépôt selon SON orientation (pas un offset
+	-- fixe du monde), à portée du prompt, et regarder le bouton :
+	-- sinon le prompt E ne s'active pas.
+	local range = math.min(pp.MaxActivationDistance or 10, 8)
+	local standPos = (depPart.CFrame * CFrame.new(0, depPart.Size.Y * 0.5 + 1.5, -(depPart.Size.Z * 0.5 + range * 0.5))).Position
+	local toPart = depPart.Position - standPos
+	local dist = toPart.Magnitude
+	if dist > range * 0.7 then
+		standPos = standPos + toPart.Unit * (dist - range * 0.7)
+	end
 	hrp.AssemblyLinearVelocity = Vector3.zero
-	char:PivotTo(depPart.CFrame + Vector3.new(0, 2, 3))
+	char:PivotTo(CFrame.lookAt(standPos, depPart.Position))
 	task.wait(0.25)
 
-	if type(fireproximityprompt) == "function" then
-		pcall(fireproximityprompt, pp)
-		task.wait(0.18)
-		if (lp:GetAttribute("Stomach") or 0) > 0 then
-			pcall(fireproximityprompt, pp)
-		end
-	end
+	-- Re-cherche le prompt le plus proche depuis la nouvelle position.
+	local pp2 = findDepositPrompt()
+	if pp2 then pp = pp2 end
 
+	-- Tir répété tant que l'estomac n'est pas vide (le prompt peut mettre
+	-- quelques frames à s'enregistrer après le téléport).
 	local t0 = os.clock()
-	while (lp:GetAttribute("Stomach") or 0) > 0 and (os.clock() - t0) < 1.8 do
-		task.wait(0.1)
+	while (lp:GetAttribute("Stomach") or 0) > 0 and (os.clock() - t0) < 3 do
+		if type(fireproximityprompt) == "function" then
+			pcall(fireproximityprompt, pp, pp.HoldDuration or 0)
+		end
+		task.wait(0.15)
 	end
 
 	tryAutoUpgrades()
