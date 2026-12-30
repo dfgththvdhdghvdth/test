@@ -15,8 +15,10 @@
       d'origine (vues dans le fichier, chunks 2-3).
 
   CE QUE CE SCRIPT NE CASSE PAS (honnêtement) :
-    • Couche 3 : les chaînes décodées sont ensuite déchiffrées au runtime par
-      un second mécanisme (PRNG LCG + substitution) avant usage.
+    • Couche 3 : déchiffrement runtime frame(ct, key) — portée fidèlement
+      (PRNG LCG 2^45 + état ; la "substitution" est en fait une identité)
+      et tentée par clés plausibles (index roster / argument window) avec
+      scoring de lisibilité. Les constantes craquées sont taguées L3(key=...).
     • Couche 4 : le corps principal est une VM Eidolon à control-flow aplati.
       Récupérer le Lua d'origine demande un "lifter" (mapper états -> opcodes,
       reconstruire le flot) : c'est le vrai travail, pas une formalité.
@@ -41,7 +43,7 @@
 ]]
 
 local DEOBF = {}
-DEOBF._VERSION = "1.1"
+DEOBF._VERSION = "2.0"
 DEOBF._SOURCE_URL = "https://pasteblox.com/raw/3pvvk3yuk9"
 
 -- >>> OPTION : colle ici le source obfusqué si HttpGet/les fichiers échouent.
@@ -454,6 +456,81 @@ function DEOBF.decodeEntry(entry, root, profile)
 end
 
 --------------------------------------------------------------------------------
+-- Couche 3 : déchiffrement runtime frame(ct, key) appliqué aux constantes.
+-- Port fidèle (chunk 3, telemetry retirée) :
+--   * PRNG = LCG channel=(channel*237+137186686401) % 2^45, compteur
+--     credit=(credit*76) % 257 (≠1), extraction de 4 octets par recharge,
+--     buffer dépilé par la fin.
+--   * frame(ct,key) réensemence : channel=key % 2^45, credit=key%255+2,
+--     witness={} ; etat=131 ; pour chaque octet c : etat=(c+prng+etat)%256.
+--   * La table `schema` construite au bootstrap vaut schema[v]=char(v-1)
+--     pour tout v (le shuffle Fisher-Yates est sans effet sur le résultat),
+--     donc l'octet émis est etat lui-même.
+--   * Le résultat est préfixé par roster[200] (valeur couche 2).
+--------------------------------------------------------------------------------
+
+local function frameDecrypt(ct, key, prefix)
+	local channel = key % 35184372088832
+	local credit = key % 255 + 2
+	local witness = {}
+	local function ledger()
+		if #witness == 0 then
+			channel = (channel * 237 + 137186686401) % 35184372088832
+			repeat
+				credit = (credit * 76) % 257
+			until credit ~= 1
+			local e = credit % 32
+			local s = 13 - ((credit - e) / 32)
+			local w = (math.floor(channel / 2^s) % 4294967296) / 2^e
+			local d = math.floor((w % 1) * 4294967296) + math.floor(w)
+			local r = d % 65536
+			local o = (d - r) / 65536
+			witness = {r % 256, (r - r % 256) / 256, o % 256, (o - o % 256) / 256}
+		end
+		local idx = #witness
+		local v = witness[idx]
+		witness[idx] = nil
+		return v
+	end
+	local state = 131
+	local out = {}
+	if prefix and prefix ~= "" then
+		out[#out + 1] = prefix
+	end
+	for i = 1, #ct do
+		state = (ct:byte(i) + ledger() + state) % 256
+		out[#out + 1] = string.char(state)
+	end
+	return table.concat(out)
+end
+
+local SCORE_KEYWORDS = {"function", "end", "local", "return", "game", "string", "table", "math", "workspace", "player", "true", "false", "__", "the", "and", "ing"}
+
+local function scoreText(s)
+	if #s == 0 then
+		return -1
+	end
+	local good = 0
+	for i = 1, #s do
+		local b = s:byte(i)
+		if (b >= 32 and b <= 126) or b == 9 or b == 10 or b == 13 then
+			good = good + 1
+		end
+	end
+	local ratio = good / #s
+	local score = ratio * 100
+	if ratio < 0.9 then
+		return score - 50
+	end
+	for _, kw in ipairs(SCORE_KEYWORDS) do
+		if s:find(kw, 1, true) then
+			score = score + 5
+		end
+	end
+	return score
+end
+
+--------------------------------------------------------------------------------
 -- Extraction depuis le source obfusqué + pipeline complet.
 --------------------------------------------------------------------------------
 
@@ -523,7 +600,8 @@ local function luaQuote(s)
 	return table.concat(out)
 end
 
-function DEOBF.run(src)
+function DEOBF.run(src, opts)
+	opts = opts or {}
 	local root, profile, roster, swaps = DEOBF.parseSource(src)
 	local notes = {}
 	if not root then
@@ -537,14 +615,9 @@ function DEOBF.run(src)
 	if not roster then
 		return nil, "roster introuvable dans le source"
 	end
-	-- Restaurer l'ordre d'origine : défaire les inversions de segments
-	-- dans l'ordre inverse de leur application (chaque inversion est
-	-- son propre inverse).
-	for i = #swaps, 1, -1 do
-		reverseRange(roster, swaps[i][1], swaps[i][2])
-	end
-	local decoded = {}
-	local stats = {total = #roster, g = 0, paren = 0, other = 0, text = 0}
+	-- Couche 2 : décodage dans l'ordre runtime (post-swaps), comme le script.
+	local layer2 = {}
+	local stats = {total = #roster, g = 0, paren = 0, other = 0, text = 0, layer3 = 0}
 	for i = 1, #roster do
 		local e = roster[i]
 		local c = e:sub(1, 1)
@@ -555,15 +628,75 @@ function DEOBF.run(src)
 		else
 			stats.other = stats.other + 1
 		end
-		local d = DEOBF.decodeEntry(e, root, profile)
-		if isTextLike(d) then
+		layer2[i] = DEOBF.decodeEntry(e, root, profile)
+	end
+	-- Couche 3 : frame(ct, key) préfixe le résultat avec roster[200]
+	-- (valeur couche 2, lue en ordre runtime). On essaie les clés plausibles
+	-- — index roster (i), argument window (i-7376), i+7376, 0 — et on garde
+	-- le candidat lisible (score >= 60). opts.wideScanMax > 0 active un
+	-- balayage large des clés 0..wideScanMax pour les entrées non craquées.
+	local prefix = layer2[200] or ""
+	local decoded = {}
+	local layer3key = {}
+	local tryL3 = opts.layer3 ~= false
+	for i = 1, #roster do
+		local best, bestKey, bestScore = nil, false, -1
+		if tryL3 and #layer2[i] >= 2 then
+			local keys, seenK = {}, {}
+			for _, k in ipairs({i, i - 7376, i + 7376, 0}) do
+				if not seenK[k] then
+					seenK[k] = true
+					keys[#keys + 1] = k
+				end
+			end
+			local function tryKey(k, pfx)
+				local cand = frameDecrypt(layer2[i], k, pfx)
+				local sc = scoreText(cand)
+				if sc > bestScore then
+					best, bestKey, bestScore = cand, k, sc
+				end
+			end
+			for _, k in ipairs(keys) do
+				tryKey(k, prefix)
+				if prefix ~= "" then
+					tryKey(k, "")
+				end
+			end
+			if bestScore < 60 then
+				local maxK = opts.wideScanMax or 0
+				for k = 0, maxK do
+					if not seenK[k] then
+						tryKey(k, prefix)
+					end
+				end
+			end
+		end
+		if best and bestScore >= 60 and bestScore > scoreText(layer2[i]) then
+			decoded[i] = best
+			layer3key[i] = bestKey
+			stats.layer3 = stats.layer3 + 1
+		else
+			decoded[i] = layer2[i]
+			layer3key[i] = false
+		end
+		if isTextLike(decoded[i]) then
 			stats.text = stats.text + 1
 		end
-		decoded[i] = d
+	end
+	-- Restaurer l'ordre d'origine : défaire les inversions de segments
+	-- dans l'ordre inverse de leur application (chaque inversion est
+	-- son propre inverse). Toutes les tables suivent la même permutation.
+	for i = #swaps, 1, -1 do
+		reverseRange(roster, swaps[i][1], swaps[i][2])
+		reverseRange(layer2, swaps[i][1], swaps[i][2])
+		reverseRange(decoded, swaps[i][1], swaps[i][2])
+		reverseRange(layer3key, swaps[i][1], swaps[i][2])
 	end
 	return {
 		roster = roster,
 		decoded = decoded,
+		layer2 = layer2,
+		layer3key = layer3key,
 		root = root,
 		profile = profile,
 		swaps = swaps,
@@ -578,17 +711,20 @@ local function buildOutput(res)
 		swapTxt[#swapTxt + 1] = "{" .. res.swaps[i][1] .. "," .. res.swaps[i][2] .. "}"
 	end
 	local lines = {}
-	lines[#lines + 1] = "--[[ deobf_out.lua — chaînes du roster décodées (couche 2/4, voir deobf.lua)."
+	lines[#lines + 1] = "--[[ deobf_out.lua — chaînes du roster décodées (couches 2-3/4, voir deobf.lua)."
 	lines[#lines + 1] = "     Ordre restauré : swaps défaits " .. table.concat(swapTxt, " ") .. "."
-	lines[#lines + 1] = "     Le reste (non-texte) = bytecode VM encore chiffré (couches 3/4). ]]"
+	lines[#lines + 1] = "     Couche 3 déchiffrée (clés plausibles) : " .. res.stats.layer3 .. "/" .. res.stats.total .. " entrées taguées L3."
+	lines[#lines + 1] = "     Le reste (non-texte) = bytecode VM non lifté (couche 4). ]]"
 	lines[#lines + 1] = "local DECODED_ROSTER = {"
 	for i = 1, #res.decoded do
 		local tag = res.roster[i]:sub(1, 1)
 		local kind
-		if tag == "G" then
-			kind = "base64-custom"
+		if type(res.layer3key[i]) == "number" then
+			kind = "L3 déchiffré (clé=" .. res.layer3key[i] .. ")"
+		elseif tag == "G" then
+			kind = "L2 base64-custom"
 		elseif tag == "(" then
-			kind = "base85-custom"
+			kind = "L2 base85-custom"
 		else
 			kind = "inchangée"
 		end
@@ -619,6 +755,7 @@ function DEOBF.selfTest()
 	check("alphabet profile embarqué = permutation 0..84", isPermutation(profile, 0, 84))
 	check('decodeG("G1g2/Q3==") == "byte"', DEOBF.decodeG("G1g2/Q3==", root) == "byte")
 	check('decodeParen("(,m") == "k"', DEOBF.decodeParen("(,m", profile) == "k")
+	check('decodeG("Gk+94Qkw0GtZEbtd=") == "__metatable"', DEOBF.decodeG("Gk+94Qkw0GtZEbtd=", root) == "__metatable")
 	return ok
 end
 
@@ -705,6 +842,7 @@ DEOBF.ROOT_LITERAL = ROOT_LITERAL
 DEOBF.PROFILE_LITERAL = PROFILE_LITERAL
 DEOBF._parseAlphabet = parseAlphabet -- debug/tests
 DEOBF._isPermutation = isPermutation
+DEOBF._frameDecrypt = frameDecrypt -- debug/tests
 
 _G.DEOBF = DEOBF
 main()
