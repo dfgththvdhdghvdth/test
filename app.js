@@ -28,6 +28,7 @@ async function api(path, opts) {
 	if (!res.ok) { const err = new Error(data.error || ('HTTP ' + res.status)); err.data = data; throw err; }
 	return data;
 }
+function setEnvLine(envId) { els.envLine.textContent = 'Instance serveur : ' + envId + ' • ' + location.host; }
 function setAuthMsg(msg, ok) {
 	els.authMsg.textContent = msg || '';
 	els.authMsg.className = 'auth-msg' + (ok ? ' ok' : '');
@@ -59,10 +60,10 @@ async function requestCode() {
 			els.devCode.textContent = data.devCode;
 			els.devBox.classList.remove('hidden');
 		}
-		if (data.envId) { authEnvId = data.envId; els.envLine.textContent = 'Instance serveur : ' + data.envId; }
+		if (data.envId) { authEnvId = data.envId; setEnvLine(data.envId); }
 		setAuthMsg('Code envoyé. Regarde ton Discord.', true);
 		els.code.focus();
-	} catch (e) { if (e.data && e.data.envId) els.envLine.textContent = 'Instance serveur : ' + e.data.envId; setAuthMsg(e.message); }
+	} catch (e) { if (e.data && e.data.envId) setEnvLine(e.data.envId); setAuthMsg(e.message); }
 }
 async function verifyCode() {
 	setAuthMsg('Vérification...');
@@ -71,7 +72,7 @@ async function verifyCode() {
 		setAuthMsg('Bienvenue.', true);
 		showApp();
 	} catch (e) {
-		if (e.data && e.data.envId) els.envLine.textContent = 'Instance serveur : ' + e.data.envId;
+		if (e.data && e.data.envId) setEnvLine(e.data.envId);
 		setAuthMsg(e.message);
 	}
 }
@@ -250,4 +251,4 @@ $('copyBtn').addEventListener('click', async () => {
 els.search.addEventListener('input', renderList);
 
 // ----- boot -----
-api('/api/auth/me').then((d) => { els.envLine.textContent = 'Instance serveur : ' + (d.envId || '?'); if (d.authed) showApp(); }).catch(() => {});
+api('/api/auth/me').then((d) => { setEnvLine(d.envId || '?'); if (d.authed) showApp(); }).catch(() => {});
