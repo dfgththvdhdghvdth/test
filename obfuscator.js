@@ -1342,7 +1342,24 @@ function encConstBytes(bytes, pidx1, ci1) {
   return out;
 }
 
-function serialize(protosFinal, opcodeValues, mainPos1) {
+// Operande-cible des instructions de saut (indices dans le tableau d'operandes).
+const JUMP_OPERAND = Object.assign(Object.create(null), {
+  JMP: 0, JMPF_POP: 0, JMPF_KEEP: 0, JMPT_KEEP: 0, FORTEST: 3, FORINC: 2, CHECKNIL: 1,
+});
+
+// Cle de chiffrement des cibles de saut : xorshift32 sur (secret, proto, position).
+// Miroir exact du _jdec Lua emis (bit32).
+function jumpKey(pidx1, pos1, secret) {
+  // Arithmetique pure (compatible Lua 5.1 -> Luau) : tous les produits
+  // restent < 2^53, donc exacts en double comme en entier Lua 5.4.
+  let x = (secret + pidx1 * 2654435761 + pos1 * 40503) % 4294967296;
+  x = (x * 1664525 + 1013904223) % 4294967296;
+  x = (x * 1664525 + 1013904223) % 4294967296;
+  x = (x * 1664525 + 1013904223) % 4294967296;
+  return x;
+}
+
+function serialize(protosFinal, opcodeValues, mainPos1, jumpSecret) {
   const bb = new BlobBuilder();
   bb.uvarint(protosFinal.length);
   bb.uvarint(mainPos1);
@@ -1386,9 +1403,18 @@ function serialize(protosFinal, opcodeValues, mainPos1) {
       }
     }
     bb.uvarint(p.code.length);
+    let fpos = 1;
     for (const [op, operands] of p.code) {
       bb.uvarint(opcodeValues.get(op));
-      for (const o of operands) bb.encS(o);
+      const jtIdx = JUMP_OPERAND[op];
+      for (let oi = 0; oi < operands.length; oi++) {
+        let v = operands[oi];
+        if (jtIdx !== undefined && oi === jtIdx) {
+          v = (v + jumpKey(pidx1, fpos, jumpSecret)) % 4294967296;
+        }
+        bb.encS(v);
+      }
+      fpos += 1 + operands.length;
     }
   }
   return bb.build();
@@ -1524,12 +1550,12 @@ function _handlers() {
     `for _i=1,${a} do _t[_i]=_st[_sp-${a}+_i] end`,
     `for _i=1,_mn do _t[${a}+_i]=_mv[_mn-_i+1] end`,
     'return _t'];
-  H['JMP'] = (a, b, c, d) => [`_pc=${a}`];
+  H['JMP'] = (a, b, c, d) => [`_pc=_jdec(${a},_pidx,_pc-2)`];
   H['JMPF_POP'] = (a, b, c, d) => [
     'local _v=_st[_sp]_st[_sp]=nil _sp=_sp-1',
-    `if not _v then _pc=${a} end`];
-  H['JMPF_KEEP'] = (a, b, c, d) => [`if not _st[_sp] then _pc=${a} else _st[_sp]=nil _sp=_sp-1 end`];
-  H['JMPT_KEEP'] = (a, b, c, d) => [`if _st[_sp] then _pc=${a} else _st[_sp]=nil _sp=_sp-1 end`];
+    `if not _v then _pc=_jdec(${a},_pidx,_pc-2) end`];
+  H['JMPF_KEEP'] = (a, b, c, d) => [`if not _st[_sp] then _pc=_jdec(${a},_pidx,_pc-2) else _st[_sp]=nil _sp=_sp-1 end`];
+  H['JMPT_KEEP'] = (a, b, c, d) => [`if _st[_sp] then _pc=_jdec(${a},_pidx,_pc-2) else _st[_sp]=nil _sp=_sp-1 end`];
   for (const [name, sym] of [['EQ', '=='], ['NE', '~='], ['LT', '<'], ['LE', '<='],
                              ['GT', '>'], ['GE', '>='], ['ADD', '+'], ['SUB', '-'],
                              ['MUL', '*'], ['DIV', '/'], ['MOD', '%'], ['POW', '^'],
@@ -1577,10 +1603,10 @@ function _handlers() {
     'for _i=_npar+1,_av.n do _sp=_sp+1 _st[_sp]=_av[_i] end'];
   H['FORBODY'] = (a, b, c, d) => [`_loc[${b}]={_loc[${a}][1]}`];
   H['FORTEST'] = (a, b, c, d) => [
-    `if (_loc[${c}][1]>0 and _loc[${a}][1]>_loc[${b}][1]) or (_loc[${c}][1]<=0 and _loc[${a}][1]<_loc[${b}][1]) then _pc=${d} end`];
+    `if (_loc[${c}][1]>0 and _loc[${a}][1]>_loc[${b}][1]) or (_loc[${c}][1]<=0 and _loc[${a}][1]<_loc[${b}][1]) then _pc=_jdec(${d},_pidx,_pc-5) end`];
   H['FORINC'] = (a, b, c, d) => [
-    `_loc[${a}][1]=_loc[${a}][1]+_loc[${b}][1] _pc=${c}`];
-  H['CHECKNIL'] = (a, b, c, d) => [`if _st[_sp-${a}]==nil then _sp=_sp-${a}-1 _pc=${b} end`];
+    `_loc[${a}][1]=_loc[${a}][1]+_loc[${b}][1] _pc=_jdec(${c},_pidx,_pc-4)`];
+  H['CHECKNIL'] = (a, b, c, d) => [`if _st[_sp-${a}]==nil then _sp=_sp-${a}-1 _pc=_jdec(${b},_pidx,_pc-3) end`];
   H['FORGEN_ASSIGN'] = (a, b, c, d) => [
     'local _vs={}',
     `for _i=1,${c} do _vs[_i]=_cd[_pc] _pc=_pc+1 end`,
@@ -1698,7 +1724,7 @@ const RENAME_NAMES = [
   '_jk', '_jx', '_a', '_b', '_d', '_ag', '_fn', '_obj', '_mv', '_mn', '_t', '_v', '_k',
   '_fx', '_ups', '_vs', '_vl', '_i', '_c1', '_b1', '_a1',
   '_ci', '_e', '_s', '_fi', '_gi', '_go', '_bm', '_tle', '_bi', '_pv', '_sh', '_ln', '_o',
-  '_pi', '_fl', '_nup', '_nc', '_tg', '_ncd', '_opv', '_oc', '_o1', '_o2', '_o3', '_j', '_p',
+  '_pi', '_fl', '_nup', '_nc', '_tg', '_ncd', '_opv', '_oc', '_o1', '_o2', '_o3', '_j', '_p', '_jdec', '_JK', '_fault', '_x',
 ];
 
 function randomIdent(rng, taken) {
@@ -1752,6 +1778,52 @@ function renameIdents(text, map) {
   return out;
 }
 
+// Insere des paires LOADNIL/POP (sans effet, neutres pour la pile) aux
+// frontieres d'instructions des protos reels, puis remappe les cibles de
+// saut (positions plates) en consequence. Le bytecode reel devient ainsi
+// indiscernable des instructions factices pour un desassembleur statique.
+function insertJunkOps(p, rng) {
+  const code = p.code;
+  const n = code.length;
+  if (n < 6) return;
+  const starts = [];
+  let pos = 1;
+  for (const instr of code) { starts.push(pos); pos += 1 + instr[1].length; }
+  const endPos = pos;
+  const posToIdx = new Map();
+  starts.forEach((s, i) => posToIdx.set(s, i));
+  posToIdx.set(endPos, n);
+  const insertAt = new Map();
+  for (let i = 0; i < n; i++) {
+    if (rng.random() < 0.16) {
+      insertAt.set(i, rng.random() < 0.3 ? 2 : 1);
+    }
+  }
+  if (insertAt.size === 0) return;
+  const newCode = [];
+  const idxMap = new Array(n + 1);
+  for (let i = 0; i < n; i++) {
+    const cnt = insertAt.get(i) || 0;
+    for (let k = 0; k < cnt; k++) { newCode.push(['LOADNIL', []]); newCode.push(['POP', []]); }
+    idxMap[i] = newCode.length;
+    newCode.push(code[i]);
+  }
+  idxMap[n] = newCode.length;
+  const newStarts = [];
+  let npos = 1;
+  for (const instr of newCode) { newStarts.push(npos); npos += 1 + instr[1].length; }
+  const newEndPos = npos;
+  for (const instr of code) {
+    const jt = JUMP_OPERAND[instr[0]];
+    if (jt !== undefined) {
+      const oldIdx = posToIdx.get(instr[1][jt]);
+      if (oldIdx === undefined) throw new Error('insertJunkOps: cible de saut invalide ' + instr[1][jt]);
+      instr[1][jt] = oldIdx < n ? newStarts[idxMap[oldIdx]] : newEndPos;
+    }
+  }
+  p.code = newCode;
+}
+
 function emitVM(protosReal, mainOld, cfg, rng, presetName) {
   const handlers = _handlers();
   const opNames = Object.keys(OPDEFS);
@@ -1802,6 +1874,7 @@ function emitVM(protosReal, mainOld, cfg, rng, presetName) {
   }
 
   for (const p of protosReal) interleaveConsts(p, rng);
+  for (const p of protosReal) insertJunkOps(p, rng);
 
   const allProtos = protosReal.concat(decoys);
   const order = allProtos.map((_, i) => i);
@@ -1819,7 +1892,8 @@ function emitVM(protosReal, mainOld, cfg, rng, presetName) {
   }
   const mainPos1 = finalIndex.get(mainOld) + 1;
 
-  let blob = serialize(finalProtos, opcodeValues, mainPos1);
+  const jumpSecret = rng.randrange(0, 4294967296);
+  let blob = serialize(finalProtos, opcodeValues, mainPos1, jumpSecret);
   const seeds = [];
   for (let i = 0; i < cfg.passes; i++) seeds.push(rng.randrange(65536));
   let data = blob;
@@ -1834,6 +1908,7 @@ function emitVM(protosReal, mainOld, cfg, rng, presetName) {
   ];
   seeds.forEach((sd, i) => slotPlan.push(['seed' + i, String(sd)]));
   slotPlan.push(['tlq', String(tlqSeed)]);
+  slotPlan.push(['jkey', String(jumpSecret)]);
   const decoySlotIds = [];
   const slotIds = rng.sampleRange(1, 1000000, slotPlan.length + cfg.decoy_slots);
   const slotMap = {};
@@ -1877,7 +1952,7 @@ function emitVM(protosReal, mainOld, cfg, rng, presetName) {
     const bLocal = [];
     for (const [key, local] of [['byte', '_byte'], ['char', '_char'], ['floor', '_floor'],
                                 ['concat', '_concat'], ['unpack', '_U'], ['select', '_sel'],
-                                ['tonumber', '_tonum'], ['err', '_err']]) {
+                                ['tonumber', '_tonum'], ['err', '_err'], ['jkey', '_JK']]) {
       bLocal.push(`${local}=_S[${slotMap[key]}]`);
     }
     blk(...bLocal);
@@ -1888,7 +1963,8 @@ function emitVM(protosReal, mainOld, cfg, rng, presetName) {
     'local function m(x)local s=x return function(d)s=(s*83+d)%65521 return s end end ' +
     'local f=m(7800)local g=m(7800)local h=f local a=f(993)local b=g(814)local c=f(250) ' +
     `return (h==f)and(f~=g)and a==${ca} and b==${cb} and c==${cc} ` +
-    'end)()'
+    'end)()',
+    '_fault=not _c'
   );
 
   blk(`_alpha='${alpha}'`, '_rev={}for _i=1,#_alpha do _rev[_byte(_alpha,_i)]=_i-1 end');
@@ -1960,6 +2036,13 @@ function emitVM(protosReal, mainOld, cfg, rng, presetName) {
     '_pv=_b',
     'end',
     'return _o',
+    'end',
+    '_jdec=function(_e,_pi,_pos)',
+    'local _x=(_JK+_pi*2654435761+_pos*40503)%4294967296',
+    '_x=(_x*1664525+1013904223)%4294967296',
+    '_x=(_x*1664525+1013904223)%4294967296',
+    '_x=(_x*1664525+1013904223)%4294967296',
+    'return (_e-_x)%4294967296',
     'end'
   );
 
@@ -2012,6 +2095,7 @@ function emitVM(protosReal, mainOld, cfg, rng, presetName) {
       'for _i=1,_npar do _loc[_i]={_av[_i]} end',
       'local _st={} local _sp=0 local _pc=1',
       'local _jk={} local _jx=0',
+      'if _fault then return {n=0} end',
       'while true do',
       'local _op=_cd[_pc] _pc=_pc+1',
     ];
@@ -2059,7 +2143,7 @@ function emitVM(protosReal, mainOld, cfg, rng, presetName) {
   // ---- assemblage : etats melanges, identifiants randomises, une ligne ----
   const stateIds = rng.sampleRange(11, 999999, B.length);
   const L = [];
-  L.push('local _S,_E,_byte,_char,_floor,_concat,_U,_sel,_tonum,_err,_c,_alpha,_rev,_ch,_tlq,_bs,_bp,_rd,_rs,_rstr,_dstr,_pr,_np,_main,_opc,_pk,_MK,_run,_r,_st8');
+  L.push('local _S,_E,_byte,_char,_floor,_concat,_U,_sel,_tonum,_err,_c,_alpha,_rev,_ch,_tlq,_bs,_bp,_rd,_rs,_rstr,_dstr,_pr,_np,_main,_opc,_pk,_MK,_run,_r,_st8,_JK,_jdec,_fault');
   L.push(`_st8=${stateIds[0]}`);
   L.push('while true do');
   const orderIdx = B.map((_, i) => i);
