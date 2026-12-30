@@ -4,7 +4,7 @@ const els = {
 	auth: $('authScreen'), app: $('app'),
 	password: $('passwordInput'), code: $('codeInput'),
 	passwordStep: $('passwordStep'), codeStep: $('codeStep'),
-	authMsg: $('authMsg'), devBox: $('devBox'), devCode: $('devCode'),
+	authMsg: $('authMsg'), devBox: $('devBox'), devCode: $('devCode'), envLine: $('envLine'),
 	crumb: $('crumb'), phTitle: $('phTitle'),
 	statCount: $('statCount'), statTotalNote: $('statTotalNote'),
 	statSaved: $('statSaved'), statSavedBar: $('statSavedBar'), statSavedNote: $('statSavedNote'),
@@ -24,7 +24,7 @@ let rangeDays = 7;
 async function api(path, opts) {
 	const res = await fetch(path, Object.assign({ credentials: 'same-origin', headers: { 'Content-Type': 'application/json' } }, opts || {}));
 	const data = await res.json().catch(() => ({}));
-	if (!res.ok) throw new Error(data.error || ('HTTP ' + res.status));
+	if (!res.ok) { const err = new Error(data.error || ('HTTP ' + res.status)); err.data = data; throw err; }
 	return data;
 }
 function setAuthMsg(msg, ok) {
@@ -58,6 +58,7 @@ async function requestCode() {
 			els.devCode.textContent = data.devCode;
 			els.devBox.classList.remove('hidden');
 		}
+		if (data.envId) els.envLine.textContent = 'Instance serveur : ' + data.envId;
 		setAuthMsg('Code envoyé. Regarde ton Discord.', true);
 		els.code.focus();
 	} catch (e) { setAuthMsg(e.message); }
@@ -68,7 +69,10 @@ async function verifyCode() {
 		await api('/api/auth/verify', { method: 'POST', body: JSON.stringify({ code: els.code.value.trim() }) });
 		setAuthMsg('Bienvenue.', true);
 		showApp();
-	} catch (e) { setAuthMsg(e.message); }
+	} catch (e) {
+		if (e.data && e.data.envId) els.envLine.textContent = 'Instance serveur : ' + e.data.envId;
+		setAuthMsg(e.message);
+	}
 }
 $('requestBtn').addEventListener('click', requestCode);
 $('resendBtn').addEventListener('click', requestCode);
@@ -245,4 +249,4 @@ $('copyBtn').addEventListener('click', async () => {
 els.search.addEventListener('input', renderList);
 
 // ----- boot -----
-api('/api/auth/me').then((d) => { if (d.authed) showApp(); }).catch(() => {});
+api('/api/auth/me').then((d) => { els.envLine.textContent = 'Instance serveur : ' + (d.envId || '?'); if (d.authed) showApp(); }).catch(() => {});
