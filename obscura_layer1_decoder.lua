@@ -14,12 +14,26 @@ local PASTED_CODE = [==[
 PASTE_OBFUSCATED_CODE_HERE
 ]==]
 
+local function fromClipboard()
+    local fn = readclipboard or getclipboard
+    if type(fn) ~= "function" then return nil end
+    local ok, res = pcall(fn)
+    if ok and type(res) == "string" and #res > 200 and res:find("loadstring", 1, true) then
+        return res
+    end
+    return nil
+end
+
 local function readInput()
     if type(readfile) == "function" then
         local ok, res = pcall(readfile, INPUT_FILE)
         if ok and type(res) == "string" and res ~= "" then
             return res, "file " .. INPUT_FILE
         end
+    end
+    local clip = fromClipboard()
+    if clip then
+        return clip, "clipboard"
     end
     if PASTED_CODE and PASTED_CODE ~= "" and not PASTED_CODE:find("PASTE_OBFUSCATED_CODE_HERE", 1, true) then
         return PASTED_CODE, "pasted block"
@@ -29,7 +43,7 @@ end
 
 local src, origin = readInput()
 if not src then
-    warn("[ObscuraDecode] No input found. Either save the obfuscated code to file '" .. INPUT_FILE .. "' in your executor workspace, or paste it into PASTED_CODE in this script.")
+    warn("[ObscuraDecode] No input found. Easiest fix: copy the whole obfuscated code to your clipboard, then run this script again (it reads the clipboard). Alternatives: save it to file '" .. INPUT_FILE .. "' or paste it into PASTED_CODE in this script.")
     return
 end
 print("[ObscuraDecode] Input from", origin, "-", #src, "chars")
