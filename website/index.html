@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ONYX — Protège ton Lua. Vends-le. Déploie-le.</title>
+<meta name="description" content="ONYX VM : obfuscateur Lua/Luau en bytecode custom chiffré, dans le style Luraph. Playground en ligne.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="glow glow-a"></div>
+<div class="glow glow-b"></div>
+
+<header class="nav">
+  <a class="logo" href="#"><span class="logo-mark">◆</span>ONYX</a>
+  <nav class="nav-links">
+    <a href="#apercu">Aperçu</a>
+    <a href="#presets">Presets</a>
+    <a href="#playground">Playground</a>
+    <a href="#faq">FAQ</a>
+  </nav>
+  <a class="btn btn-primary btn-sm" href="#playground">Obfusquer un script</a>
+</header>
+
+<section class="hero">
+  <div class="container">
+    <div class="badge">✦ ONYX VM v1.0 — bytecode chiffré · handlers randomisés · 0 string en clair</div>
+    <h1>Protège-le.<br><span class="grad">Vends-le.</span><br>Déploie-le.</h1>
+    <p class="sub">ONYX compile ton Lua / Luau en <strong>bytecode custom</strong>, chiffré en chaîne puis exécuté par une machine virtuelle générée sur mesure à chaque build. Dispatcher géant, protos leurres, table de slots numériques : tes strings et ta logique disparaissent dans des milliers de lignes illisibles.</p>
+    <div class="cta">
+      <a class="btn btn-primary btn-lg" href="#playground">▶ Essayer le playground</a>
+      <a class="btn btn-ghost btn-lg" href="#presets">Voir les presets</a>
+    </div>
+    <div class="hero-stats">
+      <div><b>4</b><span>presets de protection</span></div>
+      <div><b>57</b><span>opcodes randomisés / build</span></div>
+      <div><b>×44</b><span>taille typique (Executor)</span></div>
+      <div><b>0</b><span>string en clair</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="apercu" class="section">
+  <div class="container">
+    <div class="dash">
+      <div class="dash-bar">
+        <i class="dot r"></i><i class="dot y"></i><i class="dot g"></i>
+        <span>onyx.dev/dashboard</span>
+      </div>
+      <div class="dash-body">
+        <aside class="dash-side">
+          <div class="side-item active">▦&nbsp; Tableau de bord</div>
+          <div class="side-item">▤&nbsp; Mes scripts</div>
+          <div class="side-item">⚙&nbsp; Obfuscations</div>
+          <div class="side-item">🔑&nbsp; Clés API</div>
+          <div class="side-item">👤&nbsp; Compte</div>
+        </aside>
+        <div class="dash-main">
+          <div class="dash-head">
+            <h3>Blox Hub</h3>
+            <span class="pill pill-green">● Protégé — preset Executor</span>
+          </div>
+          <div class="dash-stats">
+            <div class="dstat"><span>Scripts</span><b>12</b></div>
+            <div class="dstat"><span>Obfuscations</span><b>3 482</b></div>
+            <div class="dstat"><span>Lignes générées</span><b>1,24 M</b></div>
+            <div class="dstat"><span>Strings en clair</span><b class="ok-num">0</b></div>
+          </div>
+          <div class="script-row"><span class="sname">autofarm.lua</span><span class="pill pill-violet">Executor</span><span class="ok">✓ 2 744 lignes</span></div>
+          <div class="script-row"><span class="sname">aimbot_module.lua</span><span class="pill pill-blue">Paranoid</span><span class="ok">✓ 5 115 lignes</span></div>
+          <div class="script-row"><span class="sname">hub_init.lua</span><span class="pill pill-grey">Standard</span><span class="ok">✓ 1 067 lignes</span></div>
+          <div class="dash-code">
+            <span class="c-in">print("total: " .. coins)</span>
+            <span class="c-arrow">→</span>
+            <span class="c-out">_S[384120]=(1.525808E9) … 2 744 lignes chiffrées</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <h2 class="sec-title">Conçu pour être <span class="grad">cauchemar</span> à analyser</h2>
+    <p class="sec-sub">Pas un simple renommage de variables : une vraie compilation vers une VM que l'on ne trouve nulle part ailleurs.</p>
+    <div class="grid-4">
+      <div class="card">
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="10" y="10" width="4" height="4"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg></div>
+        <h3>VM bytecode custom</h3>
+        <p>Ton code est compilé en instructions pour une machine virtuelle maison : plus aucune fonction Lua reconnaissable, juste des opcodes numériques et une pile virtuelle.</p>
+      </div>
+      <div class="card">
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15" r="1.6" fill="currentColor"/></svg></div>
+        <h3>Chiffrement chaîné</h3>
+        <p>Le bytecode est chiffré octet par octet via un générateur pseudo-aléatoire en chaîne (2 passes en Paranoid), puis découpé en chunks base85 à alphabet permuté, checksums inclus.</p>
+      </div>
+      <div class="card">
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg></div>
+        <h3>Dispatcher randomisé</h3>
+        <p>Les 57 opcodes reçoivent des valeurs aléatoires à chaque build, l'ordre des handlers est mélangé et les constantes sont éclatées dans une table de slots. Deux builds du même script ne se ressemblent jamais.</p>
+      </div>
+      <div class="card">
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3l18 18M10.6 5.1A9.8 9.8 0 0 1 12 5c5 0 8.5 4.5 9.5 7a13.6 13.6 0 0 1-2.3 2.8M6.6 6.9C4.2 8.6 2.7 10.9 2.5 12c1 2.5 4.5 7 9.5 7 1.5 0 2.9-.4 4.1-1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg></div>
+        <h3>Leurres partout</h3>
+        <p>Slots numériques factices, protos fantômes, branches mortes et lignes de bruit injectées dans le dispatcher : l'analyse statique devient un bourbier.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="presets" class="section">
+  <div class="container">
+    <h2 class="sec-title">Quatre niveaux de <span class="grad">protection</span></h2>
+    <p class="sec-sub">Du script léger au mode paranoïaque. Plus le preset monte, plus le fichier gonfle — et plus le déobfuscage coûte cher.</p>
+    <div class="grid-4">
+      <div class="card preset-card">
+        <div class="preset-name">Light</div>
+        <div class="preset-mult">×10</div>
+        <ul>
+          <li>40 slots leurres</li>
+          <li>2 protos leurres</li>
+          <li>10 branches mortes</li>
+          <li>1 passe de chiffrement</li>
+        </ul>
+        <button class="btn btn-ghost preset-btn" data-preset="light">Essayer Light</button>
+      </div>
+      <div class="card preset-card">
+        <div class="preset-name">Standard</div>
+        <div class="preset-mult">×18</div>
+        <ul>
+          <li>150 slots leurres</li>
+          <li>8 protos leurres</li>
+          <li>60 branches mortes</li>
+          <li>1 passe de chiffrement</li>
+        </ul>
+        <button class="btn btn-ghost preset-btn" data-preset="standard">Essayer Standard</button>
+      </div>
+      <div class="card preset-card featured">
+        <div class="featured-tag">RECOMMANDÉ</div>
+        <div class="preset-name">Executor</div>
+        <div class="preset-mult">×44</div>
+        <ul>
+          <li>400 slots leurres</li>
+          <li>25 protos leurres</li>
+          <li>200 branches mortes</li>
+          <li>1 passe de chiffrement</li>
+        </ul>
+        <button class="btn btn-primary preset-btn" data-preset="executor">Essayer Executor</button>
+      </div>
+      <div class="card preset-card">
+        <div class="preset-name">Paranoid</div>
+        <div class="preset-mult">×79</div>
+        <ul>
+          <li>600 slots leurres</li>
+          <li>40 protos leurres</li>
+          <li>400 branches mortes</li>
+          <li><strong>2 passes</strong> de chiffrement</li>
+        </ul>
+        <button class="btn btn-ghost preset-btn" data-preset="paranoid">Essayer Paranoid</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="playground" class="section">
+  <div class="container">
+    <h2 class="sec-title">Le <span class="grad">playground</span></h2>
+    <p class="sec-sub">Colle ton script Lua/Luau, choisis un preset, ONYX fait le reste. Le moteur tourne réellement derrière ce formulaire.</p>
+    <div class="pg-grid">
+      <div class="pg-col">
+        <label class="pg-label" for="src">Code source (Lua / Luau)</label>
+        <textarea id="src" spellcheck="false">-- Exemple ONYX : colle ton code ici
+local coins = 150
+local secret = "clé api: XK-1842"
+
+local function addCoins(amount)
+    coins = coins + amount
+    return coins
+end
+
+local backpack = {}
+for i = 1, 3 do
+    backpack[i] = function() return addCoins(10) end
+end
+
+print(backpack[1](), backpack[2](), backpack[3]())
+print("Total:", coins, "| secret:", secret)</textarea>
+        <div class="pg-controls">
+          <div>
+            <label class="pg-label" for="preset">Preset</label>
+            <select id="preset">
+              <option value="light">Light</option>
+              <option value="standard">Standard</option>
+              <option value="executor" selected>Executor</option>
+              <option value="paranoid">Paranoid</option>
+            </select>
+          </div>
+          <div>
+            <label class="pg-label" for="seed">Seed (optionnel)</label>
+            <input id="seed" type="text" placeholder="aléatoire">
+          </div>
+        </div>
+        <button id="obfBtn" class="btn btn-primary btn-lg pg-go">Obfusquer ✦</button>
+        <div id="pgError" class="error hidden"></div>
+      </div>
+      <div class="pg-col">
+        <label class="pg-label" for="out">Sortie protégée</label>
+        <textarea id="out" readonly spellcheck="false" placeholder="Le résultat apparaîtra ici…"></textarea>
+        <div id="pgStats" class="stats">—</div>
+        <div class="pg-actions">
+          <button id="copyBtn" class="btn btn-ghost">Copier</button>
+          <button id="dlBtn" class="btn btn-ghost">Télécharger .lua</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="faq" class="section">
+  <div class="container narrow">
+    <h2 class="sec-title">Questions <span class="grad">fréquentes</span></h2>
+    <details class="faq-item">
+      <summary>Le script protégé fonctionne sur Roblox (Luau) ?</summary>
+      <p>Oui. La sortie est du Lua/Luau standard, sans API exotique. Closures, upvalues, méthodes (a:b()), varargs, boucles génériques, multi-retours et tables sont compilés fidèlement — vérifié par tests aller-retour.</p>
+    </details>
+    <details class="faq-item">
+      <summary>Peut-on déobfusquer un script ONYX ?</summary>
+      <p>L'analyse statique est conçue pour être extrêmement coûteuse : bytecode chiffré en chaîne, opcodes permutés à chaque build, protos et slots leurres. Honnêtement : comme pour Luraph ou LuaProtect, un dump au runtime reste toujours possible sur un client compromis. L'obfuscation rend le déobfuscage très cher — ce n'est pas un coffre-fort serveur, ne mets jamais de secret critique uniquement dans un script.</p>
+    </details>
+    <details class="faq-item">
+      <summary>Pourquoi le fichier est-il si énorme ?</summary>
+      <p>C'est le principe : ×10 en Light jusqu'à ×79 en Paranoid. Le noyau (ta logique) est noyé dans des centaines de slots, des dizaines de protos factices et des centaines de branches mortes. Le fichier généré s'exécute directement, sans rien à héberger.</p>
+    </details>
+    <details class="faq-item">
+      <summary>Mes scripts sont-ils stockés quelque part ?</summary>
+      <p>Ce playground traite ton code à la volée via le serveur de démonstration et ne le stocke pas. En usage réel, ONYX tourne en local (<code>python3 vm_obfuscator.py script.lua -o out.lua --preset executor</code>).</p>
+    </details>
+  </div>
+</section>
+
+<footer>
+  <div class="container foot">
+    <a class="logo" href="#"><span class="logo-mark">◆</span>ONYX</a>
+    <p>Protège-le. Vends-le. Déploie-le.</p>
+    <small>ONYX VM v1.0 — obfuscation côté client : dissuasion forte, pas un secret serveur.</small>
+  </div>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
