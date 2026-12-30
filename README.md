@@ -32,9 +32,9 @@ Pas de loader, pas d'exécution, et **aucune suppression possible**
 ## En local
 
 ```bash
-APP_PASSWORD=tonpassword DISCORD_WEBHOOK_URL=https://discord.com/api/webhooks/... node server.js
+APP_PASSWORD=tonpassword DISCORD_WEBHOOK_URL=https://discord.com/api/webhooks/... node dev-server.js
 # ou, juste pour tester sans webhook (à NE PAS utiliser en prod) :
-APP_PASSWORD=tonpassword DEV_SHOW_CODE=1 node server.js
+APP_PASSWORD=tonpassword DEV_SHOW_CODE=1 node dev-server.js
 ```
 
 Puis ouvre http://localhost:8080.
