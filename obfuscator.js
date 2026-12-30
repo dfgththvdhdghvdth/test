@@ -1311,13 +1311,13 @@ class BlobBuilder {
   }
 }
 
-function cipher(data, seed) {
+function cipher(data, seed, K) {
   let s = seed;
   let prev = 0;
   const out = new Uint8Array(data.length);
   for (let i = 0; i < data.length; i++) {
     const b = data[i];
-    s = ((s % 257) * (s % 257) + s * 669 + 523 + 237) % 65536;
+    s = ((s % K.bm) * (s % K.bm) + s * K.bmul + K.ba + K.bb) % 65536;
     const c = (b + (Math.floor(s / 256) % 256) + prev) % 256;
     out[i] = c;
     prev = c;
@@ -1329,12 +1329,12 @@ function cipher(data, seed) {
 // Chiffrement des constantes (strings tag 4 + textes de nombres tag 3) :
 // cle derivee des indices finaux (proto, constante). Dechiffrement a
 // l'usage dans la VM (_dstr) — les constantes ne sont jamais en clair.
-function encConstBytes(bytes, pidx1, ci1) {
-  let s = (pidx1 * 40503 + ci1 * 65599) % 65536;
+function encConstBytes(bytes, pidx1, ci1, K) {
+  let s = (pidx1 * K.cm1 + ci1 * K.cm2) % 65536;
   let prev = 0;
   const out = new Uint8Array(bytes.length);
   for (let i = 0; i < bytes.length; i++) {
-    s = ((s % 257) * (s % 257) + s * 669 + 523 + 237) % 65536;
+    s = ((s % K.dm) * (s % K.dm) + s * K.dmul + K.da + K.db) % 65536;
     const k = Math.floor(s / 256) % 256;
     const c = (bytes[i] + k + prev) % 256;
     out[i] = c;
@@ -1350,17 +1350,18 @@ const JUMP_OPERAND = Object.assign(Object.create(null), {
 
 // Cle de chiffrement des cibles de saut : xorshift32 sur (secret, proto, position).
 // Miroir exact du _jdec Lua emis (bit32).
-function jumpKey(pidx1, pos1, secret) {
+function jumpKey(pidx1, pos1, secret, K) {
   // Arithmetique pure (compatible Lua 5.1 -> Luau) : tous les produits
   // restent < 2^53, donc exacts en double comme en entier Lua 5.4.
-  let x = (secret + pidx1 * 2654435761 + pos1 * 40503) % 4294967296;
-  x = (x * 1664525 + 1013904223) % 4294967296;
-  x = (x * 1664525 + 1013904223) % 4294967296;
-  x = (x * 1664525 + 1013904223) % 4294967296;
+  // Constantes randomisees par build (K, choisies dans emitVM).
+  let x = (secret + pidx1 * K.jm1 + pos1 * K.jm2) % 4294967296;
+  x = (x * K.jl + K.ja) % 4294967296;
+  x = (x * K.jl + K.ja) % 4294967296;
+  x = (x * K.jl + K.ja) % 4294967296;
   return x;
 }
 
-function serialize(protosFinal, opcodeValues, mainPos1, jumpSecret) {
+function serialize(protosFinal, opcodeValues, mainPos1, jumpSecret, K) {
   const bb = new BlobBuilder();
   bb.uvarint(protosFinal.length);
   bb.uvarint(mainPos1);
@@ -1370,9 +1371,9 @@ function serialize(protosFinal, opcodeValues, mainPos1, jumpSecret) {
   // valeur sur les tableaux charges et declenche _fault en cas d'ecart.
   let _h = 2166136261;
   const _mix = (x) => {
-    _h = (_h * 1664525) % 4294967296;
+    _h = (_h * K.hm) % 4294967296;
     _h = (_h + (((x % 4294967296) + 4294967296) % 4294967296)) % 4294967296;
-    _h = (_h + 1013904223) % 4294967296;
+    _h = (_h + K.ha) % 4294967296;
   };
   for (let pidx0 = 0; pidx0 < protosFinal.length; pidx0++) {
     const p = protosFinal[pidx0];
@@ -1397,7 +1398,7 @@ function serialize(protosFinal, opcodeValues, mainPos1, jumpSecret) {
       } else if (c instanceof Uint8Array) {
         bb.uvarint(4);
         bb.uvarint(c.length);
-        bb.bytes(encConstBytes(c, pidx1, ci1));
+        bb.bytes(encConstBytes(c, pidx1, ci1, K));
       } else {
         bb.uvarint(3);
         let numVal = c, isFloat = false;
@@ -1411,7 +1412,7 @@ function serialize(protosFinal, opcodeValues, mainPos1, jumpSecret) {
         }
         const tb = latin1ToBytes(txt);
         bb.uvarint(tb.length);
-        bb.bytes(encConstBytes(tb, pidx1, ci1));
+        bb.bytes(encConstBytes(tb, pidx1, ci1, K));
       }
     }
     bb.uvarint(p.code.length);
@@ -1423,7 +1424,7 @@ function serialize(protosFinal, opcodeValues, mainPos1, jumpSecret) {
       for (let oi = 0; oi < operands.length; oi++) {
         let v = operands[oi];
         if (jtIdx !== undefined && oi === jtIdx) {
-          v = (v + jumpKey(pidx1, fpos, jumpSecret)) % 4294967296;
+          v = (v + jumpKey(pidx1, fpos, jumpSecret, K)) % 4294967296;
         }
         _mix(v);
         bb.encS(v);
@@ -1434,14 +1435,14 @@ function serialize(protosFinal, opcodeValues, mainPos1, jumpSecret) {
   return [bb.build(), _h];
 }
 
-function makeChunks(data, rng, chunkSize, fragLen) {
+function makeChunks(data, rng, chunkSize, fragLen, K) {
   const pool = [];
   for (let c = 33; c < 127; c++) if (c !== 34 && c !== 39 && c !== 92) pool.push(String.fromCharCode(c));
   const alpha = rng.sampleArray(pool, 85).join('');
   const rev = {};
   for (let i = 0; i < alpha.length; i++) rev[alpha[i]] = i;
   const tlqSeed = rng.randrange(0, 1 << 30);
-  let tlq = (188671 + tlqSeed) % 1048576;
+  let tlq = (K.tb + tlqSeed) % 1048576;
   const chunks = [];
   for (let start = 0; start < data.length; start += chunkSize) {
     const chunk = data.subarray(start, Math.min(start + chunkSize, data.length));
@@ -1462,7 +1463,7 @@ function makeChunks(data, rng, chunkSize, fragLen) {
     const n1 = rng.randrange(0, 67108864);
     const n2 = rng.randrange(0, 268435456);
     let tle = (n1 + n2 + tlq) % 4294967296;
-    for (const b of chunk) tle = (Math.imul(tle, 234549) + b) >>> 0;
+    for (const b of chunk) tle = (Math.imul(tle, K.ckm) + b) >>> 0;
     chunks.push([n1, n2, frags, tle, ln]);
     tlq = (tle % 1048575) + 1;
   }
@@ -1739,7 +1740,7 @@ const RENAME_NAMES = [
   '_jk', '_jx', '_a', '_b', '_d', '_ag', '_fn', '_obj', '_mv', '_mn', '_t', '_v', '_k',
   '_fx', '_ups', '_vs', '_vl', '_i', '_c1', '_b1', '_a1',
   '_ci', '_e', '_s', '_fi', '_gi', '_go', '_bm', '_tle', '_bi', '_pv', '_sh', '_ln', '_o',
-  '_pi', '_fl', '_nup', '_nc', '_tg', '_ncd', '_opv', '_oc', '_o1', '_o2', '_o3', '_j', '_p', '_jdec', '_JK', '_fault', '_x', '_dc', '_dcn', '_jo',
+  '_pi', '_fl', '_nup', '_nc', '_tg', '_ncd', '_opv', '_oc', '_o1', '_o2', '_o3', '_j', '_p', '_jdec', '_JK', '_fault', '_x', '_dc', '_dcn', '_jo', '_ck',
 ];
 
 function randomIdent(rng, taken) {
@@ -1853,6 +1854,21 @@ function emitVM(protosReal, mainOld, cfg, rng, presetName) {
     if (decoyVals.length >= cfg.decoy_branches) break;
   }
 
+  // Constantes de chiffrement randomisees par build (ONYX v3 anti-analyse :
+  // plus aucune constante magique fixe a retrouver par grep ; le loader emis
+  // recoit les memes valeurs). Plages choisies pour des produits < 2^53.
+  const K = {
+    bm: rng.randint(100, 900), bmul: rng.randint(100, 5000), ba: rng.randint(0, 65535), bb: rng.randint(0, 65535),
+    cm1: rng.randint(1000, 99999), cm2: rng.randint(1000, 99999),
+    dm: rng.randint(100, 900), dmul: rng.randint(100, 5000), da: rng.randint(0, 65535), db: rng.randint(0, 65535),
+    jm1: (rng.randrange(2147483648) * 2 + 1) % 4294967296, jm2: rng.randint(1000, 999999),
+    jl: rng.randint(50000, 1048575) * 2 + 1, ja: rng.randrange(2147483648),
+    hm: rng.randint(50000, 1048575) * 2 + 1, ha: rng.randrange(2147483648),
+    ckm: rng.randint(50000, 1048575) * 2 + 1, tb: rng.randrange(1048576),
+    sb: rng.randint(0, 65520), sm: rng.randint(3, 1000),
+    sc1: rng.randint(0, 65520), sc2: rng.randint(0, 65520), sc3: rng.randint(0, 65520),
+  };
+
   // protos decoy
   const decoys = [];
   for (let d = 0; d < cfg.decoy_protos; d++) {
@@ -1908,12 +1924,12 @@ function emitVM(protosReal, mainOld, cfg, rng, presetName) {
   const mainPos1 = finalIndex.get(mainOld) + 1;
 
   const jumpSecret = rng.randrange(0, 4294967296);
-  const [blob, codeHash] = serialize(finalProtos, opcodeValues, mainPos1, jumpSecret);
+  const [blob, codeHash] = serialize(finalProtos, opcodeValues, mainPos1, jumpSecret, K);
   const seeds = [];
   for (let i = 0; i < cfg.passes; i++) seeds.push(rng.randrange(65536));
   let data = blob;
-  for (const sd of seeds) data = cipher(data, sd);
-  const [alpha, rev, tlqSeed, chunks] = makeChunks(data, rng, cfg.chunk, cfg.frag);
+  for (const sd of seeds) data = cipher(data, sd, K);
+  const [alpha, rev, tlqSeed, chunks] = makeChunks(data, rng, cfg.chunk, cfg.frag, K);
 
   // slots
   const slotPlan = [
@@ -1939,18 +1955,18 @@ function emitVM(protosReal, mainOld, cfg, rng, presetName) {
   }
   rng.shuffle(assignLines);
 
-  function sim(seed, calls) {
+  function sim(seed, calls, K) {
     let s = seed;
     const out = [];
     for (const dcall of calls) {
-      s = (s * 83 + dcall) % 65521;
+      s = (s * K.sm + dcall) % 65521;
       out.push(s);
     }
     return out;
   }
-  const ca = sim(7800, [993])[0];
-  const cb = sim(7800, [814])[0];
-  const cc = sim(7800, [993, 250])[1];
+  const ca = sim(K.sb, [K.sc1], K)[0];
+  const cb = sim(K.sb, [K.sc2], K)[0];
+  const cc = sim(K.sb, [K.sc1, K.sc3], K)[1];
 
   // ---- bootstrap aplati (machine a etats a transitions melangees),
   // ---- dispatcher en arbre binaire, identifiants randomises,
@@ -1975,8 +1991,8 @@ function emitVM(protosReal, mainOld, cfg, rng, presetName) {
 
   blk(
     '_c=(function()' +
-    'local function m(x)local s=x return function(d)s=(s*83+d)%65521 return s end end ' +
-    'local f=m(7800)local g=m(7800)local h=f local a=f(993)local b=g(814)local c=f(250) ' +
+    `local function m(x)local s=x return function(d)s=(s*${K.sm}+d)%65521 return s end end ` +
+    `local f=m(${K.sb})local g=m(${K.sb})local h=f local a=f(${K.sc1})local b=g(${K.sc2})local c=f(${K.sc3}) ` +
     `return (h==f)and(f~=g)and a==${ca} and b==${cb} and c==${cc} ` +
     'end)()',
     '_fault=not _c'
@@ -1996,7 +2012,7 @@ function emitVM(protosReal, mainOld, cfg, rng, presetName) {
   }
 
   blk(
-    `_tlq=(188671+_S[${slotMap['tlq']}])%1048576`,
+    `_tlq=(${K.tb}+_S[${slotMap['tlq']}])%1048576`,
     '_bs={}',
     'for _ci=1,#_ch do',
     'local _e=_ch[_ci]',
@@ -2012,7 +2028,7 @@ function emitVM(protosReal, mainOld, cfg, rng, presetName) {
     '_bm[#_bm+1]=_v%256',
     'end',
     'local _tle=(_e[1]+_e[2]+_tlq)%4294967296',
-    'for _bi=1,_e[5] do _tle=(_tle*234549+_bm[_bi])%4294967296 end',
+    `for _bi=1,_e[5] do _tle=(_tle*${K.ckm}+_bm[_bi])%4294967296 end`,
     "if _tle~=_e[4] then _err('',0) end",
     "for _bi=_e[5]+1,#_bm do if _bm[_bi]~=0 then _err('',0) end end",
     'for _bi=1,_e[5] do _bs[#_bs+1]=_bm[_bi] end',
@@ -2020,12 +2036,17 @@ function emitVM(protosReal, mainOld, cfg, rng, presetName) {
     'end'
   );
 
+  // Canaris d'environnement : les fonctions natives extraites des slots
+  // doivent avoir le comportement des vraies. Le booleen _ck conditionne
+  // la constante de dechiffrement du blob juste en dessous.
+  blk("_ck=(_c and _char(65)=='A' and _byte('A')==65 and _floor(3.7)==3 and _floor(-3.2)==-4 and _tonum('0x1F')==31 and _sel('#',1,nil,3)==3 and _concat({'a','b'},'')=='ab')");
+
   {
     const bDec = [];
     for (let pi = seeds.length - 1; pi >= 0; pi--) {
       const sid = slotMap['seed' + pi];
       bDec.push(`do local _st=_S[${sid}]%65536 local _pv=0`);
-      bDec.push('for _i=1,#_bs do _st=((_st%257)*(_st%257)+_st*669+523+(_c and 237 or 222))%65536');
+      bDec.push(`for _i=1,#_bs do _st=((_st%${K.bm})*(_st%${K.bm})+_st*${K.bmul}+${K.ba}+(_ck and ${K.bb} or ${(K.bb + 15) % 65536}))%65536`);
       bDec.push('local _b=_bs[_i] _bs[_i]=(_b-_floor(_st/256)%256-_pv)%256 _pv=_b _st=(_st+_b)%65536 end');
       bDec.push('end');
     }
@@ -2041,11 +2062,11 @@ function emitVM(protosReal, mainOld, cfg, rng, presetName) {
 
   blk(
     '_dstr=function(_s,_pi,_ci)',
-    'local _st=(_pi*40503+_ci*65599)%65536',
+    `local _st=(_pi*${K.cm1}+_ci*${K.cm2})%65536`,
     'local _pv=0',
     "local _o=''",
     'for _i=1,#_s do',
-    '_st=((_st%257)*(_st%257)+_st*669+523+237)%65536',
+    `_st=((_st%${K.dm})*(_st%${K.dm})+_st*${K.dmul}+${K.da}+${K.db})%65536`,
     'local _b=_byte(_s,_i)',
     '_o=_o.._char((_b-_floor(_st/256)%256-_pv)%256)',
     '_pv=_b',
@@ -2053,10 +2074,10 @@ function emitVM(protosReal, mainOld, cfg, rng, presetName) {
     'return _o',
     'end',
     '_jdec=function(_e,_pi,_pos)',
-    'local _x=(_JK+_pi*2654435761+_pos*40503)%4294967296',
-    '_x=(_x*1664525+1013904223)%4294967296',
-    '_x=(_x*1664525+1013904223)%4294967296',
-    '_x=(_x*1664525+1013904223)%4294967296',
+    `local _x=(_JK+_pi*${K.jm1}+_pos*${K.jm2})%4294967296`,
+    `_x=(_x*${K.jl}+${K.ja})%4294967296`,
+    `_x=(_x*${K.jl}+${K.ja})%4294967296`,
+    `_x=(_x*${K.jl}+${K.ja})%4294967296`,
     'return (_e-_x)%4294967296',
     'end'
   );
@@ -2101,13 +2122,13 @@ function emitVM(protosReal, mainOld, cfg, rng, presetName) {
   // du build (meme algorithme que dans serialize). Ecart => _fault silencieux.
   blk(
     'do local _h=2166136261 for _px=1,_np do',
-    '_h=(_h*1664525)%4294967296 _h=(_h+_px)%4294967296 _h=(_h+1013904223)%4294967296',
+    `_h=(_h*${K.hm})%4294967296 _h=(_h+_px)%4294967296 _h=(_h+${K.ha})%4294967296`,
     'local _cdx=_pr[_px][1] local _ix=1',
     'while _ix<=#_cdx do',
     'local _ox=_cdx[_ix] _ix=_ix+1',
-    '_h=(_h*1664525)%4294967296 _h=(_h+((_ox%4294967296)+4294967296)%4294967296)%4294967296 _h=(_h+1013904223)%4294967296',
+    `_h=(_h*${K.hm})%4294967296 _h=(_h+((_ox%4294967296)+4294967296)%4294967296)%4294967296 _h=(_h+${K.ha})%4294967296`,
     'local _ocx=_opc[_ox] local _nvx=0 if _ocx<0 then _nvx=3+_cdx[_ix+2] else _nvx=_ocx end',
-    'for _jx2=1,_nvx do local _vx=_cdx[_ix] _ix=_ix+1 _h=(_h*1664525)%4294967296 _h=(_h+((_vx%4294967296)+4294967296)%4294967296)%4294967296 _h=(_h+1013904223)%4294967296 end',
+    `for _jx2=1,_nvx do local _vx=_cdx[_ix] _ix=_ix+1 _h=(_h*${K.hm})%4294967296 _h=(_h+((_vx%4294967296)+4294967296)%4294967296)%4294967296 _h=(_h+${K.ha})%4294967296 end`,
     'end end',
     `if _h~=${codeHash} then _fault=true end`,
     'end'
@@ -2149,6 +2170,20 @@ function emitVM(protosReal, mainOld, cfg, rng, presetName) {
           for (let fi = 0; fi < fetchN; fi++) bRun.push(`local ${names4[fi]}=_cd[_pc]_pc=_pc+1`);
           let body = handlers[it.op](names4[0], names4[1], names4[2], names4[3]);
           if (typeof body === 'string') body = [body];
+          body = body.map((ln) => {
+            const pre = '_sp=_sp+1 _st[_sp]=';
+            if (!ln.startsWith(pre)) return ln;
+            const expr = ln.slice(pre.length);
+            if (expr.includes('_st[') || expr.includes('_sp')) return ln;
+            const roll = rng.random();
+            if (roll < 0.4) return ln;
+            if (roll < 0.7) return `_st[_sp+1]=${expr} _sp=_sp+1`;
+            let jv = '_';
+            const nl2 = rng.randint(2, 4);
+            for (let q = 0; q < nl2; q++) jv += 'abcdefghijklmnopqrstuvwxyz'[rng.randrange(26)];
+            jv += String(rng.randint(0, 99));
+            return `local ${jv}=${expr} _sp=_sp+1 _st[_sp]=${jv}`;
+          });
           bRun.push(...body);
         } else {
           bRun.push(..._junkLines(rng, rng.randint(2, 4), decoySlotIds));
@@ -2175,7 +2210,7 @@ function emitVM(protosReal, mainOld, cfg, rng, presetName) {
   // ---- assemblage : etats melanges, identifiants randomises, une ligne ----
   const stateIds = rng.sampleRange(11, 999999, B.length);
   const L = [];
-  L.push('local _S,_E,_byte,_char,_floor,_concat,_U,_sel,_tonum,_err,_c,_alpha,_rev,_ch,_tlq,_bs,_bp,_rd,_rs,_rstr,_dstr,_pr,_np,_main,_opc,_pk,_MK,_run,_r,_st8,_JK,_jdec,_fault,_dc,_dcn,_jo');
+  L.push('local _S,_E,_byte,_char,_floor,_concat,_U,_sel,_tonum,_err,_c,_alpha,_rev,_ch,_tlq,_bs,_bp,_rd,_rs,_rstr,_dstr,_pr,_np,_main,_opc,_pk,_MK,_run,_r,_st8,_JK,_jdec,_fault,_dc,_dcn,_jo,_ck');
   L.push(`_st8=${stateIds[0]}`);
   L.push('while true do');
   const orderIdx = B.map((_, i) => i);
